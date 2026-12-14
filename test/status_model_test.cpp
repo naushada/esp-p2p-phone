@@ -1,0 +1,114 @@
+#include <gtest/gtest.h>
+
+#include "ui/status_model.h"
+
+using namespace phone;
+using namespace phone::ui;
+
+namespace {
+StatusInput up() {
+  StatusInput s;
+  s.coreUp = true;
+  return s;
+}
+}  // namespace
+
+TEST(StatusModel, RowsAreAlwaysThreeAndFitTheScreen) {
+  StatusInput s = up();
+  s.link = control::LinkState::Connected;
+  s.phase = CallPhase::InCall;
+  s.peer = "sip:a-very-long-user-name@a-very-long-host-name.local:5060";
+  s.callSeconds = 125;
+  s.batteryPct = 100;
+  s.charging = true;
+  s.lowBattery = true;
+  const auto rows = renderStatus(s);
+  ASSERT_EQ(rows.size(), 3U);
+  for (const auto& r : rows) EXPECT_LE(r.size(), kScreenCols);
+}
+
+TEST(StatusModel, StartupLostAndUpdateScreens) {
+  EXPECT_EQ(renderStatus(StatusInput{})[0], "Starting...");
+  StatusInput lost = up();
+  lost.coreLost = true;
+  EXPECT_EQ(renderStatus(lost)[0], "Core lost");
+  StatusInput old = up();
+  old.updateNeeded = true;
+  EXPECT_EQ(renderStatus(old)[0], "Update firmware");
+}
+
+TEST(StatusModel, IdleReflectsTheLink) {
+  StatusInput s = up();
+  auto rows = renderStatus(s);
+  EXPECT_EQ(rows[0].substr(0, 9), "Searching");
+  EXPECT_EQ(rows[1], "No link");
+  s.link = control::LinkState::Leader;
+  rows = renderStatus(s);
+  EXPECT_EQ(rows[0].substr(0, 16), "Leader (waiting)");
+  EXPECT_EQ(rows[1], "No link");
+  s.link = control::LinkState::Connected;
+  s.peers = 1;
+  rows = renderStatus(s);
+  EXPECT_EQ(rows[0].substr(0, 9), "Connected");
+  EXPECT_EQ(rows[1], "Ready");
+  EXPECT_EQ(rows[2], "Press CALL");
+}
+
+TEST(StatusModel, CallPhases) {
+  StatusInput s = up();
+  s.link = control::LinkState::Connected;
+  s.peer = "sip:unit@10.0.0.2:5060";
+  s.phase = CallPhase::Calling;
+  auto rows = renderStatus(s);
+  EXPECT_EQ(rows[1], "Calling");
+  EXPECT_EQ(rows[2], "unit@10.0.0.2:5060");
+  s.phase = CallPhase::Ringing;
+  EXPECT_EQ(renderStatus(s)[1], "Ringing");
+  s.phase = CallPhase::InCall;
+  s.callSeconds = 65;
+  rows = renderStatus(s);
+  EXPECT_EQ(rows[1], "In call");
+  EXPECT_NE(rows[2].find("1:05"), std::string::npos);
+}
+
+TEST(StatusModel, EndedNoticeVolumeAndErrorOverrideTheBottomRow) {
+  StatusInput s = up();
+  s.link = control::LinkState::Connected;
+  s.endedText = "peer hung up";
+  auto rows = renderStatus(s);
+  EXPECT_EQ(rows[1], "Ended");
+  EXPECT_EQ(rows[2], "peer hung up");
+  s.volumeNotice = true;
+  s.volumeMode = media::VolumeMode::Call;
+  s.volumePct = 40;
+  EXPECT_EQ(renderStatus(s)[2], "Call vol 40%");
+  s.volumeNotice = false;
+  s.errorText = "busy";
+  EXPECT_EQ(renderStatus(s)[2], "busy");
+}
+
+TEST(StatusModel, BatteryShownWithChargingAndLowMarks) {
+  StatusInput s = up();
+  s.batteryPct = 15;
+  s.lowBattery = true;
+  EXPECT_EQ(renderStatus(s)[0].substr(renderStatus(s)[0].size() - 4), "15%!");
+  s.lowBattery = false;
+  s.charging = true;
+  EXPECT_NE(renderStatus(s)[0].find("+15%"), std::string::npos);
+  s.shuttingDown = true;
+  EXPECT_EQ(renderStatus(s)[1], "Shutting down");
+}
+
+TEST(StatusModel, BatteryPercentFromVoltageIsCoarseAndClamped) {
+  hal::BatteryStatus b;
+  b.millivolts = 6200;
+  EXPECT_EQ(batteryPercent(b), 100);
+  b.millivolts = 5000;
+  EXPECT_EQ(batteryPercent(b), 50);
+  b.millivolts = 3000;
+  EXPECT_EQ(batteryPercent(b), 0);
+  b.percent = 140;
+  EXPECT_EQ(batteryPercent(b), 100);
+  b.percent = 33;
+  EXPECT_EQ(batteryPercent(b), 33);
+}

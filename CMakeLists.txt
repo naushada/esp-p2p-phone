@@ -14,6 +14,7 @@ find_package(Lua 5.4 REQUIRED)
 
 add_subdirectory(hal)
 add_subdirectory(core)
+add_subdirectory(ui)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   add_subdirectory(ports/linux)

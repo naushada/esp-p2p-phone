@@ -8,6 +8,7 @@ WORKDIR /src
 COPY CMakeLists.txt ./
 COPY core ./core
 COPY hal ./hal
+COPY ui ./ui
 COPY ports ./ports
 COPY config ./config
 COPY test ./test
