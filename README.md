@@ -28,6 +28,10 @@ It then places a call in each direction (SIP over real UDP, RTP carrying a 440 H
 G.711 and the jitter buffer) and checks packets received and the tone frequency on both sides.
 `phone-node` takes `--auto-answer` and `--cmd-fifo <path>` (lines `CALL <uri>`, `ANSWER`, `HANGUP`).
 
+### Security and hardening
+
+Per-pair Wi-Fi keys (`scripts/provision-pair.sh`), watchdogs and restart-loop protection: docs/SECURITY.md.
+
 ### Interop with the stun SIP client
 
 `scripts/interop-stun.sh` has the independent `sip-client` from the sibling `stun` project call the

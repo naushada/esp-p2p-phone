@@ -107,4 +107,8 @@ bool requiresRestart(std::string_view path);
 // Human-readable dump for logs. The PSK is never included.
 std::string describe(const Config& config);
 
+// The shipped placeholder key. Every unit with it can join every other unit's network.
+inline constexpr std::string_view kFactoryPsk = "change-me-in-factory";
+inline bool usesFactoryPsk(const Config& config) { return config.network.psk == kFactoryPsk; }
+
 }  // namespace phone::config

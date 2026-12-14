@@ -31,6 +31,11 @@ leader and one follower in the same subnet, then runs four calls (each way, by `
 It ends with `RIG PASS` (exit 0) or `RIG FAIL: <reason>` plus the container logs.
 Takes about a minute after the image is built.
 
+## 2a. Per-pair Wi-Fi key
+
+Before giving units to anyone, give each pair its own key: `scripts/provision-pair.sh <name>` builds
+a `runtime` partition image holding it and prints the flash command. Details: docs/SECURITY.md.
+
 ## 2b. Interop with the stun project's SIP client
 
 Checks that our phone and the independent `sip-client` from the sibling `stun` repository (sofia-sip

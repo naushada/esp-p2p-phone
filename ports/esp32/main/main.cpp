@@ -10,6 +10,9 @@
 // ---------------------------------------------------------------------------
 #include <sys/select.h>
 
+#include <atomic>
+#include <mutex>
+
 #include <algorithm>
 #include <chrono>
 #include <memory>
@@ -24,7 +27,10 @@
 #include "esp_display.h"
 #include "esp_event.h"
 #include "esp_input.h"
+#include "esp_attr.h"
 #include "esp_log.h"
+#include "esp_system.h"
+#include "esp_task_wdt.h"
 #include "esp_net_if.h"
 #include "esp_power.h"
 #include "esp_storage.h"
@@ -37,6 +43,7 @@
 #include "net/subnet_selector.h"
 #include "nvs_flash.h"
 #include "role/role_controller.h"
+#include "system/boot_guard.h"
 #include "ui/ui_controller.h"
 #include "udp_socket.h"
 
@@ -53,9 +60,29 @@ class SteadyClock final : public phone::hal::Clock {
 
 SteadyClock gClock;
 phone::hal::ThreadLinePair gLines;
+// UI-side settings, written by the core task when the config changes and read by the UI task.
+std::mutex gUiMutex;
 phone::config::UiConfig gUiConfig;
 phone::config::PowerConfig gPowerConfig;
-volatile bool gConfigReady = false;
+std::atomic<unsigned> gUiVersion{0};
+std::atomic<bool> gConfigReady{false};
+
+// Survives a reset (not a power cycle): feeds the restart-loop protection.
+RTC_NOINIT_ATTR phone::sys::BootRecord gBootRecord;
+
+phone::sys::ResetReason mapResetReason(esp_reset_reason_t r) {
+  using phone::sys::ResetReason;
+  switch (r) {
+    case ESP_RST_POWERON: return ResetReason::PowerOn;
+    case ESP_RST_SW: return ResetReason::Software;
+    case ESP_RST_PANIC: return ResetReason::Panic;
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT: return ResetReason::Watchdog;
+    case ESP_RST_BROWNOUT: return ResetReason::Brownout;
+    default: return ResetReason::Other;
+  }
+}
 
 // SIP, RTP, mDNS and the call machinery for one local address; rebuilt when the address changes.
 struct CallStack final : phone::sip::UaListener {
@@ -172,9 +199,16 @@ void coreTask(void*) {
   configManager.start();
   for (const auto& e : configManager.errors()) ESP_LOGW(TAG, "config: %s", e.toString().c_str());
   const config::Config cfg = configManager.config();
-  gUiConfig = cfg.ui;
-  gPowerConfig = cfg.power;
+  if (config::usesFactoryPsk(cfg)) {
+    ESP_LOGW(TAG, "WARNING: the factory Wi-Fi key is in use; provision a per-pair key (docs/SECURITY.md)");
+  }
+  {
+    std::lock_guard<std::mutex> lock(gUiMutex);
+    gUiConfig = cfg.ui;
+    gPowerConfig = cfg.power;
+  }
   gConfigReady = true;
+  esp_task_wdt_add(nullptr);  // a hung core task resets the chip instead of leaving a dead unit
 
   esp::EspWifi wifi;
   if (!wifi.init()) {
@@ -222,10 +256,30 @@ void coreTask(void*) {
 
   controller.start();
   role::State lastState = role::State::Idle;
+  const auto startedAt = gClock.now();
+  bool healthyMarked = false;
+  config::UiConfig seenUi = cfg.ui;
+  config::PowerConfig seenPower = cfg.power;
   for (;;) {
+    esp_task_wdt_reset();
+    if (!healthyMarked && gClock.now() - startedAt >= 60s) {
+      sys::markHealthy(gBootRecord);  // it ran a minute: the next abnormal reset starts a fresh count
+      healthyMarked = true;
+    }
     wifi.pump();
     controller.tick();
     configManager.tick();
+    {
+      const auto& live = configManager.config();  // hot-reloaded UI and power settings go to the UI task
+      if (!(live.ui == seenUi) || !(live.power == seenPower)) {
+        seenUi = live.ui;
+        seenPower = live.power;
+        std::lock_guard<std::mutex> lock(gUiMutex);
+        gUiConfig = seenUi;
+        gPowerConfig = seenPower;
+        ++gUiVersion;
+      }
+    }
     watcher.tick();
     gLines.core().dispatch();
     if (controller.status().state != lastState) {
@@ -282,8 +336,24 @@ void uiTask(void*) {
   if (!display.init()) ESP_LOGE(TAG, "display init failed");
   esp::EspPower power;
   if (!power.init()) ESP_LOGE(TAG, "battery ADC init failed");
-  ui::UiController ui(gLines.ui(), input, display, power, gClock, gUiConfig, gPowerConfig);
+  config::UiConfig uiCfg;
+  config::PowerConfig powerCfg;
+  unsigned seen = 0;
+  {
+    std::lock_guard<std::mutex> lock(gUiMutex);
+    uiCfg = gUiConfig;
+    powerCfg = gPowerConfig;
+    seen = gUiVersion.load();
+  }
+  ui::UiController ui(gLines.ui(), input, display, power, gClock, uiCfg, powerCfg);
+  esp_task_wdt_add(nullptr);
   for (;;) {
+    esp_task_wdt_reset();
+    if (gUiVersion.load() != seen) {
+      std::lock_guard<std::mutex> lock(gUiMutex);
+      seen = gUiVersion.load();
+      ui.setConfig(gUiConfig, gPowerConfig);
+    }
     input.poll();
     gLines.ui().dispatch();
     ui.tick();
@@ -294,6 +364,17 @@ void uiTask(void*) {
 }  // namespace
 
 extern "C" void app_main() {
+  using namespace phone;
+  const auto reason = mapResetReason(esp_reset_reason());
+  const auto boot = sys::evaluateBoot(reason, gBootRecord);
+  ESP_LOGI(TAG, "boot: reset reason %s, %u abnormal in a row", sys::resetReasonName(reason),
+           static_cast<unsigned>(boot.abnormalResets));
+  if (boot.holdOff.count() > 0) {
+    // Repeated brown-outs/hangs: starting the radio again at once would drain the cells for nothing.
+    ESP_LOGW(TAG, "restart loop (%u): waiting %d s before starting Wi-Fi", static_cast<unsigned>(boot.abnormalResets),
+             static_cast<int>(boot.holdOff.count()));
+    vTaskDelay(pdMS_TO_TICKS(boot.holdOff.count() * 1000));
+  }
   if (nvs_flash_init() != ESP_OK) {  // the Wi-Fi driver wants NVS even though we keep config in SPIFFS
     nvs_flash_erase();
     nvs_flash_init();
