@@ -40,6 +40,8 @@
 #include "call/call_manager.h"
 #include "control/control_server.h"
 #include "fd_line_channel.h"
+#include "mdns/mdns_node.h"
+#include "multicast_socket.h"
 #include "config/config_manager.h"
 #include "hal/fakes/fake_audio.h"
 #include "role/role_controller.h"
@@ -107,9 +109,14 @@ struct CallStack final : sip::UaListener {
   std::unique_ptr<sip::UserAgent> ua;
   std::unique_ptr<call::CallManager> mgr;
   std::unique_ptr<control::ControlServer> server;
+  std::unique_ptr<linux_port::MulticastSocket> mdnsSock;
+  std::unique_ptr<mdns::MdnsNode> mdns;
+  hal::Ipv4Interface iface;
 
-  bool init(const std::string& address, const config::Config& cfg, const hal::Clock& clock, bool answer,
-            hal::LineChannel& channel, std::string* error) {
+  bool init(const hal::Ipv4Interface& ifc, const std::string& hostLabel, const config::Config& cfg,
+            const hal::Clock& clock, bool answer, hal::LineChannel& channel, std::string* error) {
+    iface = ifc;
+    const std::string address = ifc.address.toString();
     ip = address;
     autoAnswer = answer;
     sipSock = linux_port::UdpSocket::create(cfg.sip.port, error);
@@ -135,10 +142,44 @@ struct CallStack final : sip::UaListener {
     mgr = std::make_unique<call::CallManager>(*ua, audio, *sipSock, *rtpSock, clock, m);
     control::ControlOptions co;
     co.volume = media::VolumeState::fromConfig(cfg.audio);
-    co.defaultPeer = [&cfg, address]() -> std::optional<sip::SipUri> {
-      if (cfg.call.peer.empty()) return std::nullopt;  // the rig always passes an explicit URI
-      return sip::SipUri::parse(cfg.call.peer);
+    // "CALL -": the configured peer, else the first unit mDNS found, else the leader at the subnet's .1
+    co.defaultPeer = [this, &cfg]() -> std::optional<sip::SipUri> {
+      if (!cfg.call.peer.empty()) return sip::SipUri::parse(cfg.call.peer);
+      if (mdns) {
+        const auto peers = mdns->peers();
+        if (!peers.empty()) {
+          sip::SipUri u;
+          u.user = peers.front().user;
+          u.host = peers.front().ip;
+          u.port = peers.front().port;
+          return u;
+        }
+      }
+      const hal::Ipv4Address leader{(iface.subnet().network.value) + 1};
+      if (leader == iface.address) return std::nullopt;  // we are the leader and nobody was found
+      sip::SipUri u;
+      u.user = "unit";
+      u.host = leader.toString();
+      return u;
     };
+    co.resolve = [this](const std::string& host) -> std::optional<std::string> {
+      if (host.size() > 6 && host.compare(host.size() - 6, 6, ".local") == 0 && mdns) return mdns->resolve(host);
+      return std::nullopt;
+    };
+    mdnsSock = linux_port::MulticastSocket::create(mdns::kMdnsGroup, mdns::kMdnsPort, address, error);
+    if (!mdnsSock) return false;
+    mdns::MdnsOptions mo;
+    mo.host = hostLabel;
+    mo.instance = hostLabel;
+    mo.localIp = address;
+    mo.port = cfg.sip.port;
+    mo.user = cfg.sip.user;
+    mdns = std::make_unique<mdns::MdnsNode>(*mdnsSock, clock, mo);
+    mdns->setPeerHandler([](const mdns::MdnsPeer& p, bool present) {
+      std::cout << "MDNS peer " << (present ? "+" : "-") << " name=" << p.host << " ip=" << p.ip << " port=" << p.port
+                << " role=" << p.role << std::endl;
+    });
+    mdns->start();
     server = std::make_unique<control::ControlServer>(*ua, *mgr, channel, co);
     server->setListener(this);
     std::cout << "SIP ready ip=" << address << " port=" << cfg.sip.port << std::endl;
@@ -269,6 +310,9 @@ int main(int argc, char** argv) {
     channel.setHandler([&](const std::string&) { channel.send("ERROR no link"); });
   };
   installNoLinkHandler();
+  char labelBuf[32];
+  std::snprintf(labelBuf, sizeof labelBuf, "phone-%02x%02x%02x", mac->bytes[3], mac->bytes[4], mac->bytes[5]);
+  const std::string hostLabel = labelBuf;
   std::unique_ptr<CallStack> calls;
   auto syncCalls = [&]() {
     const std::string ip = net.address() ? net.address()->address.toString() : std::string();
@@ -278,7 +322,7 @@ int main(int argc, char** argv) {
     if (ip.empty()) return;
     auto fresh = std::make_unique<CallStack>();
     std::string err;
-    if (fresh->init(ip, cfg, clock, autoAnswer, channel, &err)) calls = std::move(fresh);
+    if (fresh->init(*net.address(), hostLabel, cfg, clock, autoAnswer, channel, &err)) calls = std::move(fresh);
     else std::fprintf(stderr, "cannot start SIP: %s\n", err.c_str());
   };
 
@@ -299,28 +343,34 @@ int main(int argc, char** argv) {
       if (rs.role == role::Role::Follower && rs.state == role::State::Follower) link = control::LinkState::Connected;
       else if (rs.role == role::Role::Leader) link = rs.peers > 0 ? control::LinkState::Connected : control::LinkState::Leader;
       calls->server->setLink(link, rs.peers);
+      calls->mdns->setRole(rs.role == role::Role::Leader ? "leader" : "follower");
       calls->ua->tick();
       calls->mgr->tick();
+      calls->mdns->tick();
     }
 
     auto wake = clock.now() + 1s;
     for (const auto& t : {wifi.nextWake(), net.nextWake(), controller.nextWake(), configManager.nextWake(),
-                          calls ? calls->ua->nextWake() : std::nullopt, calls ? calls->mgr->nextWake() : std::nullopt}) {
+                          calls ? calls->ua->nextWake() : std::nullopt, calls ? calls->mgr->nextWake() : std::nullopt,
+                          calls ? calls->mdns->nextWake() : std::nullopt}) {
       if (t && *t < wake) wake = *t;
     }
     const auto wait = std::clamp(std::chrono::duration_cast<std::chrono::milliseconds>(wake - clock.now()),
                                  0ms, 1000ms);
-    pollfd fds[5] = {{transport->fd(), POLLIN, 0}, {watcher.fd(), POLLIN, 0}, {cmdFd, POLLIN, 0},
-                     {calls ? calls->sipSock->fd() : -1, POLLIN, 0}, {calls ? calls->rtpSock->fd() : -1, POLLIN, 0}};
-    poll(fds, 5, static_cast<int>(wait.count()));
+    pollfd fds[6] = {{transport->fd(), POLLIN, 0}, {watcher.fd(), POLLIN, 0}, {cmdFd, POLLIN, 0},
+                     {calls ? calls->sipSock->fd() : -1, POLLIN, 0}, {calls ? calls->rtpSock->fd() : -1, POLLIN, 0},
+                     {calls ? calls->mdnsSock->fd() : -1, POLLIN, 0}};
+    poll(fds, 6, static_cast<int>(wait.count()));
     transport->dispatch();
     watcher.dispatch();
     if (calls) {
       calls->sipSock->dispatch();
       calls->rtpSock->dispatch();
+      calls->mdnsSock->dispatch();
     }
     if (cmdFd >= 0 && (fds[2].revents & POLLIN)) channel.dispatch();
   }
+  if (calls) calls->mdns->stop();  // goodbye so peers drop us at once
   calls.reset();
   std::cout << "EXIT mac=" << mac->toString() << std::endl;
   return 0;

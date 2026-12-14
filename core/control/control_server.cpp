@@ -1,5 +1,7 @@
 #include "control/control_server.h"
 
+#include "hal/net_types.h"
+
 namespace phone::control {
 
 std::string endReasonText(const sip::EndInfo& info) {
@@ -88,6 +90,14 @@ void ControlServer::handle(const Command& c) {
           error("bad uri");
           return;
         }
+      }
+      if (options_.resolve && !hal::Ipv4Address::parse(uri->host)) {
+        const auto ip = options_.resolve(uri->host);
+        if (!ip) {
+          error("unresolved");
+          return;
+        }
+        uri->host = *ip;
       }
       if (!ua_.call(*uri)) error("cannot call");
       return;

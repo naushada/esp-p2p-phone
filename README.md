@@ -27,3 +27,11 @@ leader, the other a follower, and the follower holds an address in the leader's 
 It then places a call in each direction (SIP over real UDP, RTP carrying a 440 Hz tone through
 G.711 and the jitter buffer) and checks packets received and the tone frequency on both sides.
 `phone-node` takes `--auto-answer` and `--cmd-fifo <path>` (lines `CALL <uri>`, `ANSWER`, `HANGUP`).
+
+### mDNS (Phase 8)
+
+Each unit advertises `_sip._udp` (SRV, TXT `role=`/`user=`) and `phone-<last 3 MAC bytes>.local`
+(A) on 224.0.0.251:5353, browses for the other unit, and resolves `.local` names from a TTL
+cache. The rig checks that both units find each other (`MDNS peer + name=...` lines), then calls
+by name and with `CALL -` (configured peer, else the first mDNS peer, else the leader at `.1`).
+mDNS is best effort: a call to a literal IP or to the leader's fixed `.1` never depends on it.

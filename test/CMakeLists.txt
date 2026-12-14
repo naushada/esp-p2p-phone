@@ -24,6 +24,8 @@ add_executable(phone_tests
   call_manager_test.cpp
   line_protocol_test.cpp
   control_server_test.cpp
+  dns_message_test.cpp
+  mdns_node_test.cpp
   status_model_test.cpp
   ui_controller_test.cpp)
 target_link_libraries(phone_tests PRIVATE phone_ui phone_core phone_hal GTest::gtest_main)

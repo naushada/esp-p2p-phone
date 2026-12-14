@@ -5,6 +5,7 @@ add_library(phone_linux STATIC
   inotify_file_watcher.cpp
   udp_socket.cpp
   fd_line_channel.cpp
+  multicast_socket.cpp
   emulation/air_messages.cpp
   emulation/loopback_air.cpp
   emulation/air_mux.cpp

@@ -85,6 +85,23 @@ wait_for $LEADER "CALL established" 2 10 || fail "call 2 not established"
 sleep 3; cmd $LEADER HANGUP
 wait_for $LEADER "CALL_END" 2 10 && wait_for $FOLLOWER "CALL_END" 2 10 || fail "call 2 did not end"
 check_end $LEADER 2 && check_end $FOLLOWER 2 || fail "call 2: media check"
+# Phase 8: each unit finds the other with mDNS, then calls by .local name and by "CALL -".
+echo "mdns: discovery"
+LEADER_NAME=phone-00000$LEADER.local; FOLLOWER_NAME=phone-00000$FOLLOWER.local
+wait_for $LEADER "MDNS peer + name=$FOLLOWER_NAME ip=$FOLLOWER_IP port=5060 role=follower" 1 15 || fail "leader never found the follower by mDNS"
+wait_for $FOLLOWER "MDNS peer + name=$LEADER_NAME ip=$LEADER_IP port=5060 role=leader" 1 15 || fail "follower never found the leader by mDNS"
+echo "call 3: leader -> follower by name ($FOLLOWER_NAME)"
+cmd $LEADER "CALL sip:unit@$FOLLOWER_NAME:5060"
+wait_for $LEADER "CALL established" 3 10 || fail "call 3 (by .local name) not established"
+sleep 3; cmd $LEADER HANGUP
+wait_for $LEADER "CALL_END" 3 10 && wait_for $FOLLOWER "CALL_END" 3 10 || fail "call 3 did not end"
+check_end $LEADER 3 && check_end $FOLLOWER 3 || fail "call 3: media check"
+echo "call 4: follower -> default peer (CALL -)"
+cmd $FOLLOWER "CALL -"
+wait_for $FOLLOWER "CALL established" 4 10 || fail "call 4 (CALL -) not established"
+sleep 3; cmd $FOLLOWER HANGUP
+wait_for $FOLLOWER "CALL_END" 4 10 && wait_for $LEADER "CALL_END" 4 10 || fail "call 4 did not end"
+check_end $FOLLOWER 4 && check_end $LEADER 4 || fail "call 4: media check"
 for n in $LEADER $FOLLOWER; do  # the UI protocol must have carried the call events
   for ev in "UI HELLO 1" "UI CONNECTED" "UI ENDED"; do
     $ENGINE logs rig-$n 2>&1 | grep -q "^$ev" || fail "rig-$n never emitted '$ev'"

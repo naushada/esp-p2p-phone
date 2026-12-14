@@ -25,6 +25,9 @@ struct ControlOptions {
   media::VolumeState volume;
   // Peer used by "CALL -"; empty result: no peer known.
   std::function<std::optional<sip::SipUri>()> defaultPeer;
+  // Turns a non-numeric host (such as "phone-0b.local") into an address. nullopt: not known (yet);
+  // the call is refused with "unresolved" and the UI may retry. Absent: the host is used as given.
+  std::function<std::optional<std::string>(const std::string& host)> resolve;
   std::function<void()> onQuit;
 };
 

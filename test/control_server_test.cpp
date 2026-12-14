@@ -250,3 +250,35 @@ TEST(ControlServer, EventsAreChainedToTheOuterListener) {
   w.run(200ms);
   EXPECT_EQ(outer.n, 3);  // incoming, established, ended
 }
+
+TEST(ControlServer, NamesAreResolvedBeforeCallingAndUnknownNamesAreRefused) {
+  World w;
+  hal::FakeLinePair lines;
+  std::vector<std::string> got;
+  lines.ui().setHandler([&](const std::string& l) { got.push_back(l); });
+  std::optional<std::string> known;
+  std::vector<std::string> asked;
+  control::ControlOptions co;
+  co.resolve = [&](const std::string& host) {
+    asked.push_back(host);
+    return known;
+  };
+  control::ControlServer s(*w.a.ua, *w.a.mgr, lines.core(), co);
+  lines.ui().send("CALL sip:unit@phone-0b.local:5060");
+  lines.pump();
+  EXPECT_TRUE(has(got, "ERROR unresolved"));
+  EXPECT_EQ(w.a.ua->state(), sip::CallState::Idle);
+  known = "10.0.0.2";
+  lines.ui().send("CALL sip:unit@phone-0b.local:5060");
+  lines.pump();
+  w.run(300ms);
+  EXPECT_TRUE(has(w.b.fromCore, "INCOMING sip:unit@10.0.0.1:5060"));
+  // numeric hosts never go through the resolver
+  asked.clear();
+  lines.ui().send("HANGUP");
+  lines.pump();
+  w.run(300ms);
+  lines.ui().send("CALL sip:unit@10.0.0.2:5060");
+  lines.pump();
+  EXPECT_TRUE(asked.empty());
+}

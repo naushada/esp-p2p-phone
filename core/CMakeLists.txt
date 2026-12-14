@@ -13,6 +13,8 @@ add_library(phone_core STATIC
   config/config_diff.cpp
   config/config_bus.cpp
   config/config_manager.cpp
+  mdns/dns_message.cpp
+  mdns/mdns_node.cpp
   net/subnet_selector.cpp
   media/g711.cpp
   media/rtp_packet.cpp
