@@ -15,7 +15,12 @@ add_executable(phone_tests
   role_controller_test.cpp
   role_election_sim_test.cpp
   sip_message_test.cpp
-  sip_ua_test.cpp)
+  sip_ua_test.cpp
+  g711_test.cpp
+  rtp_packet_test.cpp
+  jitter_buffer_test.cpp
+  ring_tone_test.cpp
+  volume_test.cpp)
 target_link_libraries(phone_tests PRIVATE phone_core phone_hal GTest::gtest_main)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
