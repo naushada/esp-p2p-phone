@@ -1,0 +1,115 @@
+# esp-p2p-phone: Implementation Plan
+
+Status: draft. Companion to [DESIGN.md](DESIGN.md).
+
+## Goal
+
+Two (later N) Espressif devices make a SIP voice call to each other with no
+router, no SIP server and no internet. One device becomes the Wi-Fi AP
+(leader), the others join it (followers). Everything is configured by Lua
+files on a read-only filesystem, plus a watched runtime config directory.
+
+## Decisions already made (from the idea)
+
+1. Same hardware and firmware on every unit; AP and STA roles chosen at boot.
+2. Leader runs the AP; follower runs the station (wpa_supplicant on Linux, ESP-IDF Wi-Fi on the chip).
+3. Hidden SSID, known PSK, WPA2/WPA3.
+4. AP subnet must not collide with the home router/AP.
+5. All configuration is Lua.
+6. Root filesystem read-only.
+7. Runtime config in `/runtime/config/*.lua`, watched (inotify) and hot-applied.
+8. Host tests use GoogleTest.
+9. Everything runs first in containers (one leader, one follower).
+10. Placeholder for more than one follower.
+11. mDNS is explored.
+
+## Decisions I am adding (please veto)
+
+| # | Decision | Why |
+|---|---|---|
+| A | Portable C++ core behind a HAL; ESP-IDF and Linux are two ports | Makes 8 and 9 possible; matches `stun/docs/hal.md` |
+| B | Do not reuse Sofia-SIP/oRTP from `stun` on the chip; write a small SIP UA ("sip-lite") and reuse `stun`'s SDP/Lua/test conventions | Sofia/oRTP/libevent/OpenSSL are too heavy for an ESP32 and need POSIX. Can be revisited once we measure |
+| C | Target ESP32-S3 first (PSRAM, dual core, I2S) | Audio plus Wi-Fi AP+STA plus Lua needs RAM |
+| D | G.711 (PCMU/PCMA) first, Opus later | No licensing or CPU worry; interoperates with `stun` softphone |
+| E | Election by directed scan + MAC tiebreak, no extra radio | See DESIGN section 4 |
+| F | `/runtime` is a separate writable partition; rootfs/`/etc` read-only | Item 6 and 7 can only both hold this way |
+| H | v1 UI is a call button, an end button and a ringer (feature-phone style); conference is later | Decided by you |
+| I | No home Wi-Fi uplink in v1; later an optional, config-gated feature for OTA and NTP | Decided by you; one radio would force the AP onto the home channel |
+| G | The file watcher is an interface: inotify on Linux, a small poll/notify on ESP-IDF | ESP-IDF VFS has no inotify |
+
+## Phases
+
+Each phase ends green in the container before the next starts.
+
+### Phase 0: Repo skeleton (0.5 day)
+- CMake (host) + ESP-IDF component layout, `Dockerfile` (host build and tests), `Dockerfile.idf` (ESP-IDF toolchain), podman-first scripts.
+- GoogleTest wired; one passing test; CI script.
+- Exit: `podman build` runs the tests.
+
+### Phase 1: HAL and fakes (1-2 days)
+- Interfaces: `WifiHal`, `NetIf`, `FileWatcher`, `Clock` (`std::chrono`), `AudioIo`, `Storage`, `Identity`.
+- Fakes: in-memory radio "air" shared by N fake nodes; fake clock you can advance.
+- Exit: unit tests for each fake.
+
+### Phase 2: Lua config (2 days)
+- Embed Lua 5.4 (on ESP-IDF as a component, on host from the system or vendored).
+- Schema + validation (`network`, `identity`, `sip`, `audio`, `roles`), defaults, error reporting that never crashes.
+- Layering: `/etc/phone/*.lua` (RO, defaults) then `/runtime/config/*.lua` (sorted, later wins).
+- Exit: gtest for good, bad, partial and overlapping configs.
+
+### Phase 3: Runtime reload (1 day)
+- `FileWatcher` (inotify impl + fake), debounce, config diff, a publish/subscribe `ConfigBus` so modules get only the sections they own.
+- Exit: gtest: drop, edit, delete a file; module gets exactly one notification per change.
+
+### Phase 4: Role election and Wi-Fi bring-up (3-4 days)
+- State machine `Boot -> Scan -> {Follower | Backoff -> Scan -> Leader}`, tiebreak, leader-lost recovery.
+- Subnet selector (collision avoidance).
+- Pure state machine, driven by fake `WifiHal`; tests include simultaneous boot, staggered boot, leader death, split brain.
+- Exit: gtest passes 1000 randomised boot-order runs with exactly one leader at the end.
+
+### Phase 5: Container leader/follower (2 days)
+- Two containers on a podman network. A `WifiHal` "emulated" impl: beacons/probes on UDP multicast, "association" is a handshake, then ordinary IP between containers.
+- Optional on a Linux CI host: real `mac80211_hwsim` + hostapd + wpa_supplicant (does not work on macOS podman VM).
+- Exit: `compose up` shows one leader, one follower, an IP, and mDNS names.
+
+### Phase 6: SIP signalling (3-4 days)
+- sip-lite UA: INVITE/ACK/BYE/CANCEL/OPTIONS, 180/200/4xx, SDP offer/answer, direct IP and `.local` names, no registrar.
+- Interop test against the `stun` SIP client in a container.
+- Exit: gtest for parser/transactions; container test calls follower from leader and back.
+
+### Phase 6b: Call control, buttons and ringer (2 days)
+- `Input` HAL (call, end) and `Ringer` HAL (start, stop) with fakes; `CallController` state machine: Idle, Ringing, Calling, InCall, Ending.
+- Call button answers a ringing call or dials the configured peer; end button hangs up or rejects.
+- Exit: gtest drives every transition with fake buttons, ringer and SIP.
+
+### Phase 7: Media (3 days)
+- RTP send/receive, G.711, jitter buffer, `AudioIo` fake that plays a tone / records to a file.
+- Exit: gtest for RTP packetiser and jitter buffer; container call carries a tone with measured loss and latency.
+
+### Phase 8: mDNS (1-2 days)
+- Advertise `_sip._udp`, hostname from identity; browse for peers. ESP-IDF `mdns` component; `avahi` or a small responder on Linux.
+- Exit: followers find the leader and each other by name.
+
+### Phase 9: Multi-follower (placeholder, then 3-5 days)
+- v1: interfaces only (`ConferenceBridge`, `PeerDirectory`), AP `max_connection` set from config, tests for 2 followers joining.
+- Later: leader as audio mixer (N-1 mix) so followers send one stream.
+
+### Phase 10: ESP32-S3 port (5+ days)
+- ESP-IDF HAL impls, I2S codec, flash layout (factory app, `rofs`, `runtime`), OTA slot optional.
+- Bring-up order: serial log -> Wi-Fi AP -> STA join -> mDNS -> call with tone -> real audio.
+- Exit: two boards call each other.
+
+### Phase 11: Hardening
+- Secrets (see DESIGN section 11), watchdog, brown-out, soak test (24 h), Wi-Fi channel/coexistence tuning, power.
+
+## Risks
+
+| Risk | Mitigation |
+|---|---|
+| AP+STA on one ESP32 forces both onto one channel; scanning while AP is up disturbs clients | Leader scans only in short windows when no call is active; followers never scan once joined |
+| Hidden SSID is not security, only less noise | Treat PSK as the only secret; per-pair provisioning later |
+| Embedded PSK in a RO image is shared by every unit | Allow PSK override from `/runtime/config` and a factory-provision path |
+| No inotify on ESP-IDF | Watcher interface; ESP impl is poll plus explicit notify from the config writer |
+| Lua on the chip uses RAM | Budget in Phase 2, load/validate then free the VM, or run a persistent small VM |
+| Container Wi-Fi is emulated, not real RF | Keep the election logic pure; hardware phase has its own checklist |
+| Subnet choice can still collide with a network the unit later joins | Re-check on every boot, config can force a subnet |

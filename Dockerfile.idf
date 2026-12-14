@@ -1,0 +1,5 @@
+# ESP-IDF toolchain for the ESP32-S3 port (used from Phase 10).
+FROM espressif/idf:v5.4
+WORKDIR /project
+ENTRYPOINT ["/opt/esp/entrypoint.sh"]
+CMD ["idf.py", "--version"]

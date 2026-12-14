@@ -1,0 +1,194 @@
+# esp-p2p-phone: Design Spec
+
+Status: draft. See [PLAN.md](PLAN.md) for phases.
+
+## 1. Goals and non-goals
+
+Goals: serverless SIP voice between 2 devices over a private hidden Wi-Fi network created by one of them; Lua configuration; read-only root; hot-reload of runtime config; everything testable on a laptop and in containers.
+
+Non-goals (for now): home Wi-Fi uplink (later, optional and config-gated, for OTA and NTP; the ESP32 has one radio, so it would pin the AP to the home channel), internet calling, NAT traversal (no NAT inside the private net), video, roaming between leaders, encryption of media (SRTP is a later item).
+
+## 2. Architecture
+
+```
++---------------------------------------------------------------+
+| app: PhoneApp (call control, UI/ringer events)                |
++----------+-----------+------------+-------------+-------------+
+| sip-lite | media     | role/net   | discovery   | config      |
+| UA       | RTP+G.711 | manager    | (mDNS)      | (Lua+watch) |
++----------+-----------+------------+-------------+-------------+
+| HAL: AudioIo | WifiHal | NetIf | FileWatcher | Storage | Clock |
++---------------------------------------------------------------+
+| Port: ESP-IDF (esp_wifi, lwip, i2s, mdns)  |  Port: Linux     |
+|                                            |  (container,     |
+|                                            |  wpa_supplicant) |
++---------------------------------------------------------------+
+```
+
+Rules:
+- Modules talk through small interfaces and a `ConfigBus`; no module reads files itself.
+- One event loop per process (an `EventLoop` abstraction: FreeRTOS queue on ESP, epoll on Linux). Modules are active objects that own their state.
+- All time is `std::chrono` (`steady_clock` for timers, `system_clock` only for display). No raw `uint64_t` timestamps.
+- No hardware names above the HAL.
+
+## 3. Repository layout
+
+```
+esp-p2p-phone/
+  CMakeLists.txt            host build (tests, linux port)
+  Dockerfile                host build + gtest (podman first, docker fallback)
+  Dockerfile.idf            ESP-IDF toolchain
+  compose.yaml              leader + follower (+ follower2) test rig
+  docs/                     PLAN.md DESIGN.md
+  core/                     portable C++ (no OS headers)
+    config/ role/ sip/ media/ discovery/ app/
+  hal/                      interfaces + fakes
+  ports/linux/              inotify, wpa_supplicant/hostapd, ALSA/null audio
+  ports/esp32/              ESP-IDF components, partitions.csv, sdkconfig.defaults
+  config/etc/               default Lua (goes in the RO image)
+  config/runtime-examples/  sample /runtime/config files
+  test/                     gtest (unit), container tests (integration)
+  scripts/                  build-test.sh, run-pair.sh, flash.sh
+```
+
+## 4. Role negotiation
+
+Same firmware on both units. The SSID is hidden, so followers use a directed scan (probe request carrying the SSID); a hidden AP answers it.
+
+States: `Boot -> Scan -> Follower | Backoff -> Scan2 -> Leader`, plus `Leader -> Yield` and `Follower -> Scan` on loss.
+
+```
+Boot: load config, derive node_id from MAC.
+Scan:    directed scan for SSID, up to scan_ms (default 3000), all channels.
+  found  -> Follower: connect STA with PSK, wait for DHCP/static IP, mDNS.
+  none   -> Backoff: wait random(0..backoff_ms) seeded by MAC (default 0-2000).
+Scan2:   scan again.
+  found  -> Follower.
+  none   -> Leader: start AP (hidden, PSK), choose subnet, start DHCP, mDNS.
+Leader steady: every beacon_check_s, if no call is active, short directed scan.
+  sees a foreign AP with the same SSID and a different BSSID
+     -> tiebreak: lower node_id stays leader; the other goes to Yield.
+Yield: stop AP, wait random, go to Scan (will now find the winner).
+Follower loses AP for lost_ms (default 5000) -> Scan (may become leader).
+```
+
+Why this works: random MAC-seeded backoff makes simultaneous boots rare to collide; the tiebreak repairs the rest. The state machine is pure (inputs: scan results, timers, link events; outputs: actions), so it is tested with a fake `WifiHal` and a fake clock. Invariant tested: after settling, exactly one leader.
+
+Config can pin a role (`role = "leader"|"follower"|"auto"`) for lab use.
+
+## 5. Wi-Fi and addressing
+
+- SSID hidden, from config. PSK from config. WPA2-PSK (WPA3-SAE where supported). Channel: leader picks the least busy of 1/6/11 from the scan; followers learn it from the scan.
+- ESP32: leader uses `WIFI_MODE_APSTA` (STA half is used only for election scans); follower uses `WIFI_MODE_STA`. Linux port: hostapd for the AP role, wpa_supplicant for STA (this is idea item 1/2 on a PC or Pi).
+- AP subnet selection (item 4), run only by the leader before starting the AP:
+  1. Candidate list from config (default `10.<a>.<b>.0/24` with a, b derived from a hash of the SSID, then probe sequence a+1...).
+  2. Collect the subnets the unit can see: any STA/Ethernet interface address and routes, plus the home AP's subnet if the unit is also associated to it (optional uplink).
+  3. Skip the private ranges commonly used by routers if the config says so (192.168.0.0/24, 192.168.1.0/24, 192.168.2.0/24, 192.168.100.0/24, 10.0.0.0/24, 10.0.1.0/24, 10.10.10.0/24, 172.16.0.0/24).
+  4. First non-overlapping candidate wins; the choice is logged and published on the bus.
+  5. Leader is `.1`; DHCP pool `.10-.60`; max clients from config (placeholder for several followers).
+- Followers need no collision check: they take whatever the leader assigns.
+- A phone that is not near the home network cannot detect its subnet. The hash-derived `10.x.y.0/24` default makes a collision unlikely; config can force one.
+
+## 6. Configuration (Lua)
+
+Read-only defaults in `/etc/phone/*.lua`, overlays in `/runtime/config/*.lua` (sorted by name, later wins, per key).
+
+```lua
+-- /etc/phone/network.lua
+return {
+  network = {
+    ssid = "p2p-phone-net", hidden = true,
+    psk  = "change-me-in-factory",
+    role = "auto",
+    scan_ms = 3000, backoff_ms = 2000, lost_ms = 5000,
+    max_followers = 4,
+    subnet_candidates = { "10.77.12.0/24" },
+    avoid = { "192.168.0.0/24", "192.168.1.0/24" },
+  },
+}
+-- /etc/phone/sip.lua
+return { sip = { port = 5060, user = "unit", codecs = {"PCMU","PCMA"} } }
+```
+
+Rules:
+- Config files run in a sandboxed Lua state: no `io`, `os`, `package`, `debug`; instruction and memory limit; 1 s time limit.
+- A file must `return` a table. Invalid file => rejected whole, previous good config kept, error published on `ConfigBus` and logged.
+- Typed schema with per-key default, range and "hot-reloadable?" flag. Keys that need a restart (e.g. SSID) are accepted, stored, and reported as `pending_restart`.
+- Each module registers the sections it owns and receives a typed struct, never the Lua state.
+- Validation runs in a host tool too: `phone-config-check <dir>`.
+
+## 7. Filesystems and runtime reload
+
+ESP32 flash layout (partitions.csv):
+
+| Partition | Type | Content | Mode |
+|---|---|---|---|
+| nvs | data | Wi-Fi calibration only | RW |
+| factory/ota_0 | app | firmware | RO |
+| rofs | data | read-only image (`/etc/phone`, certificates) built by the host tool | RO (mounted read-only) |
+| runtime | data | LittleFS, mounted at `/runtime` | RW |
+
+Linux/container: root `--read-only`, `/runtime` a tmpfs or volume.
+
+Watching `/runtime/config`:
+- `FileWatcher` interface: `watch(dir, callback)`; events `Created|Modified|Deleted`, with `std::chrono` debounce (default 200 ms) so a partial write is not parsed.
+- Linux impl: `inotify` (`IN_CLOSE_WRITE|IN_MOVED_TO|IN_DELETE`). Writers should write to a temp name and rename.
+- ESP impl: poll mtime/size every 1 s (cheap on LittleFS), and an explicit `notify()` from the code that writes config (for example a future web/serial config tool).
+- On event: reload all of `/runtime/config` as a set, validate as a whole, diff against the active config, publish changed sections only.
+
+## 8. SIP (sip-lite)
+
+- UDP only, port 5060, one UA, no registrar and no proxy. The address of record is `sip:<name>@<ip>` or `sip:<name>@<host>.local`.
+- Methods: INVITE, ACK, BYE, CANCEL, OPTIONS (also used as a keepalive). Responses: 100, 180, 200, 4xx/5xx/6xx basics.
+- Transactions: INVITE client/server and non-INVITE per RFC 3261 timers, driven by `std::chrono` timers.
+- SDP: one audio m-line, PCMU/PCMA, `a=ptime:20`, connection address = the interface IP (no NAT, so no STUN needed).
+- Interop target: the `stun` SIP client (in the container) must be able to call and be called.
+- Parser is a separate, allocation-light library with its own gtests (malformed input, fuzz corpus).
+
+## 9. Media
+
+- RTP over UDP, 20 ms frames, 8 kHz G.711; adaptive jitter buffer (min 40 ms, max 200 ms); PLC by repeating last frame.
+- `AudioIo` HAL: capture/playback callbacks at 8 kHz mono 16-bit; fakes: tone generator, file recorder, loopback.
+- ESP32: I2S, DMA ring, a task pinned to the core that does not run Wi-Fi where possible; QoS: DSCP EF set on RTP, WMM voice AC on the AP.
+- Metrics (loss, jitter, late frames) are exported on the bus and used by the container tests as pass/fail thresholds.
+
+## 10. Discovery and multi-follower
+
+mDNS (idea item 11):
+- Service `_sip._udp` with TXT `role=leader|follower`, `name=<x>`; hostname `<name>.local`. ESP-IDF `mdns` component; Linux: avahi or a small responder.
+- Leader is also always reachable at its fixed `.1`, so a call never depends on mDNS. mDNS is for names and for followers finding each other.
+- Caveat: multicast on an AP is sent at a low rate and can be lost to power-saving clients. Treat mDNS as best effort, with the `.1` fallback and a leader-served peer list (small SIP OPTIONS/NOTIFY or a tiny UDP "who is here" message) as a second path.
+
+Multi-follower (placeholder):
+- `PeerDirectory`: id, name, IP, state; fed by DHCP leases and mDNS.
+- `ConferenceBridge` interface: `addLeg`, `removeLeg`, `mix`. v1 implementation absent; the interface and a stub exist.
+- Intended design: leader hosts the bridge (each follower sends one RTP stream to the leader; the leader sends back N-1 mix), because a full mesh multiplies Wi-Fi traffic and CPU.
+- Config `max_followers` bounds AP clients (ESP32 AP default limit 4, hard limit about 10).
+
+## 11. Security notes
+
+- Hidden SSID only reduces noise; it is not a secret. Security comes from the PSK.
+- A PSK in a shared read-only image is the same on every unit. Mitigations: PSK overridable from `/runtime/config` and a per-device provisioning step in manufacturing; ESP32 flash encryption and secure boot for production.
+- Lua is sandboxed (section 6); the runtime directory is the only writable input and is size-capped.
+- SIP/RTP are plaintext (SRTP, SIPS are future work). Acceptable for a private net, noted.
+- Do not log the PSK.
+
+## 12. Test strategy
+
+| Level | Tool | What |
+|---|---|---|
+| Unit | GoogleTest + fakes + fake clock | config, watcher logic, role state machine, subnet selector, SIP parser/transactions, RTP/jitter |
+| Property/randomised | gtest loops | 1000 randomised boot orders => one leader |
+| Integration (container) | compose: leader, follower, follower2 | election, IP plan, mDNS, call, tone with loss/latency thresholds, reload of config while running, leader kill and re-election |
+| Interop | `stun` softphone container | call both directions |
+| Hardware | checklist script | Wi-Fi join time, call quality, 24 h soak |
+
+Build/test always through the container (Podman first, then Docker), never on the macOS host.
+
+## 13. Open questions
+
+1. ESP32-S3 module and codec board? (affects I2S driver and pin map)
+2. (Decided) No uplink in v1; revisit for OTA/NTP.
+3. Reuse `stun` SIP code on the chip, or keep sip-lite? (Plan decision B.)
+4. (Decided) v1 has a call button, an end button and a ringer (HAL: `Input`, `Ringer`; `CallController` in the app layer). Pins are board-specific.
+5. (Decided) Conference mixing is later.
