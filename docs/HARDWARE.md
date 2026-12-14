@@ -51,6 +51,42 @@ Mic and speaker use separate I2S ports, so full-duplex audio needs no codec chip
 - Amp supply from the 3.3 V rail for safety; it will be quieter than at 5 V. Revisit with a 5 V rail if it is too quiet.
 - Battery divider: 6.4 V fresh alkaline becomes about 2.9 V at the ADC pin, inside the ADC range.
 
+## Bench wiring with starter-kit parts (USB powered)
+
+For the first bring-up (docs/BUILD.md, section 6) with the parts of a starter kit: breadboard, jumper
+wires, two push buttons, a potentiometer and a large electrolytic capacitor. Power the board from USB
+only (BUILD.md 5.0). Unplug USB before you change any wire, and check the GPIO labels printed on your
+board (pins are on the board edge: G4 and G16 on one header, G34 on the other) against the table.
+
+| Part | Wiring | Notes |
+|---|---|---|
+| Green CALL button | one leg to **G4**, the opposite leg to **GND** | The firmware turns on the internal pull-up and debounces in software: no resistor. Pressing pulls the pin low. |
+| Red END button | one leg to **G16**, the opposite leg to **GND** | Same. A four-leg push button connects the two legs on each side internally: wire two diagonally opposite legs. |
+| Bulk capacitor, 470 to 1000 uF, rated 10 V or more | **+** (long leg) to **3V3**, the stripe (**-**) leg to **GND**, close to the board | Evens out the 300 to 500 mA Wi-Fi bursts. Wrong polarity can make an electrolytic burst: the stripe marks the negative leg. |
+| Potentiometer (battery-sense test) | outer legs to **3V3** and **GND**, middle leg (wiper) to **G34** | Stands in for the battery divider (see below). Use the 3V3 pin only: never 5V, never a battery, or the pin is damaged. |
+
+Do not connect the 9 V battery to anything on this board (BUILD.md and the power discussion): it needs
+a step-down converter, and the battery-sense divider in the pin map is sized for a 6 V pack.
+
+**Battery test with the potentiometer.** The firmware multiplies the voltage on G34 by 2.2 to get the pack
+voltage and maps 4.0 V (empty) to 6.0 V (full) onto 0 to 100 %. Turn the pot from the top downwards while
+watching the top-right of the screen (`scripts/phone_ui.py`, BUILD.md 5.6b), allowing a few seconds for
+each change:
+
+| Voltage at G34 | Shown | What happens |
+|---|---|---|
+| 2.73 V or more | `100%` | full |
+| 2.3 V | about `53%` | |
+| 2.0 V | about `20%` | the low-battery warning starts at 20 % |
+| 1.85 V to 1.14 V | `0%` | **the shutdown policy fires**: the phone hangs up, sends QUIT, shows "Battery empty / Shutting down", and ignores the buttons until it restarts |
+| below 1.14 V | `--%` | read as "no battery wired": no warning, no shutdown |
+
+So turn the pot down slowly and stop above about 1.9 V unless you want to see the shutdown. Press EN
+(reset) afterwards to restart.
+
+If you use other resistors for a real divider later, the constant is `kBatteryDividerNum` and
+`kBatteryDividerDen` in `ports/esp32/components/phone/esp/pins.h`.
+
 ## Echo risk
 
 A speakerphone with the mic near the speaker echoes and can howl. Before acoustic echo cancellation exists (not in the plan yet): use low call volume, keep the mic away from and facing away from the speaker, or test with a small headset (speaker and mic worn) first. Echo cancellation is a later item and is RAM-hungry on a chip without PSRAM.
