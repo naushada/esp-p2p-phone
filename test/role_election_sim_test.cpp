@@ -318,3 +318,17 @@ TEST(RoleElection, TwoHundredRandomLeaderFailuresAlwaysRecoverWithOneLeader) {
     ASSERT_EQ(followers, count - 2) << "seed " << seed;
   }
 }
+
+TEST(RoleElection, ThreeFollowersJoinOneLeaderWhenTheLimitAllowsIt) {
+  Sim sim;
+  RoleParams p = defaults();
+  p.maxFollowers = 4;
+  sim.add(1, p, 0ms);
+  sim.run(20s);
+  ASSERT_EQ(sim.leaders(), 1);
+  sim.add(2, p, 21s);
+  sim.add(3, p, 22s);
+  sim.add(4, p, 23s);
+  sim.run(60s);
+  expectSettled(sim, "three followers");
+}

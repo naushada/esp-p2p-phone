@@ -3,6 +3,8 @@
 add_library(phone_core STATIC
   call/media_session.cpp
   call/call_manager.cpp
+  call/conference_bridge.cpp
+  net/peer_directory.cpp
   common/version.cpp
   control/line_protocol.cpp
   control/control_server.cpp
