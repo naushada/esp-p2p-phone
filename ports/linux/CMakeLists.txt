@@ -1,6 +1,11 @@
 # Linux port: real filesystem, inotify and the system clock. Built only on Linux
 # (container and host-side tools); the ESP32 port lives in ports/esp32.
-add_library(phone_linux STATIC posix_storage.cpp inotify_file_watcher.cpp)
+add_library(phone_linux STATIC
+  posix_storage.cpp
+  inotify_file_watcher.cpp
+  emulation/air_messages.cpp
+  emulation/loopback_air.cpp
+  emulation/air_mux.cpp)
 target_include_directories(phone_linux PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(phone_linux PUBLIC phone_hal)
 
