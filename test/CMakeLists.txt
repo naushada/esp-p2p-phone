@@ -20,7 +20,8 @@ add_executable(phone_tests
   rtp_packet_test.cpp
   jitter_buffer_test.cpp
   ring_tone_test.cpp
-  volume_test.cpp)
+  volume_test.cpp
+  call_manager_test.cpp)
 target_link_libraries(phone_tests PRIVATE phone_core phone_hal GTest::gtest_main)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")

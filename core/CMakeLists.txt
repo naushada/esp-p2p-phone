@@ -1,6 +1,8 @@
 # Portable core: no OS or SDK headers allowed here (Lua is a vendored-style
 # dependency, not an OS API).
 add_library(phone_core STATIC
+  call/media_session.cpp
+  call/call_manager.cpp
   common/version.cpp
   config/value.cpp
   config/lua_loader.cpp
