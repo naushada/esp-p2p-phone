@@ -7,7 +7,9 @@ add_library(phone_linux STATIC
   emulation/loopback_air.cpp
   emulation/air_mux.cpp
   emulation/emulated_wifi.cpp
-  emulation/udp_multicast_air.cpp)
+  emulation/udp_multicast_air.cpp
+  emulation/command_runner.cpp
+  emulation/emulated_net_if.cpp)
 target_include_directories(phone_linux PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(phone_linux PUBLIC phone_hal)
 
