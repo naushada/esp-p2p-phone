@@ -12,15 +12,19 @@ class FakeNetIf final : public NetIf {
   std::optional<Ipv4Interface> address() const override { return address_; }
   void startDhcpServer(const DhcpPool& pool) override { pool_ = pool; }
   void stopDhcpServer() override { pool_.reset(); }
+  void startDhcpClient() override { dhcpClient_ = true; }
+  void stopDhcpClient() override { dhcpClient_ = false; }
   std::vector<Ipv4Subnet> visibleSubnets() const override { return visible_; }
 
   // Test controls and observers.
   void setVisibleSubnets(std::vector<Ipv4Subnet> subnets) { visible_ = std::move(subnets); }
   const std::optional<DhcpPool>& dhcpPool() const { return pool_; }
+  bool dhcpClientRunning() const { return dhcpClient_; }
 
  private:
   std::optional<Ipv4Interface> address_;
   std::optional<DhcpPool> pool_;
+  bool dhcpClient_{false};
   std::vector<Ipv4Subnet> visible_;
 };
 

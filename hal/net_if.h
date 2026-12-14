@@ -19,6 +19,9 @@ class NetIf {
   virtual std::optional<Ipv4Interface> address() const = 0;
   virtual void startDhcpServer(const DhcpPool& pool) = 0;
   virtual void stopDhcpServer() = 0;
+  // Follower side: ask the leader's DHCP server for an address.
+  virtual void startDhcpClient() = 0;
+  virtual void stopDhcpClient() = 0;
   // Subnets already in use by other interfaces or routes, for collision avoidance.
   virtual std::vector<Ipv4Subnet> visibleSubnets() const = 0;
 };

@@ -10,7 +10,10 @@ add_executable(phone_tests
   config_loader_test.cpp
   config_diff_test.cpp
   config_bus_test.cpp
-  config_manager_test.cpp)
+  config_manager_test.cpp
+  subnet_selector_test.cpp
+  role_controller_test.cpp
+  role_election_sim_test.cpp)
 target_link_libraries(phone_tests PRIVATE phone_core phone_hal GTest::gtest_main)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
