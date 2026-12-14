@@ -71,6 +71,16 @@ std::vector<std::string> renderStatus(const StatusInput& in) {
   if (!in.coreUp) return {fit("Starting..."), "", ""};
   if (in.shuttingDown) return {twoColumns("Battery empty", battery(in)), fit("Shutting down"), ""};
 
+  if (in.picking && !in.pickLabels.empty()) {
+    const auto n = in.pickLabels.size();
+    const auto i = std::min(in.pickIndex, n - 1);
+    std::vector<std::string> rows(3);
+    rows[0] = twoColumns("Call who?", std::to_string(i + 1) + "/" + std::to_string(n));
+    rows[1] = fit("> " + in.pickLabels[i].substr(0, kScreenCols - 2));
+    rows[2] = i + 1 < n ? fit("  " + in.pickLabels[i + 1].substr(0, kScreenCols - 2)) : fit("CALL go    END back");
+    return rows;
+  }
+
   switch (in.link) {
     case control::LinkState::Searching: link = "Searching"; break;
     case control::LinkState::Leader: link = in.peers == 0 ? "Leader (waiting)" : "Leader"; break;

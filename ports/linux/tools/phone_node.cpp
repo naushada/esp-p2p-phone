@@ -431,6 +431,7 @@ int main(int argc, char** argv) {
       if (rs.role == role::Role::Follower && rs.state == role::State::Follower) link = control::LinkState::Connected;
       else if (rs.role == role::Role::Leader) link = rs.peers > 0 ? control::LinkState::Connected : control::LinkState::Leader;
       calls->server->setLink(link, rs.peers);
+      calls->server->setPeers(control::choicesFromMdns(calls->mdns->peers()));
       calls->mdns->setRole(rs.role == role::Role::Leader ? "leader" : "follower");
       calls->ua->tick();
       calls->mgr->tick();

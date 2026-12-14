@@ -11,6 +11,7 @@ constexpr std::chrono::milliseconds kEndedShown{3000};
 constexpr std::chrono::milliseconds kVolumeShown{1000};
 constexpr std::chrono::milliseconds kErrorShown{2000};
 constexpr std::chrono::seconds kBatteryPoll{5};
+constexpr std::chrono::seconds kPickerShown{10};
 }  // namespace
 
 UiController::UiController(hal::LineChannel& channel, hal::Input& input, hal::Display& display,
@@ -42,6 +43,27 @@ bool UiController::inIgnoreWindow() const {
 
 void UiController::markCallChange() { lastCallChange_ = clock_.now(); }
 
+void UiController::openPicker() {
+  status_.picking = true;
+  status_.pickIndex = 0;
+  status_.pickLabels.clear();
+  for (const auto& c : choices_) status_.pickLabels.push_back(c.label);
+  pickUntil_ = clock_.now() + kPickerShown;
+}
+
+void UiController::closePicker() {
+  status_.picking = false;
+  status_.pickLabels.clear();
+  pickUntil_.reset();
+}
+
+void UiController::movePicker(bool down) {
+  const auto n = choices_.size();
+  if (n == 0) return;
+  status_.pickIndex = down ? (status_.pickIndex + 1) % n : (status_.pickIndex + n - 1) % n;
+  pickUntil_ = clock_.now() + kPickerShown;
+}
+
 void UiController::wake() {
   backlightOn_ = true;
   display_.setBacklight(true);
@@ -67,11 +89,35 @@ void UiController::onLine(const std::string& line) {
     case control::EventType::Link:
       status_.link = e.link;
       status_.peers = e.peers;
+      if (e.link != control::LinkState::Connected) closePicker();
       break;
+    case control::EventType::Peers: {
+      const std::string selected = status_.picking && status_.pickIndex < choices_.size()
+                                       ? choices_[status_.pickIndex].uri
+                                       : std::string();
+      choices_ = e.choices;
+      if (status_.picking) {
+        if (choices_.empty()) {
+          closePicker();
+        } else {
+          // keep the highlight on the same unit when the list changes under it
+          status_.pickLabels.clear();
+          std::size_t index = std::min(status_.pickIndex, choices_.size() - 1);
+          for (std::size_t i = 0; i < choices_.size(); ++i) {
+            status_.pickLabels.push_back(choices_[i].label);
+            if (choices_[i].uri == selected) index = i;
+          }
+          status_.pickIndex = index;
+        }
+      }
+      break;
+    }
     case control::EventType::Ringing:
+      closePicker();
       status_.phase = CallPhase::Calling;
       break;
     case control::EventType::Incoming:
+      closePicker();
       status_.phase = CallPhase::Ringing;
       status_.peer = e.uri;
       status_.endedText.clear();
@@ -79,6 +125,7 @@ void UiController::onLine(const std::string& line) {
       wake();
       break;
     case control::EventType::Connected:
+      closePicker();
       status_.phase = CallPhase::InCall;
       connectedAt_ = now;
       status_.callSeconds = 0;
@@ -113,6 +160,7 @@ void UiController::onLine(const std::string& line) {
 }
 
 void UiController::onClosed() {
+  closePicker();
   status_.coreLost = true;
   status_.phase = CallPhase::Idle;
   redraw();
@@ -136,13 +184,25 @@ void UiController::onButton(const hal::ButtonEvent& e) {
 }
 
 void UiController::shortPress(hal::Button b) {
+  if (status_.picking) {
+    if (b == hal::Button::Call && status_.pickIndex < choices_.size()) {
+      channel_.send(control::formatCall(choices_[status_.pickIndex].uri));
+      markCallChange();
+    }
+    closePicker();  // END: back to the status screen
+    return;
+  }
   if (b == hal::Button::Call) {
     if (status_.phase == CallPhase::Ringing) {
       channel_.send("ANSWER");
       markCallChange();
     } else if (status_.phase == CallPhase::Idle && status_.link == control::LinkState::Connected) {
-      channel_.send("CALL -");
-      markCallChange();
+      if (choices_.size() > 1) {
+        openPicker();  // several units: ask who
+      } else {
+        channel_.send("CALL -");
+        markCallChange();
+      }
     }
     return;
   }
@@ -154,6 +214,10 @@ void UiController::shortPress(hal::Button b) {
 }
 
 void UiController::holdStep(hal::Button b) {
+  if (status_.picking) {
+    movePicker(b == hal::Button::End);  // hold CALL = up, hold END = down
+    return;
+  }
   channel_.send(b == hal::Button::Call ? "VOLUME UP" : "VOLUME DOWN");
 }
 
@@ -197,6 +261,7 @@ void UiController::refreshTimers() {
     status_.errorText.clear();
     errorUntil_.reset();
   }
+  if (pickUntil_ && now >= *pickUntil_) closePicker();
   if (backlightOffAt_ && now >= *backlightOffAt_ && backlightOn_) {
     backlightOn_ = false;
     display_.setBacklight(false);
@@ -234,6 +299,7 @@ std::optional<hal::Clock::TimePoint> UiController::nextWake() const {
   consider(volumeUntil_);
   consider(errorUntil_);
   consider(backlightOffAt_);
+  consider(pickUntil_);
   if (connectedAt_) {
     const auto elapsed = clock_.now() - *connectedAt_;
     consider(*connectedAt_ + (std::chrono::duration_cast<std::chrono::seconds>(elapsed) + std::chrono::seconds(1)));

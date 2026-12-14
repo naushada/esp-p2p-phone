@@ -352,3 +352,122 @@ TEST(UiController, ReadingAppearingLaterTurnsTheBatteryOn) {
   EXPECT_TRUE(r.ui.status().batterySensed);
   EXPECT_NE(r.display.rows()[0].find("80%"), std::string::npos);
 }
+
+namespace {
+void threeUnits(Rig& r) {
+  r.core("PEERS kitchen=sip:kitchen@10.0.0.2:5060 garage=sip:garage@10.0.0.3:5060 office=sip:office@10.0.0.4:5060");
+}
+}  // namespace
+
+TEST(UiController, OneUnitStillDialsDirectly) {
+  Rig r;
+  r.connect();
+  r.core("PEERS kitchen=sip:kitchen@10.0.0.2:5060");
+  r.tap(Button::Call);
+  EXPECT_TRUE(r.saw("CALL -"));
+  EXPECT_NE(r.display.rows()[0].rfind("Call who?", 0), 0u);
+}
+
+TEST(UiController, SeveralUnitsOpenThePickerInsteadOfDialing) {
+  Rig r;
+  r.connect();
+  threeUnits(r);
+  r.tap(Button::Call);
+  EXPECT_FALSE(r.saw("CALL -"));
+  EXPECT_EQ(r.count("CALL sip:kitchen@10.0.0.2:5060"), 0);
+  EXPECT_EQ(r.display.rows()[0], "Call who?         1/3");
+  EXPECT_EQ(r.display.rows()[1], "> kitchen");
+}
+
+TEST(UiController, HoldEndScrollsDownHoldCallScrollsUpAndWraps) {
+  Rig r;
+  r.connect();
+  threeUnits(r);
+  r.tap(Button::Call);
+  r.hold(Button::End, 700ms);  // one step down (600 ms, repeat every 300 ms)
+  EXPECT_EQ(r.display.rows()[1], "> garage");
+  r.hold(Button::Call, 700ms);  // one step up
+  EXPECT_EQ(r.display.rows()[1], "> kitchen");
+  r.hold(Button::Call, 700ms);  // wraps to the last
+  EXPECT_EQ(r.display.rows()[1], "> office");
+  EXPECT_FALSE(r.saw("VOLUME UP"));  // the hold moved the highlight, not the volume
+  EXPECT_FALSE(r.saw("VOLUME DOWN"));
+}
+
+TEST(UiController, ShortCallDialsTheHighlightedUnit) {
+  Rig r;
+  r.connect();
+  threeUnits(r);
+  r.tap(Button::Call);
+  r.hold(Button::End, 700ms);
+  r.tap(Button::Call);
+  EXPECT_TRUE(r.saw("CALL sip:garage@10.0.0.3:5060"));
+  EXPECT_NE(r.display.rows()[0].rfind("Call who?", 0), 0u);  // the picker closed
+}
+
+TEST(UiController, ShortEndClosesThePickerWithoutDialing) {
+  Rig r;
+  r.connect();
+  threeUnits(r);
+  r.tap(Button::Call);
+  r.tap(Button::End);
+  EXPECT_TRUE(r.sent.empty());
+  EXPECT_EQ(r.display.rows()[1], "Ready");
+}
+
+TEST(UiController, PickerClosesByItselfAfterTenSeconds) {
+  Rig r;
+  r.connect();
+  threeUnits(r);
+  r.tap(Button::Call);
+  r.run(9s);
+  EXPECT_EQ(r.display.rows()[0], "Call who?         1/3");
+  r.run(2s);
+  EXPECT_EQ(r.display.rows()[1], "Ready");
+  EXPECT_TRUE(r.sent.empty());
+}
+
+TEST(UiController, ScrollingKeepsThePickerOpen) {
+  Rig r;
+  r.connect();
+  threeUnits(r);
+  r.tap(Button::Call);
+  r.run(8s);
+  r.hold(Button::End, 700ms);
+  r.run(8s);  // 16 s after opening, but only 8 s after the last scroll
+  EXPECT_EQ(r.display.rows()[1], "> garage");
+}
+
+TEST(UiController, IncomingCallClosesThePicker) {
+  Rig r;
+  r.connect();
+  threeUnits(r);
+  r.tap(Button::Call);
+  r.core("INCOMING sip:office@10.0.0.4:5060");
+  EXPECT_EQ(r.display.rows()[1], "Ringing");
+  r.tap(Button::Call);
+  EXPECT_TRUE(r.saw("ANSWER"));
+  EXPECT_EQ(r.count("CALL sip:kitchen@10.0.0.2:5060"), 0);
+}
+
+TEST(UiController, ListChangingUnderThePickerKeepsTheHighlightOnTheSameUnit) {
+  Rig r;
+  r.connect();
+  threeUnits(r);
+  r.tap(Button::Call);
+  r.hold(Button::End, 700ms);  // garage
+  r.core("PEERS garage=sip:garage@10.0.0.3:5060 office=sip:office@10.0.0.4:5060");  // kitchen left
+  EXPECT_EQ(r.display.rows()[1], "> garage");
+  EXPECT_EQ(r.display.rows()[0], "Call who?         1/2");
+  r.core("PEERS");  // everybody left
+  EXPECT_EQ(r.display.rows()[1], "Ready");
+}
+
+TEST(UiController, LosingTheLinkClosesThePicker) {
+  Rig r;
+  r.connect();
+  threeUnits(r);
+  r.tap(Button::Call);
+  r.core("LINK searching 0");
+  EXPECT_EQ(r.display.rows()[1], "No link");
+}

@@ -309,3 +309,33 @@ TEST(ControlServer, CallingAPhoneThatIsAlreadyInACallEndsAsBusyAndDoesNotDisturb
   EXPECT_FALSE(has(w.b.fromCore, "INCOMING"));  // the busy phone is not rung
   EXPECT_FALSE(w.b.mgr->ringing());
 }
+
+TEST(ControlServer, PeersAreSentOnlyWhenTheListChanges) {
+  World w;
+  const std::vector<control::PeerChoice> one{{"kitchen", "sip:kitchen@10.0.0.2:5060"}};
+  w.a.server->setPeers(one);
+  w.a.server->setPeers(one);
+  w.a.server->setPeers({});
+  w.run(10ms);
+  EXPECT_EQ((std::vector<std::string>{"HELLO 1", "PEERS kitchen=sip:kitchen@10.0.0.2:5060", "PEERS"}), w.a.fromCore);
+}
+
+TEST(ControlServer, ChoicesFromMdnsUseTheUnitNameElseTheHostName) {
+  mdns::MdnsPeer named;
+  named.host = "phone-00000b.local";
+  named.ip = "10.0.0.2";
+  named.port = 5060;
+  named.user = "kitchen";
+  mdns::MdnsPeer anonymous;
+  anonymous.host = "phone-00000c.local";
+  anonymous.ip = "10.0.0.3";
+  anonymous.port = 5062;
+  mdns::MdnsPeer incomplete;  // no address yet: not offered
+  incomplete.host = "phone-00000d.local";
+  const auto c = control::choicesFromMdns({named, anonymous, incomplete});
+  ASSERT_EQ(c.size(), 2u);
+  EXPECT_EQ(c[0].label, "kitchen");
+  EXPECT_EQ(c[0].uri, "sip:kitchen@10.0.0.2:5060");
+  EXPECT_EQ(c[1].label, "phone-00000c");
+  EXPECT_EQ(c[1].uri, "sip:10.0.0.3:5062");
+}

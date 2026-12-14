@@ -6,14 +6,19 @@
 //              600 ms then repeat every 300 ms), tracks the core's events,
 //              draws the status screen, manages the backlight, reads the
 //              battery and applies the low-battery policy (warn, then
-//              HANGUP + QUIT). Talks to the core only through LineChannel.
+//              HANGUP + QUIT). With more than one unit on the network a
+//              short CALL opens a picker (hold CALL = up, hold END = down,
+//              short CALL dials the highlighted unit, short END or 10 s
+//              closes it). Talks to the core only through LineChannel.
 // ---------------------------------------------------------------------------
 #pragma once
 #include <chrono>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "config/config.h"
+#include "control/line_protocol.h"
 #include "hal/clock.h"
 #include "hal/line_channel.h"
 #include "hal/power.h"
@@ -56,6 +61,9 @@ class UiController {
   bool ready() const;
   bool inIgnoreWindow() const;
   void markCallChange();
+  void openPicker();
+  void closePicker();
+  void movePicker(bool down);
   void wake();
   void refreshBattery();
   void refreshTimers();
@@ -80,6 +88,8 @@ class UiController {
   Time nextBattery_{};
   bool backlightOn_{false};
   std::vector<std::string> shown_;
+  std::vector<control::PeerChoice> choices_;  // the core's PEERS list
+  std::optional<Time> pickUntil_;             // engaged while the picker is open
 };
 
 }  // namespace phone::ui

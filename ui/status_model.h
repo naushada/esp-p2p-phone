@@ -43,6 +43,9 @@ struct StatusInput {
   bool lowBattery{false};
   bool shuttingDown{false};
   std::string errorText;       // transient ERROR from the core
+  bool picking{false};         // the "who to call" list is open (more than one unit on the network)
+  std::vector<std::string> pickLabels;
+  std::size_t pickIndex{0};
 };
 
 std::vector<std::string> renderStatus(const StatusInput& in);

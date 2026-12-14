@@ -20,6 +20,27 @@ std::string endReasonText(const sip::EndInfo& info) {
   return "failed";
 }
 
+std::vector<PeerChoice> choicesFromMdns(const std::vector<mdns::MdnsPeer>& peers) {
+  std::vector<PeerChoice> out;
+  for (const auto& p : peers) {
+    if (p.ip.empty() || p.port == 0) continue;
+    PeerChoice c;
+    c.label = p.user;
+    if (c.label.empty()) {
+      c.label = p.host;
+      if (c.label.size() > 6 && c.label.compare(c.label.size() - 6, 6, ".local") == 0) c.label.resize(c.label.size() - 6);
+    }
+    if (c.label.empty()) continue;
+    sip::SipUri u;
+    u.user = p.user;
+    u.host = p.ip;
+    u.port = p.port;
+    c.uri = u.toString();
+    out.push_back(std::move(c));
+  }
+  return out;
+}
+
 ControlServer::ControlServer(sip::UserAgent& ua, call::CallManager& calls, hal::LineChannel& channel,
                              ControlOptions options)
     : ua_(ua), calls_(calls), channel_(channel), options_(std::move(options)) {
@@ -43,6 +64,13 @@ void ControlServer::setLink(LinkState state, int peers) {
   peers_ = peers;
   linkSent_ = true;
   channel_.send(formatLink(state, peers));
+}
+
+void ControlServer::setPeers(const std::vector<PeerChoice>& choices) {
+  auto line = formatPeers(choices);
+  if (line == peersSent_) return;
+  peersSent_ = line;
+  channel_.send(line);
 }
 
 void ControlServer::error(const std::string& text) { channel_.send(formatError(text)); }

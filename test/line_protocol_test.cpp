@@ -86,3 +86,40 @@ TEST(LineProtocol, NewerCoreAddsTrailingWordsWithoutBreakingAnOldUi) {
 TEST(LineProtocol, NewerUiVersionNumberIsVisibleToTheUi) {
   EXPECT_EQ(parseEvent("HELLO 2").version, 2);  // a UI that supports only 1 shows "update firmware"
 }
+
+TEST(LineProtocol, PeersRoundTripsTheWholeList) {
+  const std::vector<PeerChoice> in{{"kitchen", "sip:kitchen@10.0.0.2:5060"}, {"phone-00000b", "sip:10.0.0.3:5060"}};
+  const auto line = formatPeers(in);
+  EXPECT_EQ(line, "PEERS kitchen=sip:kitchen@10.0.0.2:5060 phone-00000b=sip:10.0.0.3:5060");
+  const auto e = parseEvent(line);
+  ASSERT_EQ(e.type, EventType::Peers);
+  ASSERT_EQ(e.choices.size(), 2u);
+  EXPECT_EQ(e.choices[0].label, "kitchen");
+  EXPECT_EQ(e.choices[1].uri, "sip:10.0.0.3:5060");
+}
+
+TEST(LineProtocol, EmptyPeersListIsAValidEvent) {
+  EXPECT_EQ(formatPeers({}), "PEERS");
+  const auto e = parseEvent("PEERS");
+  EXPECT_EQ(e.type, EventType::Peers);
+  EXPECT_TRUE(e.choices.empty());
+}
+
+TEST(LineProtocol, PeersSkipsMalformedEntriesAndKeepsTheRest) {
+  const auto e = parseEvent("PEERS bad =sip:x nouri= ok=sip:y@1.2.3.4:5060  also=sip:z");
+  ASSERT_EQ(e.type, EventType::Peers);
+  ASSERT_EQ(e.choices.size(), 2u);
+  EXPECT_EQ(e.choices[0].label, "ok");
+  EXPECT_EQ(e.choices[1].label, "also");
+}
+
+TEST(LineProtocol, PeersLineNeverExceedsTheChannelLimit) {
+  std::vector<PeerChoice> many;
+  for (int i = 0; i < 100; ++i) many.push_back({"unit" + std::to_string(i), "sip:unit" + std::to_string(i) + "@10.0.0.9:5060"});
+  const auto line = formatPeers(many);
+  EXPECT_LE(line.size(), 512u);
+  const auto e = parseEvent(line);
+  ASSERT_EQ(e.type, EventType::Peers);
+  EXPECT_GT(e.choices.size(), 5u);
+  EXPECT_EQ(e.choices.front().label, "unit0");  // the front of the list is what survives
+}

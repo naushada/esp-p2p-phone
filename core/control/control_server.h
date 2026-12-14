@@ -11,10 +11,12 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "call/call_manager.h"
 #include "control/line_protocol.h"
 #include "hal/line_channel.h"
+#include "mdns/mdns_node.h"
 #include "media/volume.h"
 #include "sip/sip_message.h"
 #include "sip/user_agent.h"
@@ -31,6 +33,9 @@ struct ControlOptions {
   std::function<void()> onQuit;
 };
 
+// The picker's list from what mDNS found: label = the unit's name (else its host name), uri = where to dial.
+std::vector<PeerChoice> choicesFromMdns(const std::vector<mdns::MdnsPeer>& peers);
+
 class ControlServer final : public sip::UaListener {
  public:
   ControlServer(sip::UserAgent& ua, call::CallManager& calls, hal::LineChannel& channel, ControlOptions options = {});
@@ -41,6 +46,7 @@ class ControlServer final : public sip::UaListener {
   void setListener(sip::UaListener* outer) { outer_ = outer; }
 
   void setLink(LinkState state, int peers);  // sends LINK when it changed
+  void setPeers(const std::vector<PeerChoice>& choices);  // sends PEERS when the list changed
   const media::VolumeState& volume() const noexcept { return options_.volume; }
 
   void onIncoming(const sip::CallInfo& caller) override;
@@ -63,6 +69,7 @@ class ControlServer final : public sip::UaListener {
   sip::UaListener* outer_{nullptr};
   LinkState link_{LinkState::Searching};
   int peers_{0};
+  std::string peersSent_{"?"};  // last PEERS line ("?": none sent yet)
   bool linkSent_{false};
 };
 

@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "media/volume.h"
 
@@ -36,7 +37,13 @@ ParsedCommand parseCommand(std::string_view line);
 enum class LinkState { Searching, Leader, Connected };
 const char* linkStateName(LinkState state);
 
-enum class EventType { Hello, Link, Ringing, Incoming, Connected, Ended, Volume, Error, Unknown };
+enum class EventType { Hello, Link, Ringing, Incoming, Connected, Ended, Volume, Error, Peers, Unknown };
+
+// One unit the picker can offer: what to show, and what to dial ("CALL <uri>").
+struct PeerChoice {
+  std::string label;  // the unit's name, or its host name; no spaces
+  std::string uri;    // a sip: URI without spaces
+};
 
 struct Event {
   EventType type{EventType::Unknown};
@@ -48,6 +55,7 @@ struct Event {
   std::string text;                                 // Ended reason, Error text
   media::VolumeMode mode{media::VolumeMode::Ring};  // Volume
   int pct{0};                                       // Volume
+  std::vector<PeerChoice> choices;                  // Peers (the whole list; empty means none)
 };
 
 std::string formatHello();
@@ -58,6 +66,9 @@ std::string formatConnected();
 std::string formatEnded(const std::string& reason);
 std::string formatVolume(media::VolumeMode mode, int pct);
 std::string formatError(const std::string& text);
+// "PEERS label=uri label=uri ..." (additive in version 1). Entries that would push the line past the
+// channel limit are dropped, so the line is always valid.
+std::string formatPeers(const std::vector<PeerChoice>& choices);
 
 // Unknown or malformed lines come back as EventType::Unknown (the UI ignores them).
 Event parseEvent(std::string_view line);

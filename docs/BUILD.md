@@ -250,7 +250,7 @@ scripts/phone_ui.py $PORT
 |---|---|
 | `c` | green CALL, short press: call the default peer, or answer an incoming call |
 | `e` | red END, short press: hang up, cancel or decline |
-| `+` / `-` | hold CALL / END for 0.7 s: volume up / down (the same hold gesture as the real buttons) |
+| `+` / `-` | hold CALL / END for 0.7 s: volume up / down (the same hold gesture as the real buttons). While the "Call who?" list is open (three or more units on the network): highlight up / down |
 | `d` | dial: type a `sip:` URI (for example `sip:unit@10.0.0.2`) |
 | `h` | HANGUP command |
 | `r` | ask the board to repeat the current screen |

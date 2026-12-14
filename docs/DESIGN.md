@@ -211,6 +211,7 @@ Events (core to UI):
 | `INCOMING <sip-uri> [name]` | A call is coming in; the UI starts the ringer and shows it |
 | `CONNECTED` | The call is up |
 | `ENDED <reason>` | Finished, failed, cancelled, `busy` (the other phone is in a call), `declined` (its user declined), `not answered`, `peer hung up` |
+| `PEERS [<label>=<sip-uri> ...]` | The units the core can see (from mDNS), whole list each time, sent when it changes. The label is the unit's name, else its host name; no spaces. No entries means nobody found. The line is cut at 512 bytes, keeping the front of the list. Added in version 1 as a new event, so an older UI ignores it |
 | `VOLUME <ring or call> <percent>` | The new volume after a change, for the screen |
 | `ERROR <text>` | A command could not be done |
 
@@ -243,6 +244,17 @@ Hardware: an I2S audio codec with a microphone and a speaker (via an amplifier).
 | Short press green CALL / red END | Unchanged: call, answer, hang up, decline (table in 9a) |
 | Hold green CALL (600 ms, then repeats every 300 ms) | `VOLUME UP`: ring volume while idle or ringing, call volume in a call |
 | Hold red END (same timing) | `VOLUME DOWN` |
+
+**Picking whom to call (more than one other unit).** With zero or one unit in the last `PEERS` list a short green press sends `CALL -` as before. With two or more it opens a picker instead, because the core could only guess:
+
+| Gesture in the picker | Effect |
+|---|---|
+| Short green CALL | `CALL <uri>` for the highlighted unit |
+| Short red END | Close the picker, nothing is dialled |
+| Hold green CALL / hold red END | Highlight moves up / down (same 600 ms then 300 ms timing; wraps around); no volume change while the picker is open |
+| Nothing for 10 s, an incoming call, the call starting, or the link dropping | The picker closes by itself |
+
+Screen: row 1 `Call who?` and the position (`2/3`), row 2 `> <highlighted>`, row 3 the next unit, or `CALL go    END back` on the last. If the list changes while open, the highlight stays on the same unit when it is still there. Units are ordered as mDNS reports them (by instance name), the same on every phone.
 
 A hold never also fires its short-press action. The UI shows the level on the LCD for 1 s. The 1 s "ignore after a call starts or ends" window from soft-fone also ignores holds. Hold timing is in `ui` config. Volume 0 mutes the ringer; the core still sends `INCOMING` so the screen shows the call.
 

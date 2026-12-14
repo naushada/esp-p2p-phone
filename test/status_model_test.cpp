@@ -129,3 +129,29 @@ TEST(StatusModel, PeerIsShownByNameWithoutSchemeParametersOrDefaultPort) {
   EXPECT_EQ(show("sip:@10.0.0.2"), "10.0.0.2");               // empty user
   EXPECT_EQ(show(""), "");
 }
+
+TEST(StatusModel, PickerShowsTheHighlightedUnitAndTheNextOne) {
+  StatusInput s = up();
+  s.link = control::LinkState::Connected;
+  s.picking = true;
+  s.pickLabels = {"kitchen", "garage", "office"};
+  s.pickIndex = 0;
+  auto rows = renderStatus(s);
+  ASSERT_EQ(rows.size(), 3u);
+  EXPECT_EQ(rows[0], "Call who?         1/3");
+  EXPECT_EQ(rows[1], "> kitchen");
+  EXPECT_EQ(rows[2], "  garage");
+  s.pickIndex = 2;
+  rows = renderStatus(s);
+  EXPECT_EQ(rows[1], "> office");
+  EXPECT_EQ(rows[2], "CALL go    END back");
+}
+
+TEST(StatusModel, PickerLabelsAreCutToTheScreen) {
+  StatusInput s = up();
+  s.picking = true;
+  s.pickLabels = {"a-very-long-unit-name-indeed", "x"};
+  const auto rows = renderStatus(s);
+  for (const auto& r : rows) EXPECT_LE(r.size(), kScreenCols);
+  EXPECT_EQ(rows[1].size(), kScreenCols);
+}

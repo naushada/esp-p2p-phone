@@ -139,6 +139,18 @@ std::string formatVolume(media::VolumeMode mode, int pct) {
   return join({"VOLUME", mode == media::VolumeMode::Ring ? "ring" : "call", std::to_string(pct)});
 }
 std::string formatError(const std::string& text) { return join({"ERROR", text}); }
+std::string formatPeers(const std::vector<PeerChoice>& choices) {
+  std::string out = "PEERS";
+  for (const auto& c : choices) {
+    if (c.label.empty() || c.uri.empty()) continue;
+    const std::size_t add = 1 + c.label.size() + 1 + c.uri.size();
+    if (out.size() + add > hal::kMaxLineBytes) break;
+    out.push_back(' ');
+    out.append(c.label).push_back('=');
+    out.append(c.uri);
+  }
+  return out;
+}
 std::string formatCall(const std::string& target) { return join({"CALL", target}); }
 
 Event parseEvent(std::string_view line) {
@@ -151,6 +163,23 @@ Event parseEvent(std::string_view line) {
     return e;
   }
   const auto word = t[0];
+  if (word == "PEERS") {
+    e.type = EventType::Peers;
+    std::string_view rest = line.substr(5);
+    while (!rest.empty()) {
+      if (rest.front() == ' ') {
+        rest.remove_prefix(1);
+        continue;
+      }
+      const auto sp = rest.find(' ');
+      const auto tok = rest.substr(0, sp);
+      rest = sp == std::string_view::npos ? std::string_view() : rest.substr(sp + 1);
+      const auto eq = tok.find('=');
+      if (eq == std::string_view::npos || eq == 0 || eq + 1 == tok.size()) continue;  // malformed: skip it
+      e.choices.push_back({std::string(tok.substr(0, eq)), std::string(tok.substr(eq + 1))});
+    }
+    return e;
+  }
   auto toInt = [](std::string_view s, int& v) {
     auto r = std::from_chars(s.data(), s.data() + s.size(), v);
     return r.ec == std::errc() && r.ptr == s.data() + s.size();
