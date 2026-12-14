@@ -85,6 +85,57 @@ Copies to `dist/esp32/` (`dist/esp32-secure/` with `--secure`; see docs/SECURITY
 Flashing runs on the Mac with `esptool`, because a container on macOS cannot reach the USB serial
 port. Do steps 3 and 4 first so `dist/esp32/` exists.
 
+### 5.0 Powering the board from the Mac
+
+For all bench work (flashing, serial logs, bring-up) the board is powered by its **micro-USB** port,
+straight from the Mac. No separate supply is needed. The USB 5 V goes through the board's regulator
+down to 3.3 V.
+
+**Cable.** It must be a **data** cable, not a charge-only one (a charge-only cable lights the LED but
+never shows a serial port, and is the most common cause of "the board is not found"). MacBooks have
+only USB-C ports, so use one of:
+
+- a **USB-C to micro-USB** cable, or
+- a USB-A to micro-USB cable with a small USB-C to USB-A adapter.
+
+Some newer boards have USB-C instead of micro-USB: then a USB-C to USB-C cable does it. A direct
+cable is more reliable than a hub for flashing.
+
+**Check that it is powered and seen.**
+
+1. Plug the board in: the power LED lights.
+2. `ls /dev/cu.usb*` shows a port such as `/dev/cu.usbserial-0001`. That is your `PORT`.
+3. LED on but no port: swap the cable (almost always the cause), then install the CP210x or CH340
+   driver (5.1).
+
+**Power budget.** The Wi-Fi radio draws peaks of a few hundred mA, which a Mac port supplies; a weak
+hub or a long thin cable can cause brown-out resets (`Brownout detector was triggered` in the log;
+the boot guard then delays restarts, docs/SECURITY.md). Use a direct port and a short cable.
+
+**One power source at a time.** The finished phone runs from 4xAA through a 3.3 V buck regulator that
+feeds the board's 3V3 pin (docs/HARDWARE.md). Do not connect the battery supply and USB to the board
+at the same time unless the board or the battery path is protected against back-feeding: use USB for the
+bench, the batteries when the phone is assembled.
+
+A bare board is enough for the first flash and boot. The LCD, mic, amplifier and buttons can stay
+unwired: the firmware logs errors for parts it cannot find (this is how the board has not been tested
+yet; if it hangs or resets, keep the serial log and look at 5.8).
+
+### Quick start: the first board
+
+1. Get a data cable (5.0), plug in, find `PORT` (`ls /dev/cu.usb*`).
+2. `python3 -m pip install esptool pyserial` (5.1).
+3. `scripts/extract-esp32.sh` so `dist/esp32/` matches the latest build (step 4).
+4. `python3 -m esptool --chip esp32 -p $PORT chip_id`: note the chip revision (it decides whether
+   Secure Boot V2 is possible later, docs/SECURITY.md).
+5. `scripts/flash-esp32.sh $PORT plain --dry-run`, then without `--dry-run` (5.4b). Use the **plain**
+   flavor first; do not burn any eFuse until the board has booted our firmware once.
+6. Watch the boot (5.6): `firmware 0.1.0-plain...`, the reset reason, `mac ...`, and the warning
+   that the factory Wi-Fi key is in use.
+7. `scripts/provision-pair.sh test $PORT`: the next boot logs `pair key loaded from the secure store`
+   (2a).
+8. Continue with the bench bring-up order (section 6): LCD, buttons, audio; then a second board (5.7).
+
 ### 5.1 One-time setup
 
 ```sh
