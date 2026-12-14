@@ -5,7 +5,8 @@ add_library(phone_linux STATIC
   inotify_file_watcher.cpp
   emulation/air_messages.cpp
   emulation/loopback_air.cpp
-  emulation/air_mux.cpp)
+  emulation/air_mux.cpp
+  emulation/udp_multicast_air.cpp)
 target_include_directories(phone_linux PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(phone_linux PUBLIC phone_hal)
 

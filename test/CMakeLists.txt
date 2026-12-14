@@ -17,7 +17,7 @@ add_executable(phone_tests
 target_link_libraries(phone_tests PRIVATE phone_core phone_hal GTest::gtest_main)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  target_sources(phone_tests PRIVATE linux_ports_test.cpp air_messages_test.cpp)
+  target_sources(phone_tests PRIVATE linux_ports_test.cpp air_messages_test.cpp udp_multicast_air_test.cpp)
   target_link_libraries(phone_tests PRIVATE phone_linux)
 endif()
 
