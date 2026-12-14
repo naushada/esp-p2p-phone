@@ -33,8 +33,10 @@ Takes about a minute after the image is built.
 
 ## 2a. Per-pair Wi-Fi key
 
-Before giving units to anyone, give each pair its own key: `scripts/provision-pair.sh <name>` builds
-a `runtime` partition image holding it and prints the flash command. Details: docs/SECURITY.md.
+Before giving units to anyone, give each pair its own key, sent over USB to each board:
+`scripts/provision-pair.sh <name> <port> [<port> ...]` (needs `pip install pyserial` on the Mac and the
+boards already flashed). The key is stored in NVS, encrypted in the secure flavor. It has to be sent
+again after `erase_flash` or a switch between plain and secure. Details: docs/SECURITY.md.
 
 ## 2b. Interop with the stun project's SIP client
 

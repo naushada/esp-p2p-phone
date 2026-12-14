@@ -6,3 +6,6 @@ phy_init,  data, phy,     0xf000,   0x1000,
 factory,   app,  factory, 0x10000,  0x180000,
 rofs,      data, spiffs,  ,         0x20000,
 runtime,   data, spiffs,  ,         0x20000,
+# Holds the key that encrypts NVS (secure flavor). Present in both flavors so their layouts stay identical.
+# "encrypted" makes flash encryption cover it; it is generated on the chip at first boot, never on the host.
+nvs_keys,  data, nvs_keys, ,         0x1000,  encrypted

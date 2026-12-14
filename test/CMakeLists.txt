@@ -28,6 +28,7 @@ add_executable(phone_tests
   thread_line_channel_test.cpp
   boot_guard_test.cpp
   secrets_test.cpp
+  provisioning_test.cpp
   peer_directory_test.cpp
   conference_bridge_test.cpp
   dns_message_test.cpp

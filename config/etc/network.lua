@@ -4,7 +4,7 @@ return {
   network = {
     ssid = "p2p-phone-net",
     hidden = true,
-    psk = "change-me-in-factory",  -- placeholder: provision per device
+    psk = "change-me-in-factory",  -- placeholder; a key stored by scripts/provision-pair.sh (NVS) overrides it
     role = "auto",                 -- "auto", "leader" or "follower"
     scan_ms = 3000,
     backoff_ms = 2000,

@@ -26,6 +26,7 @@ add_library(phone_core STATIC
   media/volume.cpp
   role/role_controller.cpp
   system/boot_guard.cpp
+  system/secrets.cpp
   sip/sip_message.cpp
   sip/sdp.cpp
   sip/user_agent.cpp)

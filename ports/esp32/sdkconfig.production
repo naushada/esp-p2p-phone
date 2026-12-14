@@ -10,3 +10,6 @@ CONFIG_SECURE_DISABLE_ROM_DL_MODE=n
 CONFIG_SECURE_FLASH_UART_BOOTLOADER_ALLOW_ENC=y
 CONFIG_SECURE_FLASH_UART_BOOTLOADER_ALLOW_DEC=n
 CONFIG_SECURE_FLASH_UART_BOOTLOADER_ALLOW_CACHE=y
+# NVS encryption (holds the per-pair Wi-Fi key): the keys are created on the chip at first boot and
+# kept in the nvs_keys partition, which flash encryption encrypts.
+CONFIG_NVS_ENCRYPTION=y

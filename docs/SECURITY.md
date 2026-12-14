@@ -5,23 +5,36 @@
 Every unit ships with the same placeholder key (`change-me-in-factory`) in the read-only image, so
 any unit can join any other unit's network. The firmware logs a warning at boot while it is in use.
 
-Give each pair its own key:
+Give each pair its own key. It is generated on the host and sent to each unit over its USB serial
+port; the unit stores it in NVS and restarts. In the secure flavor that NVS is encrypted (the
+encryption keys live in the `nvs_keys` partition, which flash encryption protects), so the key
+cannot be read back out of the flash. In the plain flavor it is stored unencrypted.
 
 ```sh
-scripts/build-esp32.sh                 # once, if the firmware image does not exist yet
-scripts/provision-pair.sh kitchen      # random 40-character key for the pair "kitchen"
+python3 -m pip install pyserial                       # once, on the host
+scripts/provision-pair.sh kitchen /dev/cu.usbserial-0001 /dev/cu.usbserial-0002
 ```
 
-It writes `dist/provision/kitchen/`: `psk.txt` (the key, mode 600), `files/10-pair.lua` and
-`image/runtime.bin`, a flash image of the `runtime` partition. The script prints the exact flash
-command; flash the SAME image to BOTH units of the pair (the leader's AP and the follower's station
-must share the key), then reset them. The file `10-pair.lua` sorts after the defaults, so it wins; a
-changed key needs a restart (`requiresRestart("network.psk")`). A unit without the file still works
-with the factory key. Never commit `dist/` (it is git-ignored). The key is never logged: `describe()`
-prints `psk=***` and config errors name the key, not its value (tests in `secrets_test.cpp`).
+- It generates `dist/provision/kitchen/psk.txt` (40 random characters, mode 600, git-ignored), then
+  sends it to every port you list. Both units of a pair must get the same key.
+- To add a unit later, run it again with the same name and the new port: the existing key is reused.
+  Without a port it only generates the key file.
+- Per unit it waits for the board to boot, sends the key, waits for the restart and checks that the
+  unit reports the key as set. `scripts/provision_psk.py <port> <key-file> --status` (or `--clear`)
+  queries or removes it. The key is read from the file, never from the command line.
+- Underneath it is three serial commands, `P2P-PSK-SET <key>`, `P2P-PSK-CLEAR` and `P2P-PSK-STATUS`;
+  replies never contain the key, and the firmware never logs it (`describe()` prints `psk=***`,
+  config errors name the key, not its value; tests in `secrets_test.cpp` and `provisioning_test.cpp`).
+- Precedence: the stored key wins over `network.psk` in any Lua file. A Lua file stays usable as a
+  plaintext fallback for development only.
 
-Provisioning a unit does not protect the key against someone holding the unit: it is readable in the
-flash. For that, see flash encryption below.
+The key is lost, and must be provisioned again, whenever NVS is erased: `erase_flash`, or switching
+between the plain and secure flavors (plaintext NVS cannot be read with encryption on, and the
+reverse). The firmware erases NVS itself only for those specific errors and logs it.
+
+Anyone holding the unit with the USB cable can send these commands, just as they can reflash a
+development-mode unit; this adds no new access. Release mode does not change that for the console,
+so consider disabling it in a production build.
 
 ## Watchdogs
 
@@ -90,17 +103,16 @@ burns a fuse unless you pass `--allow-efuse-burn`. `--dry-run` prints the plan a
 | encrypted | plain | same encrypted write, nothing burned; the unit runs and logs "plain build running on a chip with flash encryption active". With `--disable-encryption` (and `--allow-efuse-burn`) it burns the encryption counter off first and writes the plain image normally (development mode allows this only a limited number of times) |
 | release mode | either | refused: the ROM can no longer encrypt for us; such a unit takes only images encrypted with its own key, or OTA |
 
-The per-pair key image from `provision-pair.sh` is a data partition and is written the same way in every row.
+The pair key lives in NVS, which flashing the app does not touch; only `erase_flash` removes it, and
+switching flavors erases it on the next boot (see above), so provision again after either.
 All of this follows Espressif's documented development-mode behaviour but has not been run on a
 board yet; do it first on a sacrificial one, and treat the "encrypted + plain image" row as the one
 most likely to need adjusting (it depends on how the plain bootloader copes with an encrypted chip).
 
 Not done yet, needs boards: release mode (burns the last fuses; do it only after a unit has been
 through the whole bring-up), and Secure Boot V2 (the ESP32 supports V2 only on chip revision v3;
-check the boards first). Open question to verify on a board: SPIFFS cannot live on an encrypted
-partition, so the `runtime` partition, and the per-pair key in it, stays readable from the flash. If
-that matters, the key has to move to encrypted NVS; until then flash encryption protects the firmware
-but not the pair key.
+check the boards first). Open to verify on a board: that NVS encryption initialises with the chip-generated keys at first boot
+(`nvs_flash_init` creates them in `nvs_keys` when flash encryption is active).
 
 ## Other notes
 

@@ -47,6 +47,9 @@
 #include "nvs_flash.h"
 #include "role/role_controller.h"
 #include "system/boot_guard.h"
+#include "system/secrets.h"
+#include "driver/uart.h"
+#include "esp_secret_store.h"
 #include "ui/ui_controller.h"
 #include "udp_socket.h"
 
@@ -201,7 +204,17 @@ void coreTask(void*) {
   config::ConfigManager configManager(storage, gClock, watcher, copts);
   configManager.start();
   for (const auto& e : configManager.errors()) ESP_LOGW(TAG, "config: %s", e.toString().c_str());
-  const config::Config cfg = configManager.config();
+  config::Config cfg = configManager.config();
+  {
+    esp::EspSecretStore secrets;
+    switch (sys::applySecrets(cfg, secrets)) {
+      case sys::SecretOutcome::Applied: ESP_LOGI(TAG, "pair key loaded from the secure store"); break;
+      case sys::SecretOutcome::StoredButInvalid:
+        ESP_LOGW(TAG, "the stored pair key is not a valid Wi-Fi key; ignoring it");
+        break;
+      case sys::SecretOutcome::NoneStored: break;
+    }
+  }
   if (config::usesFactoryPsk(cfg)) {
     ESP_LOGW(TAG, "WARNING: the factory Wi-Fi key is in use; provision a per-pair key (docs/SECURITY.md)");
   }
@@ -366,6 +379,33 @@ void uiTask(void*) {
 
 }  // namespace
 
+// Serial provisioning (docs/SECURITY.md): a host script sends "P2P-PSK-SET <key>" over the console UART.
+// The key goes into NVS; replies never contain it. Anyone with the cable can already reflash a
+// development-mode unit, so this adds no new access.
+void provisionTask(void*) {
+  const uart_port_t port = static_cast<uart_port_t>(CONFIG_ESP_CONSOLE_UART_NUM);
+  uart_driver_install(port, 256, 0, 0, nullptr, 0);
+  phone::esp::EspSecretStore secrets;
+  std::string line;
+  for (;;) {
+    uint8_t c;
+    if (uart_read_bytes(port, &c, 1, pdMS_TO_TICKS(1000)) != 1) continue;
+    if (c != '\n') {
+      if (line.size() < 160) line.push_back(static_cast<char>(c));
+      continue;
+    }
+    const auto reply = phone::sys::handleProvisioningLine(line, secrets);
+    line.clear();
+    if (!reply.handled) continue;
+    std::printf("\n%s\n", reply.text.c_str());
+    std::fflush(stdout);
+    if (reply.restart) {
+      vTaskDelay(pdMS_TO_TICKS(500));
+      esp_restart();
+    }
+  }
+}
+
 extern "C" void app_main() {
   using namespace phone;
   ESP_LOGI(TAG, "firmware %s", esp_app_get_description()->version);
@@ -390,13 +430,22 @@ extern "C" void app_main() {
              static_cast<int>(boot.holdOff.count()));
     vTaskDelay(pdMS_TO_TICKS(boot.holdOff.count() * 1000));
   }
-  if (nvs_flash_init() != ESP_OK) {  // the Wi-Fi driver wants NVS even though we keep config in SPIFFS
+  // NVS holds the Wi-Fi driver's data and the pair key. Erase it only for the errors that mean "unusable,
+  // start over" (a new layout, or a flavor switch: plaintext NVS cannot be read with encryption on, and
+  // the reverse). Any other error is left alone so a transient fault cannot wipe the pair key.
+  const esp_err_t nvsErr = nvs_flash_init();
+  if (nvsErr == ESP_ERR_NVS_NO_FREE_PAGES || nvsErr == ESP_ERR_NVS_NEW_VERSION_FOUND ||
+      nvsErr == ESP_ERR_NVS_WRONG_ENCRYPTION || nvsErr == ESP_ERR_NVS_CORRUPT_KEY_PART) {
+    ESP_LOGW(TAG, "NVS unusable (%s): erasing it; the pair key must be provisioned again", esp_err_to_name(nvsErr));
     nvs_flash_erase();
-    nvs_flash_init();
+    ESP_ERROR_CHECK_WITHOUT_ABORT(nvs_flash_init());
+  } else if (nvsErr != ESP_OK) {
+    ESP_LOGE(TAG, "NVS init failed (%s); the pair key and Wi-Fi calibration are unavailable", esp_err_to_name(nvsErr));
   }
   esp_netif_init();
   esp_event_loop_create_default();
   if (!phone::esp::mountStorage()) ESP_LOGE(TAG, "storage mount failed; running on built-in defaults");
   xTaskCreate(coreTask, "core", 20 * 1024, nullptr, 5, nullptr);
   xTaskCreate(uiTask, "ui", 8 * 1024, nullptr, 4, nullptr);
+  xTaskCreate(provisionTask, "provision", 4 * 1024, nullptr, 3, nullptr);
 }
