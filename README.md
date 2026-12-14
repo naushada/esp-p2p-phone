@@ -28,6 +28,11 @@ It then places a call in each direction (SIP over real UDP, RTP carrying a 440 H
 G.711 and the jitter buffer) and checks packets received and the tone frequency on both sides.
 `phone-node` takes `--auto-answer` and `--cmd-fifo <path>` (lines `CALL <uri>`, `ANSWER`, `HANGUP`).
 
+### UI on the Mac without an LCD
+
+`scripts/phone_ui.py <port>` shows the phone's screen in the terminal and sends the two buttons and
+dial commands over the board's USB serial line (docs/BUILD.md, 5.6b).
+
 ### Security and hardening
 
 Per-pair Wi-Fi keys (`scripts/provision-pair.sh`, sent over USB into NVS, encrypted in the secure flavor), watchdogs, restart-loop protection, the plain and

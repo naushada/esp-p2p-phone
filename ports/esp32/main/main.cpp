@@ -48,6 +48,7 @@
 #include "role/role_controller.h"
 #include "system/boot_guard.h"
 #include "system/secrets.h"
+#include "ui/remote_ui.h"
 #include "driver/uart.h"
 #include "esp_secret_store.h"
 #include "ui/ui_controller.h"
@@ -72,6 +73,9 @@ phone::config::UiConfig gUiConfig;
 phone::config::PowerConfig gPowerConfig;
 std::atomic<unsigned> gUiVersion{0};
 std::atomic<bool> gConfigReady{false};
+// Serial UI (scripts/phone_ui.py): published by the UI task, used by the serial task.
+std::atomic<phone::ui::RemoteInput*> gRemoteInput{nullptr};
+std::atomic<bool> gUiResync{false};
 
 // Survives a reset (not a power cycle): feeds the restart-loop protection.
 RTC_NOINIT_ATTR phone::sys::BootRecord gBootRecord;
@@ -349,7 +353,8 @@ void uiTask(void*) {
   esp::EspInput input(gClock);
   input.init();
   esp::EspDisplay display;
-  if (!display.init()) ESP_LOGE(TAG, "display init failed");
+  const bool lcdOk = display.init();
+  if (!lcdOk) ESP_LOGW(TAG, "no LCD (display init failed): the screen is mirrored to the serial UI only");
   esp::EspPower power;
   if (!power.init()) ESP_LOGE(TAG, "battery ADC init failed");
   config::UiConfig uiCfg;
@@ -361,7 +366,17 @@ void uiTask(void*) {
     powerCfg = gPowerConfig;
     seen = gUiVersion.load();
   }
-  ui::UiController ui(gLines.ui(), input, display, power, gClock, uiCfg, powerCfg);
+  // The screen, the events and the buttons are also available over the USB serial line, so a host can
+  // stand in for the LCD and the buttons (scripts/phone_ui.py).
+  const ui::LineSink sink = [](const std::string& l) {
+    std::printf("\n%s\n", l.c_str());
+    std::fflush(stdout);
+  };
+  ui::RemoteInput remoteInput(&input);
+  ui::MirrorDisplay mirror(lcdOk ? &display : nullptr, sink);
+  ui::TeeLineChannel tee(gLines.ui(), sink);
+  ui::UiController ui(tee, remoteInput, mirror, power, gClock, uiCfg, powerCfg);
+  gRemoteInput = &remoteInput;
   esp_task_wdt_add(nullptr);
   for (;;) {
     esp_task_wdt_reset();
@@ -371,6 +386,8 @@ void uiTask(void*) {
       ui.setConfig(gUiConfig, gPowerConfig);
     }
     input.poll();
+    remoteInput.poll();
+    if (gUiResync.exchange(false)) mirror.resend();
     gLines.ui().dispatch();
     ui.tick();
     vTaskDelay(pdMS_TO_TICKS(5));
@@ -395,8 +412,21 @@ void provisionTask(void*) {
       continue;
     }
     const auto reply = phone::sys::handleProvisioningLine(line, secrets);
+    if (!reply.handled) {
+      // Not a provisioning line: maybe the serial UI (UI-KEY, UI-CMD, UI-SYNC).
+      if (const auto action = phone::ui::parseRemoteLine(line)) {
+        if (const auto* key = std::get_if<phone::ui::RemoteKey>(&*action)) {
+          if (auto* in = gRemoteInput.load()) in->inject(key->event);
+        } else if (const auto* cmd = std::get_if<phone::ui::RemoteCommand>(&*action)) {
+          gLines.ui().send(cmd->line);
+        } else {
+          gUiResync = true;
+        }
+      }
+      line.clear();
+      continue;
+    }
     line.clear();
-    if (!reply.handled) continue;
     std::printf("\n%s\n", reply.text.c_str());
     std::fflush(stdout);
     if (reply.restart) {

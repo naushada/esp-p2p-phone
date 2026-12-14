@@ -134,7 +134,8 @@ yet; if it hangs or resets, keep the serial log and look at 5.8).
    that the factory Wi-Fi key is in use.
 7. `scripts/provision-pair.sh test $PORT`: the next boot logs `pair key loaded from the secure store`
    (2a).
-8. Continue with the bench bring-up order (section 6): LCD, buttons, audio; then a second board (5.7).
+8. No LCD yet? Run `scripts/phone_ui.py $PORT` (5.6b): the screen and the two buttons on the Mac.
+9. Continue with the bench bring-up order (section 6): LCD, buttons, audio; then a second board (5.7).
 
 ### 5.1 One-time setup
 
@@ -215,6 +216,39 @@ python3 -m serial.tools.miniterm $PORT 115200
 Quit with Ctrl-] . (Alternative: `screen $PORT 115200`; leave with Ctrl-A then K.) Press **EN/RST**
 on the board to see the boot from the start. You should see `mac aa:bb:...`, then
 `state=scanning`, then `state=leader` or `state=follower`, then `SIP ready ip=...`.
+
+### 5.6b The UI on the Mac (no LCD or buttons needed)
+
+The board's UI task keeps running without an LCD, and mirrors itself to the USB serial line: the three
+screen rows, the backlight, and every event from the core go out, and button presses and commands come
+back in. `scripts/phone_ui.py` shows that in the terminal and takes the keys:
+
+```sh
+python3 -m pip install pyserial        # once
+scripts/phone_ui.py $PORT
+```
+
+| Key | Does |
+|---|---|
+| `c` | green CALL, short press: call the default peer, or answer an incoming call |
+| `e` | red END, short press: hang up, cancel or decline |
+| `+` / `-` | hold CALL / END for 0.7 s: volume up / down (the same hold gesture as the real buttons) |
+| `d` | dial: type a `sip:` URI (for example `sip:unit@10.0.0.2`) |
+| `h` | HANGUP command |
+| `r` | ask the board to repeat the current screen |
+| `q` | quit |
+
+The window shows the screen as the LCD would draw it, the last core events (`INCOMING`, `CONNECTED`,
+`ENDED` ...) and the board's own log underneath, so it replaces `miniterm` (5.6): only one program can
+hold the port at a time. Opening the port resets most boards, so you see a fresh boot.
+`scripts/phone_ui.py $PORT --plain` prints the same as text lines and reads the same keys from stdin,
+for scripts.
+
+This runs the real `UiController` (long-press, volume, ignore window, low-battery policy), so what you
+see is what the LCD will show. The formats are in `ui/remote_ui.h`. If an LCD is wired later it works
+at the same time as the Mac UI. QUIT is not accepted from the serial line.
+
+Audio is not mirrored: a call needs the mic and speaker wired, or it runs without audio.
 
 ### 5.7 Second board and what a good result looks like
 
