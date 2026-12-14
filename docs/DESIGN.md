@@ -180,7 +180,7 @@ The UI never touches SIP, audio or Wi-Fi; the core never draws or reads buttons.
 
 ```text
 UI  (buttons, ringer, SPI LCD, battery) --- commands: CALL, HANGUP, ANSWER, DECLINE --->  core (election, SIP, media)
-UI  <--- events: LINK, RINGING, INCOMING, CONNECTED, ENDED, BATTERY, ERROR ---------------  core
+UI  <--- events: LINK, RINGING, INCOMING, CONNECTED, ENDED, ERROR ---------------  core
 ```
 
 Channel: a `LineChannel` HAL (send line, receive line, closed notification).
@@ -209,7 +209,6 @@ Events (core to UI):
 | `INCOMING <sip-uri> [name]` | A call is coming in; the UI starts the ringer and shows it |
 | `CONNECTED` | The call is up |
 | `ENDED <reason>` | Finished, failed, cancelled, `declined`, `not answered`, `peer hung up` |
-| `BATTERY <millivolts> <percent or ->` | Sent by the UI side's own power reader to its screen model; not a core event on ESP (see below) |
 | `ERROR <text>` | A command could not be done |
 
 Who owns what:
