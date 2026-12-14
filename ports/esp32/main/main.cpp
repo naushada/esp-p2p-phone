@@ -1,0 +1,306 @@
+// ---------------------------------------------------------------------------
+// File:        ports/esp32/main/main.cpp
+// Created:     2026-12-14
+// Description: ESP32-WROOM-32 entry point. Two FreeRTOS tasks joined by a
+//              ThreadLinePair (the same text protocol as the Linux rig): the
+//              core task runs config, election, SIP, media, mDNS and the
+//              ControlServer; the UI task runs buttons, the LCD, the battery
+//              and the UiController. The core is single-threaded: the Wi-Fi
+//              driver's events are queued and handled on the core task.
+// ---------------------------------------------------------------------------
+#include <sys/select.h>
+
+#include <algorithm>
+#include <chrono>
+#include <memory>
+#include <optional>
+#include <string>
+
+#include "call/call_manager.h"
+#include "config/config_manager.h"
+#include "config/polling_file_watcher.h"
+#include "control/control_server.h"
+#include "esp_audio.h"
+#include "esp_display.h"
+#include "esp_event.h"
+#include "esp_input.h"
+#include "esp_log.h"
+#include "esp_net_if.h"
+#include "esp_power.h"
+#include "esp_storage.h"
+#include "esp_wifi_hal.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "hal/thread_line_channel.h"
+#include "mdns/mdns_node.h"
+#include "multicast_socket.h"
+#include "net/subnet_selector.h"
+#include "nvs_flash.h"
+#include "role/role_controller.h"
+#include "ui/ui_controller.h"
+#include "udp_socket.h"
+
+using namespace std::chrono_literals;
+
+namespace {
+
+const char* TAG = "phone";
+
+class SteadyClock final : public phone::hal::Clock {
+ public:
+  TimePoint now() const override { return std::chrono::steady_clock::now(); }
+};
+
+SteadyClock gClock;
+phone::hal::ThreadLinePair gLines;
+phone::config::UiConfig gUiConfig;
+phone::config::PowerConfig gPowerConfig;
+volatile bool gConfigReady = false;
+
+// SIP, RTP, mDNS and the call machinery for one local address; rebuilt when the address changes.
+struct CallStack final : phone::sip::UaListener {
+  std::string ip;
+  phone::hal::Ipv4Interface iface;
+  phone::esp::EspAudio audio;
+  std::unique_ptr<phone::linux_port::UdpSocket> sipSock, rtpSock;
+  std::unique_ptr<phone::linux_port::MulticastSocket> mdnsSock;
+  struct Tx final : phone::sip::SipTransport {
+    phone::hal::DatagramSocket* sock{nullptr};
+    bool send(const phone::sip::Endpoint& to, std::string_view d) override {
+      return sock->sendTo(to.host, to.port,
+                          std::span<const std::uint8_t>(reinterpret_cast<const std::uint8_t*>(d.data()), d.size()));
+    }
+  } tx;
+  std::unique_ptr<phone::sip::UserAgent> ua;
+  std::unique_ptr<phone::call::CallManager> mgr;
+  std::unique_ptr<phone::mdns::MdnsNode> mdns;
+  std::unique_ptr<phone::control::ControlServer> server;
+  phone::role::RoleController* roles{nullptr};
+
+  bool init(const phone::hal::Ipv4Interface& ifc, const std::string& hostLabel, const phone::config::Config& cfg,
+            phone::role::RoleController& controller) {
+    using namespace phone;
+    iface = ifc;
+    ip = ifc.address.toString();
+    roles = &controller;
+    std::string err;
+    sipSock = linux_port::UdpSocket::create(cfg.sip.port, &err);
+    rtpSock = sipSock ? linux_port::UdpSocket::create(16384, &err) : nullptr;
+    if (!sipSock || !rtpSock) {
+      ESP_LOGE(TAG, "sockets: %s", err.c_str());
+      return false;
+    }
+    mdnsSock = linux_port::MulticastSocket::create(mdns::kMdnsGroup, mdns::kMdnsPort, ip, &err);
+    if (!mdnsSock) {
+      ESP_LOGE(TAG, "mdns socket: %s", err.c_str());
+      return false;
+    }
+    tx.sock = sipSock.get();
+    sip::UaOptions o;
+    o.user = cfg.sip.user;
+    o.localHost = ip;
+    o.port = cfg.sip.port;
+    o.ringTimeout = cfg.call.ringTimeout;
+    o.ptimeMs = static_cast<int>(cfg.audio.ptime.count());
+    for (auto c : cfg.sip.codecs) o.codecs.push_back(c == config::Codec::Pcmu ? sip::AudioCodec::Pcmu : sip::AudioCodec::Pcma);
+    ua = std::make_unique<sip::UserAgent>(o, tx, gClock);
+    call::CallManagerOptions m;
+    m.ptime = cfg.audio.ptime;
+    m.jitter.minDelay = cfg.audio.jitterMin;
+    m.jitter.maxDelay = cfg.audio.jitterMax;
+    m.callVolumePct = cfg.audio.callVolumePct;
+    m.ringVolumePct = cfg.audio.ringVolumePct;
+    m.ringOn = cfg.audio.ringOn;
+    m.ringOff = cfg.audio.ringOff;
+    mgr = std::make_unique<call::CallManager>(*ua, audio, *sipSock, *rtpSock, gClock, m);
+
+    mdns::MdnsOptions mo;
+    mo.host = hostLabel;
+    mo.instance = hostLabel;
+    mo.localIp = ip;
+    mo.port = cfg.sip.port;
+    mo.user = cfg.sip.user;
+    mdns = std::make_unique<mdns::MdnsNode>(*mdnsSock, gClock, mo);
+    mdns->start();
+
+    control::ControlOptions co;
+    co.volume = media::VolumeState::fromConfig(cfg.audio);
+    co.defaultPeer = [this, &cfg]() -> std::optional<sip::SipUri> {
+      if (!cfg.call.peer.empty()) return sip::SipUri::parse(cfg.call.peer);
+      const auto peers = mdns->peers();
+      if (!peers.empty()) {
+        sip::SipUri u;
+        u.user = peers.front().user;
+        u.host = peers.front().ip;
+        u.port = peers.front().port;
+        return u;
+      }
+      const hal::Ipv4Address leader{iface.subnet().network.value + 1};
+      if (leader == iface.address) return std::nullopt;
+      sip::SipUri u;
+      u.user = "unit";
+      u.host = leader.toString();
+      return u;
+    };
+    co.resolve = [this](const std::string& host) -> std::optional<std::string> {
+      if (host.size() > 6 && host.compare(host.size() - 6, 6, ".local") == 0) return mdns->resolve(host);
+      return std::nullopt;
+    };
+    server = std::make_unique<control::ControlServer>(*ua, *mgr, gLines.core(), co);
+    server->setListener(this);
+    ESP_LOGI(TAG, "SIP ready ip=%s port=%u", ip.c_str(), static_cast<unsigned>(cfg.sip.port));
+    return true;
+  }
+
+  // Scanning is suppressed while a call is up so the leader's AP never leaves the voice channel.
+  void onIncoming(const phone::sip::CallInfo&) override { roles->setCallActive(true); }
+  void onRinging() override { roles->setCallActive(true); }
+  void onEstablished(const phone::sip::CallInfo&, const phone::sip::MediaInfo&) override { roles->setCallActive(true); }
+  void onEnded(const phone::sip::EndInfo&) override { roles->setCallActive(false); }
+};
+
+void coreTask(void*) {
+  using namespace phone;
+  esp::EspStorage storage(gClock);
+  config::PollingFileWatcher watcher(storage, gClock, 1000ms);
+  config::ConfigManagerOptions copts;
+  copts.paths.defaultsDir = "/etc/phone";
+  copts.paths.runtimeDir = "/runtime";  // SPIFFS is flat: the partition mount is the runtime directory
+  copts.limits.maxMemoryBytes = 64 * 1024;
+  copts.limits.maxSourceBytes = 16 * 1024;
+  config::ConfigManager configManager(storage, gClock, watcher, copts);
+  configManager.start();
+  for (const auto& e : configManager.errors()) ESP_LOGW(TAG, "config: %s", e.toString().c_str());
+  const config::Config cfg = configManager.config();
+  gUiConfig = cfg.ui;
+  gPowerConfig = cfg.power;
+  gConfigReady = true;
+
+  esp::EspWifi wifi;
+  if (!wifi.init()) {
+    ESP_LOGE(TAG, "wifi init failed");
+    vTaskDelete(nullptr);
+    return;
+  }
+  esp::EspNetIf net;
+  const hal::MacAddress mac = wifi.staMac();
+  ESP_LOGI(TAG, "mac %s", mac.toString().c_str());
+  char labelBuf[32];
+  std::snprintf(labelBuf, sizeof labelBuf, "phone-%02x%02x%02x", mac.bytes[3], mac.bytes[4], mac.bytes[5]);
+  const std::string hostLabel = labelBuf;
+
+  auto planner = [&]() {
+    net::SubnetRequest req;
+    req.ssid = cfg.network.ssid;
+    req.candidates = cfg.network.subnetCandidates;
+    req.avoid = cfg.network.avoid;
+    req.visible = net.visibleSubnets();
+    req.maxFollowers = cfg.network.maxFollowers;
+    return net::chooseSubnet(req);
+  };
+  role::RoleController controller(role::RoleParams::fromConfig(cfg.network, mac), wifi, net, gClock, planner);
+  wifi.setEventHandler([&](const hal::WifiEvent& e) { controller.onWifiEvent(e); });
+
+  std::unique_ptr<CallStack> calls;
+  auto installNoLinkHandler = [&]() {
+    gLines.core().setHandler([](const std::string&) { gLines.core().send("ERROR no link"); });
+  };
+  installNoLinkHandler();
+  gLines.core().send(control::formatHello());  // the UI task waits for this before it sends anything
+
+  auto syncCalls = [&]() {
+    const auto addr = net.address();
+    const std::string ip = addr ? addr->address.toString() : std::string();
+    if (calls && calls->ip == ip) return;
+    if (calls && calls->mdns) calls->mdns->stop();
+    calls.reset();
+    installNoLinkHandler();
+    if (!addr) return;
+    auto fresh = std::make_unique<CallStack>();
+    if (fresh->init(*addr, hostLabel, cfg, controller)) calls = std::move(fresh);
+  };
+
+  controller.start();
+  role::State lastState = role::State::Idle;
+  for (;;) {
+    wifi.pump();
+    controller.tick();
+    configManager.tick();
+    watcher.tick();
+    gLines.core().dispatch();
+    if (controller.status().state != lastState) {
+      lastState = controller.status().state;
+      ESP_LOGI(TAG, "state=%s peers=%d", std::string(role::stateName(lastState)).c_str(), controller.status().peers);
+    }
+    syncCalls();
+    if (calls) {
+      const auto& rs = controller.status();
+      control::LinkState link = control::LinkState::Searching;
+      if (rs.role == role::Role::Follower && rs.state == role::State::Follower) link = control::LinkState::Connected;
+      else if (rs.role == role::Role::Leader) link = rs.peers > 0 ? control::LinkState::Connected : control::LinkState::Leader;
+      calls->server->setLink(link, rs.peers);
+      calls->mdns->setRole(rs.role == role::Role::Leader ? "leader" : "follower");
+      calls->ua->tick();
+      calls->mgr->tick();
+      calls->mdns->tick();
+    }
+
+    // Sleep until the next deadline, but at most 20 ms: Wi-Fi events and UI lines arrive from other tasks.
+    auto wake = gClock.now() + 20ms;
+    for (const auto& t : {controller.nextWake(), configManager.nextWake(), watcher.nextWake(),
+                          calls ? calls->ua->nextWake() : std::nullopt, calls ? calls->mgr->nextWake() : std::nullopt,
+                          calls ? calls->mdns->nextWake() : std::nullopt}) {
+      if (t && *t < wake) wake = *t;
+    }
+    const auto waitMs = std::clamp<long>(std::chrono::duration_cast<std::chrono::milliseconds>(wake - gClock.now()).count(), 0, 20);
+    if (calls) {
+      fd_set rd;
+      FD_ZERO(&rd);
+      int maxFd = -1;
+      for (int fd : {calls->sipSock->fd(), calls->rtpSock->fd(), calls->mdnsSock->fd()}) {
+        FD_SET(fd, &rd);
+        maxFd = std::max(maxFd, fd);
+      }
+      timeval tv{0, static_cast<suseconds_t>(waitMs * 1000)};
+      if (select(maxFd + 1, &rd, nullptr, nullptr, &tv) > 0) {
+        calls->sipSock->dispatch();
+        calls->rtpSock->dispatch();
+        calls->mdnsSock->dispatch();
+      }
+    } else {
+      vTaskDelay(pdMS_TO_TICKS(std::max<long>(waitMs, 1)));
+    }
+  }
+}
+
+void uiTask(void*) {
+  using namespace phone;
+  while (!gConfigReady) vTaskDelay(pdMS_TO_TICKS(20));
+  esp::EspInput input(gClock);
+  input.init();
+  esp::EspDisplay display;
+  if (!display.init()) ESP_LOGE(TAG, "display init failed");
+  esp::EspPower power;
+  if (!power.init()) ESP_LOGE(TAG, "battery ADC init failed");
+  ui::UiController ui(gLines.ui(), input, display, power, gClock, gUiConfig, gPowerConfig);
+  for (;;) {
+    input.poll();
+    gLines.ui().dispatch();
+    ui.tick();
+    vTaskDelay(pdMS_TO_TICKS(5));
+  }
+}
+
+}  // namespace
+
+extern "C" void app_main() {
+  if (nvs_flash_init() != ESP_OK) {  // the Wi-Fi driver wants NVS even though we keep config in SPIFFS
+    nvs_flash_erase();
+    nvs_flash_init();
+  }
+  esp_netif_init();
+  esp_event_loop_create_default();
+  if (!phone::esp::mountStorage()) ESP_LOGE(TAG, "storage mount failed; running on built-in defaults");
+  xTaskCreate(coreTask, "core", 20 * 1024, nullptr, 5, nullptr);
+  xTaskCreate(uiTask, "ui", 8 * 1024, nullptr, 4, nullptr);
+}

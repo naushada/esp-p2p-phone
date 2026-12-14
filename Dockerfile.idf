@@ -1,5 +1,22 @@
-# ESP-IDF toolchain for the ESP32-S3 port (used from Phase 10).
+# ESP-IDF build of the ESP32-WROOM-32 firmware (Phase 10). `scripts/build-esp32.sh` builds this
+# image; the image build succeeding means the firmware compiled and linked.
 FROM espressif/idf:v5.4
-WORKDIR /project
-ENTRYPOINT ["/opt/esp/entrypoint.sh"]
-CMD ["idf.py", "--version"]
+WORKDIR /src
+COPY core ./core
+COPY hal ./hal
+COPY ui ./ui
+COPY config ./config
+COPY ports/linux ./ports/linux
+COPY ports/esp32 ./ports/esp32
+# Lua is not part of ESP-IDF: fetch the upstream 5.4 sources into the lua component.
+RUN curl -fsSL https://www.lua.org/ftp/lua-5.4.7.tar.gz -o /tmp/lua.tgz \
+ && mkdir -p ports/esp32/components/lua/src \
+ && tar -xzf /tmp/lua.tgz -C /tmp \
+ && cp /tmp/lua-5.4.7/src/*.c /tmp/lua-5.4.7/src/*.h ports/esp32/components/lua/src/ \
+ # 32-bit integers and floats: luaconf.h hard-codes this switch (no command-line override), and the
+ # Xtensa libc hides LLONG_MAX from the Lua headers in C++. Config values fit; the FPU is single precision.
+ && sed -i 's/^#define LUA_32BITS.*/#define LUA_32BITS 1/' ports/esp32/components/lua/src/luaconf.h \
+ && grep -n '^#define LUA_32BITS' ports/esp32/components/lua/src/luaconf.h
+WORKDIR /src/ports/esp32
+RUN . /opt/esp/idf/export.sh && idf.py set-target esp32 && (cd build && ninja -k 0) && idf.py build \
+ && idf.py size

@@ -35,3 +35,11 @@ Each unit advertises `_sip._udp` (SRV, TXT `role=`/`user=`) and `phone-<last 3 M
 cache. The rig checks that both units find each other (`MDNS peer + name=...` lines), then calls
 by name and with `CALL -` (configured peer, else the first mDNS peer, else the leader at `.1`).
 mDNS is best effort: a call to a literal IP or to the leader's fixed `.1` never depends on it.
+
+### ESP32 port (Phase 10)
+
+Full step-by-step (tests, rig, firmware build, flashing, bring-up): [docs/BUILD.md](docs/BUILD.md).
+
+`scripts/build-esp32.sh` compiles and links the ESP32-WROOM-32 firmware in the ESP-IDF container
+(`Dockerfile.idf`). See `ports/esp32/README.md` for the HAL map, pins and what is not yet verified
+on hardware.

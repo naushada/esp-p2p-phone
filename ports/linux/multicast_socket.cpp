@@ -4,6 +4,15 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
+#include <fcntl.h>
+
+// lwIP (ESP-IDF) has no SOCK_NONBLOCK/SOCK_CLOEXEC: the flag is set with fcntl() below instead.
+#ifndef SOCK_NONBLOCK
+#define SOCK_NONBLOCK 0
+#endif
+#ifndef SOCK_CLOEXEC
+#define SOCK_CLOEXEC 0
+#endif
 
 #include <array>
 #include <cerrno>
@@ -35,6 +44,7 @@ std::unique_ptr<MulticastSocket> MulticastSocket::create(const std::string& grou
     note(error, "socket");
     return nullptr;
   }
+  ::fcntl(fd, F_SETFL, ::fcntl(fd, F_GETFL, 0) | O_NONBLOCK);
   auto bad = [&](const char* what) -> std::unique_ptr<MulticastSocket> {
     const int saved = errno;
     note(error, what);
@@ -44,7 +54,9 @@ std::unique_ptr<MulticastSocket> MulticastSocket::create(const std::string& grou
   };
   const int on = 1;
   if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &on, sizeof on) < 0) return bad("SO_REUSEADDR");
+#ifdef SO_REUSEPORT
   if (setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, &on, sizeof on) < 0) return bad("SO_REUSEPORT");
+#endif
   sockaddr_in addr{};
   addr.sin_family = AF_INET;
   addr.sin_addr.s_addr = htonl(INADDR_ANY);

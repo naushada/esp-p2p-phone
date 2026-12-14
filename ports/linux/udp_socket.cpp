@@ -5,6 +5,15 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
+#include <fcntl.h>
+
+// lwIP (ESP-IDF) has no SOCK_NONBLOCK/SOCK_CLOEXEC: the flag is set with fcntl() below instead.
+#ifndef SOCK_NONBLOCK
+#define SOCK_NONBLOCK 0
+#endif
+#ifndef SOCK_CLOEXEC
+#define SOCK_CLOEXEC 0
+#endif
 
 #include <cerrno>
 #include <cstring>
@@ -25,6 +34,7 @@ std::unique_ptr<UdpSocket> UdpSocket::create(std::uint16_t port, std::string* er
   };
   const int fd = ::socket(AF_INET, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
   if (fd < 0) return fail("socket");
+  ::fcntl(fd, F_SETFL, ::fcntl(fd, F_GETFL, 0) | O_NONBLOCK);
   int on = 1;
   ::setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &on, sizeof on);
   sockaddr_in addr{};
