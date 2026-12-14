@@ -15,6 +15,8 @@
 #include "hal/audio_io.h"
 #include "hal/clock.h"
 #include "hal/datagram_socket.h"
+#include "media/ring_tone.h"
+#include "media/volume.h"
 #include "sip/user_agent.h"
 
 namespace phone::call {
@@ -23,6 +25,9 @@ struct CallManagerOptions {
   std::chrono::milliseconds ptime{20};
   media::JitterConfig jitter;
   int callVolumePct{70};
+  int ringVolumePct{70};
+  std::chrono::milliseconds ringOn{1000};
+  std::chrono::milliseconds ringOff{2000};
   std::uint32_t ssrcSeed{1};
 };
 
@@ -41,6 +46,8 @@ class CallManager final : public sip::UaListener {
   // Statistics of the call that ended last (zeroes before the first call).
   const MediaStats& lastStats() const noexcept { return lastStats_; }
   void setCallVolume(int pct);
+  void setRingVolume(int pct) { options_.ringVolumePct = pct; }
+  bool ringing() const noexcept { return ringing_; }
 
   // sip::UaListener
   void onIncoming(const sip::CallInfo& caller) override;
@@ -49,6 +56,9 @@ class CallManager final : public sip::UaListener {
   void onEnded(const sip::EndInfo& info) override;
 
  private:
+  void startRinger();
+  void stopRinger();
+
   sip::UserAgent& ua_;
   hal::AudioIo& audio_;
   hal::DatagramSocket& sipSocket_;
@@ -59,6 +69,10 @@ class CallManager final : public sip::UaListener {
   std::unique_ptr<MediaSession> media_;
   MediaStats lastStats_;
   std::uint32_t calls_{0};
+  bool ringing_{false};
+  bool ringerOpened_{false};
+  std::unique_ptr<media::RingToneGenerator> ringTone_;
+  hal::Clock::TimePoint nextRing_{};
 };
 
 }  // namespace phone::call

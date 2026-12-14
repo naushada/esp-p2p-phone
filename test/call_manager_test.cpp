@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <cstdlib>
 #include <memory>
 #include <vector>
 
@@ -149,15 +151,54 @@ TEST(CallManager, TenPercentLossIsConcealedAndTheToneSurvives) {
   EXPECT_EQ(w.b.ua->state(), sip::CallState::Established);
 }
 
-TEST(CallManager, TheCalleeHearsNothingBeforeTheCallIsAnswered) {
+TEST(CallManager, TheCallerStaysSilentWhileTheCalleeRings) {
   World w;
   ASSERT_TRUE(w.a.ua->call(target()));
   w.run(2s);
   EXPECT_TRUE(w.a.audio.played().empty());
-  EXPECT_TRUE(w.b.audio.played().empty());
   EXPECT_FALSE(w.a.audio.isOpen());
-  EXPECT_FALSE(w.b.audio.isOpen());
   EXPECT_EQ(w.a.mgr->media(), nullptr);
+  EXPECT_FALSE(w.a.mgr->ringing());
+  EXPECT_TRUE(w.b.mgr->ringing());
+  EXPECT_EQ(w.b.mgr->media(), nullptr);
+}
+
+TEST(CallManager, TheCalleeRingsWithTheConfiguredCadenceAndVolume) {
+  World w;
+  ASSERT_TRUE(w.a.ua->call(target()));
+  w.run(2500ms);
+  const auto& pcm = w.b.audio.played();
+  ASSERT_GE(pcm.size(), 8000U * 2);
+  auto peak = [&](std::size_t from, std::size_t to) {
+    int m = 0;
+    for (auto i = from; i < to; ++i) m = std::max(m, std::abs(static_cast<int>(pcm[i])));
+    return m;
+  };
+  EXPECT_GT(peak(1000, 7000), 1000);   // inside the 1 s ring burst
+  EXPECT_EQ(peak(9000, 15000), 0);     // inside the 2 s pause
+}
+
+TEST(CallManager, AnsweringStopsTheRingerBeforeCallAudioStarts) {
+  World w;
+  ASSERT_TRUE(w.a.ua->call(target()));
+  w.run(300ms);
+  ASSERT_TRUE(w.b.mgr->ringing());
+  ASSERT_TRUE(w.b.ua->answer());
+  w.run(200ms);
+  EXPECT_FALSE(w.b.mgr->ringing());
+  ASSERT_NE(w.b.mgr->media(), nullptr);
+  EXPECT_TRUE(w.b.audio.isOpen());
+}
+
+TEST(CallManager, TheRingerStopsWhenTheCallerGivesUp) {
+  World w;
+  ASSERT_TRUE(w.a.ua->call(target()));
+  w.run(300ms);
+  ASSERT_TRUE(w.b.mgr->ringing());
+  ASSERT_TRUE(w.a.ua->hangup());
+  w.run(500ms);
+  EXPECT_FALSE(w.b.mgr->ringing());
+  EXPECT_FALSE(w.b.audio.isOpen());
 }
 
 TEST(CallManager, DeclinedCallNeverStartsMedia) {
@@ -170,6 +211,7 @@ TEST(CallManager, DeclinedCallNeverStartsMedia) {
   EXPECT_EQ(w.a.outer.end.reason, sip::EndReason::Rejected);
   EXPECT_FALSE(w.a.audio.isOpen());
   EXPECT_FALSE(w.b.audio.isOpen());
+  EXPECT_FALSE(w.b.mgr->ringing());
 }
 
 TEST(CallManager, StrayAndMalformedRtpIsRejectedNotPlayed) {

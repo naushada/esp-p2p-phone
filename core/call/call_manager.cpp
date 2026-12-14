@@ -1,5 +1,6 @@
 #include "call/call_manager.h"
 
+#include <array>
 #include <string_view>
 
 namespace phone::call {
@@ -16,11 +17,39 @@ CallManager::CallManager(sip::UserAgent& ua, hal::AudioIo& audio, hal::DatagramS
   });
 }
 
+void CallManager::startRinger() {
+  if (ringing_ || media_) return;
+  ringerOpened_ = audio_.open(hal::AudioFormat{8000, 1});  // no speaker: the call still rings on the UI
+  ringTone_ = std::make_unique<media::RingToneGenerator>(options_.ringOn, options_.ringOff);
+  ringing_ = true;
+  nextRing_ = clock_.now();
+}
+
+void CallManager::stopRinger() {
+  if (!ringing_) return;
+  ringing_ = false;
+  ringTone_.reset();
+  if (ringerOpened_) audio_.close();
+  ringerOpened_ = false;
+}
+
 void CallManager::tick() {
   if (media_) media_->tick();
+  if (!ringing_) return;
+  const auto now = clock_.now();
+  while (nextRing_ <= now) {
+    if (ringerOpened_) {
+      std::array<std::int16_t, 160> frame{};  // 20 ms at 8 kHz
+      ringTone_->fill(frame);
+      media::applyGain(frame, options_.ringVolumePct);
+      audio_.write(frame);
+    }
+    nextRing_ += std::chrono::milliseconds(20);
+  }
 }
 
 std::optional<hal::Clock::TimePoint> CallManager::nextWake() const {
+  if (ringing_) return nextRing_;
   return media_ ? media_->nextWake() : std::nullopt;
 }
 
@@ -30,6 +59,7 @@ void CallManager::setCallVolume(int pct) {
 }
 
 void CallManager::onIncoming(const sip::CallInfo& caller) {
+  startRinger();
   if (outer_) outer_->onIncoming(caller);
 }
 
@@ -38,6 +68,7 @@ void CallManager::onRinging() {
 }
 
 void CallManager::onEstablished(const sip::CallInfo& peer, const sip::MediaInfo& info) {
+  stopRinger();  // the speaker is handed to the call audio, never shared
   MediaSessionOptions m;
   m.codec = info.codec;
   m.ptime = options_.ptime;
@@ -56,6 +87,7 @@ void CallManager::onEstablished(const sip::CallInfo& peer, const sip::MediaInfo&
 }
 
 void CallManager::onEnded(const sip::EndInfo& info) {
+  stopRinger();
   if (media_) {
     lastStats_ = media_->stats();
     media_->stop();

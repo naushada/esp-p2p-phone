@@ -126,6 +126,9 @@ struct CallStack final : sip::UaListener {
     m.jitter.minDelay = cfg.audio.jitterMin;
     m.jitter.maxDelay = cfg.audio.jitterMax;
     m.callVolumePct = cfg.audio.callVolumePct;
+    m.ringVolumePct = cfg.audio.ringVolumePct;
+    m.ringOn = cfg.audio.ringOn;
+    m.ringOff = cfg.audio.ringOff;
     mgr = std::make_unique<call::CallManager>(*ua, audio, *sipSock, *rtpSock, clock, m);
     mgr->setListener(this);
     std::cout << "SIP ready ip=" << address << " port=" << cfg.sip.port << std::endl;
