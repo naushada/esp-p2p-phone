@@ -10,7 +10,10 @@ add_library(phone_core STATIC
   config/config_bus.cpp
   config/config_manager.cpp
   net/subnet_selector.cpp
-  role/role_controller.cpp)
+  role/role_controller.cpp
+  sip/sip_message.cpp
+  sip/sdp.cpp
+  sip/user_agent.cpp)
 target_include_directories(phone_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_include_directories(phone_core SYSTEM PRIVATE ${LUA_INCLUDE_DIR})
 target_link_libraries(phone_core PUBLIC phone_hal PRIVATE ${LUA_LIBRARIES})
