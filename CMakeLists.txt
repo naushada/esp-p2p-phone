@@ -11,6 +11,7 @@ option(PHONE_BUILD_TESTS "Build the GoogleTest unit tests" ON)
 add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 
 add_subdirectory(core)
+add_subdirectory(hal)
 
 if(PHONE_BUILD_TESTS)
   enable_testing()

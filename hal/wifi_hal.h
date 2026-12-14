@@ -1,0 +1,77 @@
+#pragma once
+#include <functional>
+#include <string>
+#include <variant>
+#include <vector>
+
+#include "hal/net_types.h"
+
+namespace phone::hal {
+
+struct ScanResult {
+  std::string ssid;
+  MacAddress bssid;
+  int channel{1};
+  int rssi{-50};
+};
+
+struct ApConfig {
+  std::string ssid;
+  std::string psk;
+  bool hidden{true};
+  int channel{1};
+  int maxClients{4};
+};
+
+struct StaConfig {
+  std::string ssid;
+  std::string psk;
+};
+
+enum class DisconnectReason { NotFound, AuthFailed, ApFull, ApLost, Requested };
+
+namespace wifi_event {
+struct ScanDone {
+  std::vector<ScanResult> results;
+};
+struct StaConnected {
+  MacAddress bssid;
+};
+struct StaDisconnected {
+  DisconnectReason reason;
+};
+struct ApStarted {};
+struct ApStopped {};
+struct ApClientJoined {
+  MacAddress mac;
+};
+struct ApClientLeft {
+  MacAddress mac;
+};
+}  // namespace wifi_event
+
+using WifiEvent = std::variant<wifi_event::ScanDone, wifi_event::StaConnected, wifi_event::StaDisconnected,
+                               wifi_event::ApStarted, wifi_event::ApStopped, wifi_event::ApClientJoined,
+                               wifi_event::ApClientLeft>;
+
+// Both radios of one unit. Commands return at once; results arrive as events
+// on the handler, never re-entrantly from inside a command.
+class WifiHal {
+ public:
+  using EventHandler = std::function<void(const WifiEvent&)>;
+
+  virtual ~WifiHal() = default;
+  virtual void setEventHandler(EventHandler handler) = 0;
+
+  // Empty ssid: broadcast scan (hidden networks are not listed).
+  // Non-empty ssid: directed scan (a hidden AP with that SSID answers).
+  virtual void startScan(const std::string& directedSsid) = 0;
+
+  virtual void startAp(const ApConfig& config) = 0;
+  virtual void stopAp() = 0;
+
+  virtual void connect(const StaConfig& config) = 0;
+  virtual void disconnect() = 0;
+};
+
+}  // namespace phone::hal
