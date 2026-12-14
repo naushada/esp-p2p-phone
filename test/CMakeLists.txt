@@ -7,8 +7,16 @@ add_executable(phone_tests
   config_value_test.cpp
   config_lua_test.cpp
   config_parse_test.cpp
-  config_loader_test.cpp)
+  config_loader_test.cpp
+  config_diff_test.cpp
+  config_bus_test.cpp
+  config_manager_test.cpp)
 target_link_libraries(phone_tests PRIVATE phone_core phone_hal GTest::gtest_main)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_sources(phone_tests PRIVATE linux_ports_test.cpp)
+  target_link_libraries(phone_tests PRIVATE phone_linux)
+endif()
 
 include(GoogleTest)
 gtest_discover_tests(phone_tests)

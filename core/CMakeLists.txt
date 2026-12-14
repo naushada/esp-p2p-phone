@@ -5,7 +5,10 @@ add_library(phone_core STATIC
   config/value.cpp
   config/lua_loader.cpp
   config/config.cpp
-  config/config_loader.cpp)
+  config/config_loader.cpp
+  config/config_diff.cpp
+  config/config_bus.cpp
+  config/config_manager.cpp)
 target_include_directories(phone_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_include_directories(phone_core SYSTEM PRIVATE ${LUA_INCLUDE_DIR})
 target_link_libraries(phone_core PUBLIC phone_hal PRIVATE ${LUA_LIBRARIES})

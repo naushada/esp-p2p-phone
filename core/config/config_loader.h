@@ -13,6 +13,9 @@ struct ConfigPaths {
   std::string runtimeDir{"/runtime/config"};   // writable, watched
 };
 
+// True for "*.lua" names that do not start with '.'.
+bool isConfigFileName(const std::string& name);
+
 struct LoadResult {
   Config config;                        // always usable; defaults where nothing valid was loaded
   std::vector<std::string> accepted;    // files applied, in order

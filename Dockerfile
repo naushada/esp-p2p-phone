@@ -8,6 +8,8 @@ WORKDIR /src
 COPY CMakeLists.txt ./
 COPY core ./core
 COPY hal ./hal
+COPY ports ./ports
+COPY config ./config
 COPY test ./test
 RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
  && cmake --build build -- -k 0

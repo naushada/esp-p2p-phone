@@ -2,17 +2,15 @@
 
 namespace phone::config {
 
-namespace {
-bool isConfigFile(const std::string& name) {
+bool isConfigFileName(const std::string& name) {
   constexpr std::string_view kExt = ".lua";
   return name.size() > kExt.size() && name.front() != '.' &&
          name.compare(name.size() - kExt.size(), kExt.size(), kExt) == 0;
 }
-}  // namespace
 
 void ConfigLoader::applyDirectory(const std::string& dir, Value& merged, LoadResult& result) const {
   for (const std::string& name : storage_.list(dir)) {
-    if (!isConfigFile(name)) continue;
+    if (!isConfigFileName(name)) continue;
     const std::string path = (dir == "/" ? "" : dir) + "/" + name;
 
     const auto source = storage_.read(path);
