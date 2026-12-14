@@ -4,6 +4,8 @@ add_library(phone_core STATIC
   call/media_session.cpp
   call/call_manager.cpp
   common/version.cpp
+  control/line_protocol.cpp
+  control/control_server.cpp
   config/value.cpp
   config/lua_loader.cpp
   config/config.cpp
