@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------
+// File:        core/config/config_diff.h
+// Created:     2026-12-14
+// Description: Compares two configs and lists the changed dotted keys; maps keys to
+//              sections; builds the effective config in which restart-required keys keep
+//              their running values.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <optional>
 #include <string>

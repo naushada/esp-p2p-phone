@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        ports/linux/inotify_file_watcher.h
+// Created:     2026-12-14
+// Description: Linux inotify implementation of FileWatcher for one directory. No thread:
+//              the owner polls fd() and calls dispatch().
+// ---------------------------------------------------------------------------
 #pragma once
 #include <filesystem>
 #include <string>

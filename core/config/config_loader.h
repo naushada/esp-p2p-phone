@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------
+// File:        core/config/config_loader.h
+// Created:     2026-12-14
+// Description: Loads and layers the Lua config files: /etc/phone first, then
+//              /runtime/config (sorted, later wins per key). A bad file is rejected whole
+//              and the rest are kept.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <string>
 #include <vector>

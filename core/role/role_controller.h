@@ -1,3 +1,11 @@
+// ---------------------------------------------------------------------------
+// File:        core/role/role_controller.h
+// Created:     2026-12-14
+// Description: Leader/follower election state machine: scan for the hidden SSID, random
+//              backoff, become leader or join; lowest BSSID wins a split brain; recovery
+//              when the leader is lost. Driven by Wi-Fi events and timers, acts through
+//              WifiHal and NetIf.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <chrono>
 #include <cstdint>

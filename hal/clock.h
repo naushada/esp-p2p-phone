@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        hal/clock.h
+// Created:     2026-12-14
+// Description: HAL interface for the monotonic clock. All timers and timestamps use
+//              std::chrono types from this clock, never raw integers.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <chrono>
 

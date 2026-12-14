@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        hal/fakes/fake_audio.h
+// Created:     2026-12-14
+// Description: Fake AudioIo for tests: captures a continuous 440 Hz tone and records
+//              everything played.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <vector>
 

@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        hal/file_watcher.h
+// Created:     2026-12-14
+// Description: HAL interface for watching one directory for created, modified and deleted
+//              files (inotify on Linux).
+// ---------------------------------------------------------------------------
 #pragma once
 #include <functional>
 #include <string>

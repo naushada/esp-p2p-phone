@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        core/config/value.h
+// Created:     2026-12-14
+// Description: Plain data tree (bool, int, double, string, list, object) produced from a
+//              Lua config file, with deep merge. No Lua object ever escapes into it.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <cstdint>
 #include <string>

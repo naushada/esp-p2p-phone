@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------
+// File:        hal/wifi_hal.h
+// Created:     2026-12-14
+// Description: HAL interface for both radios of a unit (AP and station): scan, start/stop
+//              AP, connect/disconnect, and the events they report (scan done, connected,
+//              disconnected, client joined/left).
+// ---------------------------------------------------------------------------
 #pragma once
 #include <functional>
 #include <string>

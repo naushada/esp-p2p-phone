@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        hal/identity.h
+// Created:     2026-12-14
+// Description: HAL interface for the unit's unique, stable identity: MAC address and a
+//              node id text derived from it.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <string>
 

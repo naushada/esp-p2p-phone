@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        hal/net_if.h
+// Created:     2026-12-14
+// Description: HAL interface for the IP layer of the Wi-Fi interface: static address,
+//              DHCP server and client, and the subnets already in use elsewhere.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <optional>
 #include <vector>

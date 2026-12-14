@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        hal/fakes/fake_storage.h
+// Created:     2026-12-14
+// Description: In-memory Storage with read-only mounts and fake-clock modification times,
+//              plus a FakeFileWatcher that reports its changes like inotify.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <functional>
 #include <map>

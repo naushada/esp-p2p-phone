@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------
+// File:        hal/ui.h
+// Created:     2026-12-14
+// Description: HAL interfaces for the user interface hardware: raw button edges (green
+//              CALL, red END), the ringer, and the small SPI LCD (text rows and
+//              backlight).
+// ---------------------------------------------------------------------------
 #pragma once
 #include <functional>
 #include <string>

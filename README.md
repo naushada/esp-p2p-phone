@@ -12,3 +12,9 @@ compilers or CMake on the macOS host.
     ./scripts/build-test.sh
 
 The image build fails if any GoogleTest test fails.
+
+## Conventions
+
+- Every header starts with a block giving its file name, the date it was created and a short description of what it does and what data it holds. New headers must have one.
+- All time uses `std::chrono`; no raw integer timestamps.
+- Builds and tests run in a container (Podman first, Docker as fallback), never on the host.

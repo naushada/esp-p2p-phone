@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------
+// File:        core/config/config_bus.h
+// Created:     2026-12-14
+// Description: Publish/subscribe for config changes. A module subscribes to the one
+//              section it owns and is called only when a key of that section changed;
+//              error subscribers get the list of rejected files.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <functional>
 #include <map>

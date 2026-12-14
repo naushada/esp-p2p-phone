@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------
+// File:        hal/fakes/fake_wifi.h
+// Created:     2026-12-14
+// Description: Fake radio medium (FakeAir) and per-unit Wi-Fi (FakeWifi): hidden-SSID
+//              directed scans, join failures (not found, wrong key, AP full), AP loss and
+//              power-off. Events are queued and delivered by pump().
+// ---------------------------------------------------------------------------
 #pragma once
 #include <deque>
 #include <optional>

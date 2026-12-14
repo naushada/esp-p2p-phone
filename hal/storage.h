@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        hal/storage.h
+// Created:     2026-12-14
+// Description: HAL interface for whole-file access to the filesystem (read, write,
+//              remove, stat, list). Read-only mounts reject writes.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <cstddef>
 #include <optional>

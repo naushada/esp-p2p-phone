@@ -1,3 +1,11 @@
+// ---------------------------------------------------------------------------
+// File:        core/net/subnet_selector.h
+// Created:     2026-12-14
+// Description: Chooses the subnet for the leader's AP: config candidates first, then a
+//              hash-derived 10.x.y.0/24, skipping subnets that collide with the avoid
+//              list or with subnets already in use. Also picks the leader address and
+//              DHCP pool.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <optional>
 #include <string>

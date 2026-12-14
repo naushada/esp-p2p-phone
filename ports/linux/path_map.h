@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        ports/linux/path_map.h
+// Created:     2026-12-14
+// Description: Maps virtual absolute paths onto a real root directory and refuses
+//              relative paths and '..' so callers cannot escape the root.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <filesystem>
 #include <optional>

@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        hal/fakes/fake_identity.h
+// Created:     2026-12-14
+// Description: Fake Identity for tests: a MAC address given by the test and the node id
+//              derived from it.
+// ---------------------------------------------------------------------------
 #pragma once
 #include "hal/identity.h"
 

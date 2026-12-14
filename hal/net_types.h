@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        hal/net_types.h
+// Created:     2026-12-14
+// Description: Value types for MAC addresses, IPv4 addresses, subnets and interface
+//              addresses, with parsing, formatting and subnet containment/overlap checks.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <array>
 #include <compare>

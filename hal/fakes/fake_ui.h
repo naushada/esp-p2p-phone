@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------
+// File:        hal/fakes/fake_ui.h
+// Created:     2026-12-14
+// Description: Fakes for the user-interface HAL: buttons the test can press, a ringer, a
+//              display that keeps the last rows, and a battery whose status the test
+//              sets.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <string>
 #include <vector>

@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        ports/linux/posix_storage.h
+// Created:     2026-12-14
+// Description: Storage on a real directory tree. Writes use a temporary file plus rename
+//              so a watcher never sees a half-written file.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <filesystem>
 

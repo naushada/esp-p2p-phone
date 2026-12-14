@@ -1,3 +1,8 @@
+// ---------------------------------------------------------------------------
+// File:        hal/fakes/fake_clock.h
+// Created:     2026-12-14
+// Description: Fake Clock for tests that only moves when the test advances it.
+// ---------------------------------------------------------------------------
 #pragma once
 #include "hal/clock.h"
 

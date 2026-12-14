@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        hal/fakes/fake_net.h
+// Created:     2026-12-14
+// Description: Fake NetIf for tests: stores the interface address, DHCP server pool, DHCP
+//              client state and the subnets the test says are visible.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <optional>
 #include <vector>

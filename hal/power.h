@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        hal/power.h
+// Created:     2026-12-14
+// Description: HAL interface for the battery: voltage, charging flag and an optional
+//              percentage when the hardware can tell.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <optional>
 

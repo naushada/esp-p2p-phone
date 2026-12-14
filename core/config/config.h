@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------
+// File:        core/config/config.h
+// Created:     2026-12-14
+// Description: Typed configuration (network, sip, call, audio, ui, power) with defaults,
+//              the schema validator parseConfig(), restart-required key list and a log-
+//              safe describe() that never prints the PSK.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <chrono>
 #include <cstdint>

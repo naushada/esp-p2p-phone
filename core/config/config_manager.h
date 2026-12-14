@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------
+// File:        core/config/config_manager.h
+// Created:     2026-12-14
+// Description: Owns the live config: watches the runtime directory, debounces bursts of
+//              file events, reloads, and publishes only what changed. Event-loop driven
+//              through tick() and nextWake().
+// ---------------------------------------------------------------------------
 #pragma once
 #include <chrono>
 #include <optional>

@@ -1,3 +1,9 @@
+// ---------------------------------------------------------------------------
+// File:        hal/audio_io.h
+// Created:     2026-12-14
+// Description: HAL interface for 16-bit PCM capture (microphone) and playback (speaker).
+//              Calls never block and return the number of samples handled.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <cstddef>
 #include <cstdint>

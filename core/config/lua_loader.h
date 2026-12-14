@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------
+// File:        core/config/lua_loader.h
+// Created:     2026-12-14
+// Description: Runs one Lua config file in a sandboxed Lua 5.4 state (memory and
+//              instruction limits, no io/os/load) and converts the returned table into a
+//              plain Value tree.
+// ---------------------------------------------------------------------------
 #pragma once
 #include <cstddef>
 #include <optional>
