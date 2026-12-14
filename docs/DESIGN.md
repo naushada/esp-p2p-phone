@@ -210,7 +210,7 @@ Events (core to UI):
 | `RINGING` | The peer we called is ringing |
 | `INCOMING <sip-uri> [name]` | A call is coming in; the UI starts the ringer and shows it |
 | `CONNECTED` | The call is up |
-| `ENDED <reason>` | Finished, failed, cancelled, `declined`, `not answered`, `peer hung up` |
+| `ENDED <reason>` | Finished, failed, cancelled, `busy` (the other phone is in a call), `declined` (its user declined), `not answered`, `peer hung up` |
 | `VOLUME <ring or call> <percent>` | The new volume after a change, for the screen |
 | `ERROR <text>` | A command could not be done |
 

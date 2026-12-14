@@ -282,3 +282,30 @@ TEST(ControlServer, NamesAreResolvedBeforeCallingAndUnknownNamesAreRefused) {
   lines.pump();
   EXPECT_TRUE(asked.empty());
 }
+
+TEST(ControlServer, EndReasonTextDistinguishesBusyFromDeclined) {
+  auto text = [](int status) {
+    sip::EndInfo info;
+    info.reason = sip::EndReason::Rejected;
+    info.status = status;
+    return control::endReasonText(info);
+  };
+  EXPECT_EQ(text(486), "busy");
+  EXPECT_EQ(text(600), "busy");
+  EXPECT_EQ(text(603), "declined");
+  EXPECT_EQ(text(404), "failed");
+  EXPECT_EQ(text(500), "failed");
+}
+
+TEST(ControlServer, CallingAPhoneThatIsAlreadyInACallEndsAsBusyAndDoesNotDisturbIt) {
+  World w;
+  // b is busy: it is calling somebody who does not exist (it stays in the Calling state)
+  World::send(w.b, "CALL sip:nobody@10.0.0.9:5060");
+  w.run(300ms);
+  World::send(w.a, "CALL -");
+  w.run(1s);
+  EXPECT_TRUE(has(w.a.fromCore, "ENDED busy"));
+  EXPECT_FALSE(has(w.a.fromCore, "ENDED declined"));
+  EXPECT_FALSE(has(w.b.fromCore, "INCOMING"));  // the busy phone is not rung
+  EXPECT_FALSE(w.b.mgr->ringing());
+}

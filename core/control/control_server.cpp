@@ -9,7 +9,10 @@ std::string endReasonText(const sip::EndInfo& info) {
     case sip::EndReason::LocalHangup: return "finished";
     case sip::EndReason::RemoteHangup: return "peer hung up";
     case sip::EndReason::Cancelled: return "cancelled";
-    case sip::EndReason::Rejected: return (info.status == 486 || info.status == 603) ? "declined" : "failed";
+    case sip::EndReason::Rejected:
+      // 486 Busy Here / 600 Busy Everywhere: the other phone is in a call. 603: its user pressed decline.
+      if (info.status == 486 || info.status == 600) return "busy";
+      return info.status == 603 ? "declined" : "failed";
     case sip::EndReason::NoAnswer: return "not answered";
     case sip::EndReason::Timeout:
     case sip::EndReason::Failed: return "failed";
