@@ -78,7 +78,7 @@ Each phase ends green in the container before the next starts.
 
 ### Phase 6: SIP signalling (3-4 days)
 - sip-lite UA: INVITE/ACK/BYE/CANCEL/OPTIONS, 180/200/4xx, SDP offer/answer, direct IP and `.local` names, no registrar.
-- Interop test against the `stun` SIP client in a container.
+- Interop test against the `stun` SIP client in a container (done: `scripts/interop-stun.sh`, both directions).
 - Exit: gtest for parser/transactions; container test calls follower from leader and back.
 
 ### Phase 6b: Control protocol, UI module, buttons, ringer, screen and battery (4 days)

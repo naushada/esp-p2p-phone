@@ -28,6 +28,11 @@ It then places a call in each direction (SIP over real UDP, RTP carrying a 440 H
 G.711 and the jitter buffer) and checks packets received and the tone frequency on both sides.
 `phone-node` takes `--auto-answer` and `--cmd-fifo <path>` (lines `CALL <uri>`, `ANSWER`, `HANGUP`).
 
+### Interop with the stun SIP client
+
+`scripts/interop-stun.sh` has the independent `sip-client` from the sibling `stun` project call the
+phone and be called by it (both directions, 440 Hz tone each way, clean BYE). See docs/BUILD.md, 2b.
+
 ### mDNS (Phase 8)
 
 Each unit advertises `_sip._udp` (SRV, TXT `role=`/`user=`) and `phone-<last 3 MAC bytes>.local`

@@ -31,6 +31,24 @@ leader and one follower in the same subnet, then runs four calls (each way, by `
 It ends with `RIG PASS` (exit 0) or `RIG FAIL: <reason>` plus the container logs.
 Takes about a minute after the image is built.
 
+## 2b. Interop with the stun project's SIP client
+
+Checks that our phone and the independent `sip-client` from the sibling `stun` repository (sofia-sip
+and oRTP) can call each other. One phone container becomes leader; a `stun` container takes an address
+in the leader's subnet; the `stun` client calls the phone (A), then the phone calls it (B).
+
+```sh
+(cd ../stun && podman build -t stun-sip:interop .)    # once; builds the stun client image
+scripts/interop-stun.sh
+```
+
+(The first command only builds an image from the `stun` repo's own Dockerfile and tags it
+`stun-sip:interop`; it changes nothing in that repo and leaves your `sofia:latest` alone.)
+It ends with `INTEROP PASS`: both calls set up, the phone measured 440 Hz from the `stun` tone, the
+`stun` client's recording of the phone's audio is 440 Hz for about 4 s, and each call ended cleanly.
+Config for the `stun` side is `test/interop/stun-sip.lua` (direct calls, no registrar, no STUN server,
+`media_addr` set to the container's address because the default 127.0.0.1 only works on one host).
+
 ## 3. ESP32 firmware (build in the container)
 
 ```sh

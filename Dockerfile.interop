@@ -1,0 +1,5 @@
+# The stun project's sip-client (built from its own Dockerfile as stun-sip:interop) plus iproute2,
+# so the container can take an address in the phone's emulated subnet. Used by scripts/interop-stun.sh.
+FROM stun-sip:interop
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends iproute2 \
+ && rm -rf /var/lib/apt/lists/*
