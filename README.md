@@ -18,3 +18,9 @@ The image build fails if any GoogleTest test fails.
 - Every header starts with a block giving its file name, the date it was created and a short description of what it does and what data it holds. New headers must have one.
 - All time uses `std::chrono`; no raw integer timestamps.
 - Builds and tests run in a container (Podman first, Docker as fallback), never on the host.
+
+## Two-container rig (Phase 5)
+
+`./scripts/rig-test.sh` builds `Dockerfile.rig`, starts two `phone-node` containers on one
+bridge network (the emulated Wi-Fi "air" is UDP multicast) and passes when one becomes the
+leader, the other a follower, and the follower holds an address in the leader's subnet.

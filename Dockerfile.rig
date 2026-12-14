@@ -1,0 +1,28 @@
+# ---------------------------------------------------------------------------
+# File:        Dockerfile.rig
+# Created:     2026-12-14
+# Description: Runtime image for the two-container leader/follower rig. Builds
+#              the tree (tests included), then ships only phone-node, the
+#              default Lua config and the `ip` tool.
+# ---------------------------------------------------------------------------
+FROM debian:bookworm-slim AS build
+RUN printf 'Acquire::Retries "5";\nAcquire::http::Timeout "20";\nAcquire::ForceIPv4 "true";\n' > /etc/apt/apt.conf.d/99net \
+ && apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake ninja-build libgtest-dev liblua5.4-dev ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY CMakeLists.txt ./
+COPY core ./core
+COPY hal ./hal
+COPY ports ./ports
+COPY config ./config
+COPY test ./test
+RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build -- -k 0
+RUN ctest --test-dir build --output-on-failure
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends iproute2 liblua5.4-0 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/build/ports/linux/phone-node /usr/local/bin/phone-node
+COPY config/etc /etc/phone
+ENTRYPOINT ["/usr/local/bin/phone-node"]
