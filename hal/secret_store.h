@@ -13,6 +13,7 @@
 namespace phone::hal {
 
 inline constexpr std::string_view kSecretPairPsk = "pair_psk";  // NVS key names are limited to 15 characters
+inline constexpr std::string_view kSecretUnitName = "unit_name";  // not secret, but stored beside the key
 
 class SecretStore {
  public:

@@ -31,8 +31,17 @@ std::string clock(int seconds) {
   return out;
 }
 
+// What to show for a SIP address: the user (the unit's name) when there is one, else the host, without
+// "sip:", parameters or the default port: "sip:kitchen@10.0.0.2:5060" -> "kitchen".
 std::string bare(const std::string& uri) {
-  return uri.rfind("sip:", 0) == 0 ? uri.substr(4) : uri;
+  std::string s = uri.rfind("sip:", 0) == 0 ? uri.substr(4) : uri;
+  if (const auto semi = s.find(';'); semi != std::string::npos) s.erase(semi);
+  if (const auto at = s.find('@'); at != std::string::npos) {
+    if (at > 0) return s.substr(0, at);
+    s.erase(0, 1);
+  }
+  if (s.size() > 5 && s.compare(s.size() - 5, 5, ":5060") == 0) s.erase(s.size() - 5);
+  return s;
 }
 
 std::string battery(const StatusInput& in) {

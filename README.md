@@ -34,6 +34,12 @@ G.711 and the jitter buffer) and checks packets received and the tone frequency 
 dial commands over the board's USB serial line (docs/BUILD.md, 5.6b). `scripts/ui-rig.sh` runs the same
 screen against two emulated units in containers, so you can try it with no board.
 
+### Unit names
+
+Each unit calls itself by a stable name, used in SIP From and shown on the other phone's screen:
+a name stored by `scripts/provision-pair.sh <name> <port>=<unit-name>`, else `sip.user`, else `phone-<mac>`.
+Not leader-assigned, so it does not change when the leader does (docs/BUILD.md, 2a).
+
 ### Security and hardening
 
 Per-pair Wi-Fi keys (`scripts/provision-pair.sh`, sent over USB into NVS, encrypted in the secure flavor), watchdogs, restart-loop protection, the plain and

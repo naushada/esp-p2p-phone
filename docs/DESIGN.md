@@ -107,7 +107,7 @@ return {
   },
 }
 -- /etc/phone/sip.lua
-return { sip = { port = 5060, user = "unit", codecs = {"PCMU","PCMA"} } }
+return { sip = { port = 5060, codecs = {"PCMU","PCMA"} } }   -- user: optional, see "Unit names" below
 ```
 
 Rules:
@@ -260,6 +260,17 @@ Multi-follower (placeholder):
 - `ConferenceBridge` interface: `addLeg`, `removeLeg`, `mix`. v1 implementation absent; the interface and a stub exist.
 - Intended design: leader hosts the bridge (each follower sends one RTP stream to the leader; the leader sends back N-1 mix), because a full mesh multiplies Wi-Fi traffic and CPU.
 - Config `max_followers` bounds AP clients (ESP32 AP default limit 4, hard limit about 10).
+
+### Unit names (SIP user)
+
+The SIP user (From, Contact, mDNS `user=`) is stable and self-assigned, never leader-assigned: the leader
+can change at any time and an identity must not change with it. Order: a name stored on the unit
+(NVS, set over USB by `scripts/provision_name.py`), else `sip.user` from the Lua config, else
+`phone-<last 3 MAC bytes>`, which is also the mDNS host label and so unique without coordination.
+The incoming request's user part is not checked (a call to any user on the unit's address rings it).
+The screen shows the caller by user name, without `sip:`, the default port or URI parameters.
+A leader-assigned slot number ("Phone 2") is possible later as a label only, kept in NVS by each
+follower so it survives a leader change; it needs mDNS name-conflict handling first.
 
 ## 11. Security notes
 

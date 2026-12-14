@@ -8,6 +8,8 @@
 //              - handleProvisioningLine(): the three serial commands a host script sends to store,
 //                clear or query the key. Replies never contain the key.
 //                  P2P-PSK-SET <key>   P2P-PSK-CLEAR   P2P-PSK-STATUS
+//                and the unit's name (not secret; the SIP user, see system/identity.h):
+//                  P2P-NAME-SET <name>   P2P-NAME-CLEAR   P2P-NAME-STATUS
 // ---------------------------------------------------------------------------
 #pragma once
 #include <string>

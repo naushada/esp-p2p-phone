@@ -8,9 +8,14 @@
 #              600) and sent to each unit over its serial port; the unit stores it in NVS, which is
 #              encrypted in the secure firmware flavor, and restarts.
 #
-#   scripts/provision-pair.sh <name> <port> [<port> ...]   generate (or reuse) the key, send it
-#   scripts/provision-pair.sh <name>                       only generate the key file
+#   scripts/provision-pair.sh <name> <port>[=<unit-name>] [<port>[=<unit-name>] ...]
+#                                              generate (or reuse) the key and send it to every port;
+#                                              with =<unit-name> the unit is also given that name
+#   scripts/provision-pair.sh <name>           only generate the key file
 #
+# A unit name (letters, digits, '-', up to 24) is the unit's SIP user and what the other phone's screen
+# shows when it calls ("kitchen" instead of an address). Without one a unit calls itself phone-<mac>.
+# Example: scripts/provision-pair.sh home /dev/cu.usbserial-1=kitchen /dev/cu.usbserial-2=hall
 # Run it again with the same <name> and another port to add a unit to an existing pair.
 # ---------------------------------------------------------------------------
 set -euo pipefail
@@ -31,8 +36,12 @@ else
   echo "generated a new key: $OUT/psk.txt (keep it secret)"
 fi
 
-for PORT in "$@"; do
-  echo "--- $PORT"
+for ARG in "$@"; do
+  PORT=${ARG%%=*}
+  UNIT=""; [[ $ARG == *=* ]] && UNIT=${ARG#*=}
+  echo "--- $PORT${UNIT:+  (name: $UNIT)}"
+  # the name goes first: the key step restarts the unit and the name is picked up by that boot
+  if [[ -n $UNIT ]]; then (cd scripts && python3 provision_name.py "$PORT" "$UNIT") || exit 1; fi
   python3 scripts/provision_psk.py "$PORT" "$OUT/psk.txt"
 done
-[[ $# -gt 0 ]] || echo "no port given: nothing sent. Plug the unit in and run: scripts/provision-pair.sh $NAME /dev/cu.usbserial-XXXX"
+[[ $# -gt 0 ]] || echo "no port given: nothing sent. Plug the unit in and run: scripts/provision-pair.sh $NAME /dev/cu.usbserial-XXXX=kitchen"

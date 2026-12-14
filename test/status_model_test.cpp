@@ -61,7 +61,7 @@ TEST(StatusModel, CallPhases) {
   s.phase = CallPhase::Calling;
   auto rows = renderStatus(s);
   EXPECT_EQ(rows[1], "Calling");
-  EXPECT_EQ(rows[2], "unit@10.0.0.2:5060");
+  EXPECT_EQ(rows[2], "unit");  // the name, not the whole address
   s.phase = CallPhase::Ringing;
   EXPECT_EQ(renderStatus(s)[1], "Ringing");
   s.phase = CallPhase::InCall;
@@ -111,4 +111,21 @@ TEST(StatusModel, BatteryPercentFromVoltageIsCoarseAndClamped) {
   EXPECT_EQ(batteryPercent(b), 100);
   b.percent = 33;
   EXPECT_EQ(batteryPercent(b), 33);
+}
+
+TEST(StatusModel, PeerIsShownByNameWithoutSchemeParametersOrDefaultPort) {
+  StatusInput s = up();
+  s.link = control::LinkState::Connected;
+  s.phase = CallPhase::Ringing;
+  auto show = [&](const char* uri) {
+    s.peer = uri;
+    return renderStatus(s)[2];
+  };
+  EXPECT_EQ(show("sip:kitchen@10.0.0.2:5060"), "kitchen");
+  EXPECT_EQ(show("sip:phone-a1b2c3@10.0.0.2"), "phone-a1b2c3");
+  EXPECT_EQ(show("sip:kitchen@10.0.0.2;transport=udp"), "kitchen");
+  EXPECT_EQ(show("sip:10.0.0.2:5060"), "10.0.0.2");           // no user: the host, default port dropped
+  EXPECT_EQ(show("sip:10.0.0.2:5070"), "10.0.0.2:5070");      // a non-default port is kept
+  EXPECT_EQ(show("sip:@10.0.0.2"), "10.0.0.2");               // empty user
+  EXPECT_EQ(show(""), "");
 }

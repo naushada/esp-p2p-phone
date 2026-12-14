@@ -37,7 +37,7 @@ struct NetworkConfig {
 
 struct SipConfig {
   std::uint16_t port{5060};
-  std::string user{"unit"};
+  std::string user;  // SIP user and mDNS user=; empty: use the stored name or phone-<mac> (system/identity.h)
   std::vector<Codec> codecs{Codec::Pcmu, Codec::Pcma};
   bool operator==(const SipConfig&) const = default;
 };

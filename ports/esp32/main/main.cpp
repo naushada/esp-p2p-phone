@@ -47,6 +47,7 @@
 #include "nvs_flash.h"
 #include "role/role_controller.h"
 #include "system/boot_guard.h"
+#include "system/identity.h"
 #include "system/secrets.h"
 #include "ui/remote_ui.h"
 #include "driver/uart.h"
@@ -175,7 +176,7 @@ struct CallStack final : phone::sip::UaListener {
       const hal::Ipv4Address leader{iface.subnet().network.value + 1};
       if (leader == iface.address) return std::nullopt;
       sip::SipUri u;
-      u.user = "unit";
+      u.user.clear();  // the unit behind the leader address is not known by name
       u.host = leader.toString();
       return u;
     };
@@ -239,6 +240,12 @@ void coreTask(void*) {
   esp::EspNetIf net;
   const hal::MacAddress mac = wifi.staMac();
   ESP_LOGI(TAG, "mac %s", mac.toString().c_str());
+  {
+    // The unit's SIP user: the name stored by provisioning, else sip.user, else phone-<mac>.
+    esp::EspSecretStore names;
+    cfg.sip.user = sys::effectiveUserName(cfg, names, mac);
+    ESP_LOGI(TAG, "unit name: %s", cfg.sip.user.c_str());
+  }
   char labelBuf[32];
   std::snprintf(labelBuf, sizeof labelBuf, "phone-%02x%02x%02x", mac.bytes[3], mac.bytes[4], mac.bytes[5]);
   const std::string hostLabel = labelBuf;

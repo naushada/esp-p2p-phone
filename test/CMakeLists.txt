@@ -29,6 +29,7 @@ add_executable(phone_tests
   boot_guard_test.cpp
   secrets_test.cpp
   provisioning_test.cpp
+  identity_test.cpp
   remote_ui_test.cpp
   peer_directory_test.cpp
   conference_bridge_test.cpp

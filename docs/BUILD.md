@@ -31,12 +31,30 @@ leader and one follower in the same subnet, then runs four calls (each way, by `
 It ends with `RIG PASS` (exit 0) or `RIG FAIL: <reason>` plus the container logs.
 Takes about a minute after the image is built.
 
-## 2a. Per-pair Wi-Fi key
+## 2a. Per-pair Wi-Fi key and unit names
 
-Before giving units to anyone, give each pair its own key, sent over USB to each board:
-`scripts/provision-pair.sh <name> <port> [<port> ...]` (needs `pip install pyserial` on the Mac and the
-boards already flashed). The key is stored in NVS, encrypted in the secure flavor. It has to be sent
-again after `erase_flash` or a switch between plain and secure. Details: docs/SECURITY.md.
+Before giving units to anyone, give each pair its own key, sent over USB to each board, and each unit
+a name:
+
+```sh
+scripts/provision-pair.sh home /dev/cu.usbserial-1=kitchen /dev/cu.usbserial-2=hall
+```
+
+(`pip install pyserial` on the Mac first; the boards must already be flashed.) The key is stored in
+NVS, encrypted in the secure flavor, and has to be sent again after `erase_flash` or a switch between
+plain and secure (docs/SECURITY.md). The name is optional.
+
+**Unit names.** A unit's name is its SIP user: it is in the From of its calls, advertised over mDNS
+(`user=`), and shown on the other phone's screen ("kitchen" instead of an address). It is stable and does
+not depend on which unit is leader. The unit picks it in this order:
+
+1. the name stored on the unit (`=<unit-name>` above, or `scripts/provision_name.py <port> <name>`),
+2. `sip.user` from the Lua config, if set,
+3. `phone-<last 3 MAC bytes>`, for example `phone-a1b2c3` (the same label as its `.local` name).
+
+Names are letters, digits and `-`, 1 to 24 characters, not starting with `-`. Two units with the same
+name are not prevented: give each a different one. `scripts/provision_name.py <port> --status` shows
+the stored name and `--clear` removes it. The boot log prints `unit name: ...`.
 
 ## 2b. Interop with the stun project's SIP client
 

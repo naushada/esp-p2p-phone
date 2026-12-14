@@ -8,6 +8,7 @@
 //              usage: phone-node --mac <aa:bb:..> [--defaults dir] [--runtime dir]
 //                     [--iface eth0] [--group 239.255.77.77] [--port 47077]
 //                     [--dry-ip] [--run-seconds N] [--auto-answer] [--cmd-fifo path] [--serial-ui]
+//                     [--name unit-name]
 //              --serial-ui runs the real UI module in this process, as on the board, and speaks the
 //              board's serial UI lines on stdin/stdout (ui/remote_ui.h), so scripts/phone_ui.py can
 //              drive it (scripts/ui-rig.sh). The other output (STATUS, CALL ...) stays on stdout.
@@ -34,6 +35,8 @@
 #include <variant>
 
 #include "hal/fakes/fake_line_channel.h"
+#include "hal/fakes/fake_secret_store.h"
+#include "system/identity.h"
 #include "hal/fakes/fake_ui.h"
 #include "ui/remote_ui.h"
 #include "ui/ui_controller.h"
@@ -167,7 +170,7 @@ struct CallStack final : sip::UaListener {
       const hal::Ipv4Address leader{(iface.subnet().network.value) + 1};
       if (leader == iface.address) return std::nullopt;  // we are the leader and nobody was found
       sip::SipUri u;
-      u.user = "unit";
+      u.user.clear();  // the unit behind the leader address is not known by name
       u.host = leader.toString();
       return u;
     };
@@ -186,7 +189,7 @@ struct CallStack final : sip::UaListener {
     mdns = std::make_unique<mdns::MdnsNode>(*mdnsSock, clock, mo);
     mdns->setPeerHandler([](const mdns::MdnsPeer& p, bool present) {
       std::cout << "MDNS peer " << (present ? "+" : "-") << " name=" << p.host << " ip=" << p.ip << " port=" << p.port
-                << " role=" << p.role << std::endl;
+                << " role=" << p.role << " user=" << p.user << std::endl;
     });
     mdns->start();
     server = std::make_unique<control::ControlServer>(*ua, *mgr, channel, co);
@@ -251,6 +254,7 @@ int main(int argc, char** argv) {
   int runSeconds = 0;
   bool autoAnswer = false;
   std::string cmdFifo;
+  std::string unitName;
   bool serialUi = false;
 
   for (int i = 1; i < argc; ++i) {
@@ -266,6 +270,7 @@ int main(int argc, char** argv) {
     else if (a == "--auto-answer") autoAnswer = true;
     else if (a == "--cmd-fifo") cmdFifo = next();
     else if (a == "--serial-ui") serialUi = true;
+    else if (a == "--name") unitName = next();
     else if (a == "--run-seconds") runSeconds = std::atoi(next().c_str());
     else {
       std::fprintf(stderr, "unknown argument: %s\n", a.c_str());
@@ -293,7 +298,19 @@ int main(int argc, char** argv) {
   config::ConfigManager configManager(storage, clock, watcher, copts);
   configManager.start();
   for (const auto& e : configManager.errors()) std::fprintf(stderr, "config: %s\n", e.toString().c_str());
-  const config::Config cfg = configManager.config();
+  config::Config cfg = configManager.config();
+  {
+    // The unit's SIP user: --name (what provisioning stores on the board), else sip.user, else phone-<mac>.
+    hal::FakeSecretStore names;
+    if (!unitName.empty()) {
+      if (!sys::isValidUnitName(unitName)) {
+        std::fprintf(stderr, "invalid --name '%s' (letters, digits and '-', 1 to 24 characters)\n", unitName.c_str());
+        return 2;
+      }
+      names.set(hal::kSecretUnitName, unitName);
+    }
+    cfg.sip.user = sys::effectiveUserName(cfg, names, *mac);
+  }
 
   std::string error;
   auto transport = emulation::UdpMulticastAir::create(air, &error);

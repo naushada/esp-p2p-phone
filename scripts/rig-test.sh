@@ -22,7 +22,9 @@ $ENGINE build -f Dockerfile.rig -t $IMG . || { echo "RIG FAIL: image build"; exi
 $ENGINE network create $NET >/dev/null || { echo "RIG FAIL: network"; exit 1; }
 for n in a b; do
   mac=$([ $n = a ] && echo 02:00:00:00:00:0a || echo 02:00:00:00:00:0b)
-  $ENGINE run -d --name rig-$n --network $NET --cap-add NET_ADMIN $IMG --mac $mac --auto-answer --cmd-fifo /tmp/phone.cmd >/dev/null \
+  # unit a is provisioned with a name; unit b keeps the default phone-<mac> name
+  name=$([ $n = a ] && echo "--name kitchen" || echo "")
+  $ENGINE run -d --name rig-$n --network $NET --cap-add NET_ADMIN $IMG --mac $mac --auto-answer --cmd-fifo /tmp/phone.cmd $name >/dev/null \
     || { echo "RIG FAIL: start $n"; exit 1; }
 done
 
@@ -90,6 +92,12 @@ echo "mdns: discovery"
 LEADER_NAME=phone-00000$LEADER.local; FOLLOWER_NAME=phone-00000$FOLLOWER.local
 wait_for $LEADER "MDNS peer + name=$FOLLOWER_NAME ip=$FOLLOWER_IP port=5060 role=follower" 1 15 || fail "leader never found the follower by mDNS"
 wait_for $FOLLOWER "MDNS peer + name=$LEADER_NAME ip=$LEADER_IP port=5060 role=leader" 1 15 || fail "follower never found the leader by mDNS"
+echo "names: each unit advertises its own user, and callers show up under it"
+unit_user() { [ $1 = a ] && echo kitchen || echo phone-00000b; }
+wait_for $LEADER "MDNS peer + .* user=$(unit_user $FOLLOWER)\$" 1 15 || fail "the leader did not learn the follower's name ($(unit_user $FOLLOWER))"
+wait_for $FOLLOWER "MDNS peer + .* user=$(unit_user $LEADER)\$" 1 15 || fail "the follower did not learn the leader's name ($(unit_user $LEADER))"
+wait_for $LEADER "CALL incoming from=sip:$(unit_user $FOLLOWER)@" 1 5 || fail "the leader saw the call from the wrong user (want $(unit_user $FOLLOWER))"
+wait_for $FOLLOWER "CALL incoming from=sip:$(unit_user $LEADER)@" 1 5 || fail "the follower saw the call from the wrong user (want $(unit_user $LEADER))"
 echo "call 3: leader -> follower by name ($FOLLOWER_NAME)"
 cmd $LEADER "CALL sip:unit@$FOLLOWER_NAME:5060"
 wait_for $LEADER "CALL established" 3 10 || fail "call 3 (by .local name) not established"

@@ -1,5 +1,7 @@
 #include "system/secrets.h"
 
+#include "system/identity.h"
+
 namespace phone::sys {
 
 namespace {
@@ -30,8 +32,41 @@ SecretOutcome applySecrets(config::Config& config, const hal::SecretStore& store
   return SecretOutcome::Applied;
 }
 
+namespace {
+ProvisionReply handleNameLine(std::string_view line, hal::SecretStore& store) {
+  constexpr std::string_view kNameSet = "P2P-NAME-SET";
+  ProvisionReply r;
+  r.handled = true;
+  if (line == "P2P-NAME-STATUS") {
+    const auto stored = store.get(hal::kSecretUnitName);
+    r.text = "P2P-NAME-OK status " + (stored && !stored->empty() ? *stored : std::string("unset"));
+  } else if (line == "P2P-NAME-CLEAR") {
+    if (store.erase(hal::kSecretUnitName)) {
+      r.text = "P2P-NAME-OK cleared";
+      r.restart = true;
+    } else {
+      r.text = "P2P-NAME-ERR storage";
+    }
+  } else if (line.substr(0, kNameSet.size()) == kNameSet && (line.size() == kNameSet.size() || line[kNameSet.size()] == ' ')) {
+    const std::string_view name = line.size() > kNameSet.size() ? line.substr(kNameSet.size() + 1) : std::string_view();
+    if (!isValidUnitName(name)) {
+      r.text = "P2P-NAME-ERR invalid (letters, digits and '-', 1 to 24 characters, not starting with '-')";
+    } else if (!store.set(hal::kSecretUnitName, name)) {
+      r.text = "P2P-NAME-ERR storage";
+    } else {
+      r.text = "P2P-NAME-OK set";
+      r.restart = true;
+    }
+  } else {
+    r.text = "P2P-NAME-ERR unknown command";
+  }
+  return r;
+}
+}  // namespace
+
 ProvisionReply handleProvisioningLine(std::string_view rawLine, hal::SecretStore& store) {
   const std::string_view line = trimEol(rawLine);
+  if (line.substr(0, 9) == "P2P-NAME-") return handleNameLine(line, store);
   if (line.substr(0, kPrefix.size()) != kPrefix) return {};
 
   ProvisionReply r;

@@ -226,7 +226,7 @@ ParseResult parseConfig(const Value& root) {
     Reader r(root.find("sip"), "sip", errors);
     SipConfig& s = c.sip;
     s.port = static_cast<std::uint16_t>(r.integer("port", s.port, 1, 65535));
-    s.user = r.string("user", s.user, 1, 32);
+    s.user = r.string("user", s.user, 0, 32);
     if (!validUser(s.user)) {
       r.error("user", "may contain only letters, digits, '.', '_' and '-'");
       s.user = SipConfig{}.user;

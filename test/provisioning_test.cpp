@@ -101,3 +101,42 @@ TEST(Provisioning, OtherLinesAreNotHandled) {
   EXPECT_TRUE(handleProvisioningLine("P2P-PSK-SETX abcdefgh", store).handled);  // our prefix, unknown command
   EXPECT_FALSE(store.get(hal::kSecretPairPsk));
 }
+
+TEST(ProvisioningName, SetStatusAndClear) {
+  hal::FakeSecretStore store;
+  EXPECT_EQ(handleProvisioningLine("P2P-NAME-STATUS", store).text, "P2P-NAME-OK status unset");
+  const auto set = handleProvisioningLine("P2P-NAME-SET kitchen\r\n", store);
+  EXPECT_TRUE(set.handled);
+  EXPECT_TRUE(set.restart);
+  EXPECT_EQ(set.text, "P2P-NAME-OK set");
+  EXPECT_EQ(store.get(hal::kSecretUnitName), "kitchen");
+  const auto status = handleProvisioningLine("P2P-NAME-STATUS", store);
+  EXPECT_EQ(status.text, "P2P-NAME-OK status kitchen");  // not a secret: it is reported
+  EXPECT_FALSE(status.restart);
+  const auto cleared = handleProvisioningLine("P2P-NAME-CLEAR", store);
+  EXPECT_EQ(cleared.text, "P2P-NAME-OK cleared");
+  EXPECT_TRUE(cleared.restart);
+  EXPECT_FALSE(store.get(hal::kSecretUnitName));
+}
+
+TEST(ProvisioningName, RejectsBadNamesAndKeepsTheOldOne) {
+  hal::FakeSecretStore store;
+  store.set(hal::kSecretUnitName, "hall");
+  for (const char* line : {"P2P-NAME-SET", "P2P-NAME-SET ", "P2P-NAME-SET -lead", "P2P-NAME-SET has space",
+                           "P2P-NAME-SET a@b", "P2P-NAME-SET dot.name", "P2P-NAME-SET abcdefghijklmnopqrstuvwxy"}) {
+    const auto r = handleProvisioningLine(line, store);
+    EXPECT_TRUE(r.handled) << line;
+    EXPECT_FALSE(r.restart) << line;
+    EXPECT_EQ(r.text.rfind("P2P-NAME-ERR", 0), 0U) << line;
+  }
+  EXPECT_EQ(store.get(hal::kSecretUnitName), "hall");
+}
+
+TEST(ProvisioningName, TheNameAndTheKeyAreIndependent) {
+  hal::FakeSecretStore store;
+  handleProvisioningLine("P2P-PSK-SET abcdefgh-12345", store);
+  handleProvisioningLine("P2P-NAME-SET kitchen", store);
+  handleProvisioningLine("P2P-NAME-CLEAR", store);
+  EXPECT_EQ(store.get(hal::kSecretPairPsk), "abcdefgh-12345");
+  EXPECT_EQ(handleProvisioningLine("P2P-NAME-BOGUS", store).text, "P2P-NAME-ERR unknown command");
+}
