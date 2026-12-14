@@ -1,5 +1,7 @@
 # Name,    Type, SubType, Offset,   Size,    Flags
-nvs,       data, nvs,     0x9000,   0x6000,
+# The table sits at 0xB000 (set in sdkconfig.defaults, same for both flavors): the flash-encrypted
+# bootloader is about 0x8E00 bytes, more than the 0x7000 that fit before the default 0x8000.
+nvs,       data, nvs,     0xC000,   0x3000,
 phy_init,  data, phy,     0xf000,   0x1000,
 factory,   app,  factory, 0x10000,  0x180000,
 rofs,      data, spiffs,  ,         0x20000,

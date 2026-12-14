@@ -17,7 +17,8 @@ of the HAL interfaces:
 
 Pins are in `components/phone/esp/pins.h` (see `docs/HARDWARE.md`).
 
-Build (compiles and links in the container; nothing runs on the host): `scripts/build-esp32.sh`;
+Build (compiles and links in the container; nothing runs on the host): `scripts/build-esp32.sh`
+(`--secure` for the flash-encrypted flavor, overlay `sdkconfig.production`);
 then `scripts/extract-esp32.sh` and the flashing steps in [docs/BUILD.md](../../docs/BUILD.md).
 Last build: 1.09 MB image, 24 % of the flash code region, 26 % of DRAM.
 Flashing and bring-up need the boards: serial log, then Wi-Fi AP, STA join, mDNS, call with tone,

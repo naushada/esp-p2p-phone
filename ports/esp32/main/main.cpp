@@ -11,6 +11,7 @@
 #include <sys/select.h>
 
 #include <atomic>
+#include <string_view>
 #include <mutex>
 
 #include <algorithm>
@@ -27,7 +28,9 @@
 #include "esp_display.h"
 #include "esp_event.h"
 #include "esp_input.h"
+#include "esp_app_desc.h"
 #include "esp_attr.h"
+#include "esp_flash_encrypt.h"
 #include "esp_log.h"
 #include "esp_system.h"
 #include "esp_task_wdt.h"
@@ -365,6 +368,18 @@ void uiTask(void*) {
 
 extern "C" void app_main() {
   using namespace phone;
+  ESP_LOGI(TAG, "firmware %s", esp_app_get_description()->version);
+#ifndef P2P_FLAVOR
+#define P2P_FLAVOR ""
+#endif
+  {
+    const bool encrypted = esp_flash_encryption_enabled();
+    const bool wantSecure = std::string_view(P2P_FLAVOR) == "secure";
+    // A secure image on a chip that is not encrypted yet is normal on the very first boot in development
+    // mode (the bootloader encrypts it); a plain image on an encrypted chip means a mix-up in the lab.
+    if (wantSecure && !encrypted) ESP_LOGW(TAG, "secure build, but flash encryption is not active on this chip");
+    if (!wantSecure && encrypted) ESP_LOGW(TAG, "plain build running on a chip with flash encryption active");
+  }
   const auto reason = mapResetReason(esp_reset_reason());
   const auto boot = sys::evaluateBoot(reason, gBootRecord);
   ESP_LOGI(TAG, "boot: reset reason %s, %u abnormal in a row", sys::resetReasonName(reason),

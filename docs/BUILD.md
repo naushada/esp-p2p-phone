@@ -74,7 +74,7 @@ If it fails, the compiler errors are in the output; search for `error:` and `FAI
 scripts/extract-esp32.sh
 ```
 
-Copies to `dist/esp32/`: `bootloader/bootloader.bin`, `partition_table/partition-table.bin`,
+Copies to `dist/esp32/` (`dist/esp32-secure/` with `--secure`; see docs/SECURITY.md for the two flavors and the build id): `bootloader/bootloader.bin`, `partition_table/partition-table.bin`,
 `esp_p2p_phone.bin` (the app), `rofs.bin` (the read-only config image from `config/etc`),
 `flash_args` and `flasher_args.json` (offsets).
 
@@ -122,13 +122,26 @@ python3 -m esptool --chip esp32 -p $PORT -b 460800 write_flash @flash_args
 | Offset | File | What |
 |---|---|---|
 | `0x1000` | `bootloader/bootloader.bin` | second-stage bootloader |
-| `0x8000` | `partition_table/partition-table.bin` | partition table (`ports/esp32/partitions.csv`) |
+| `0xB000` | `partition_table/partition-table.bin` | partition table (`ports/esp32/partitions.csv`) |
 | `0x10000` | `esp_p2p_phone.bin` | the application |
 | `0x190000` | `rofs.bin` | read-only config (`/etc/phone`, from `config/etc`) |
 
 The `runtime` partition (`/runtime`, writable config) is not flashed; the firmware formats it on
 first boot. A successful write ends with `Hash of data verified.` and `Hard resetting via RTS pin`.
 If 460800 baud fails, drop to `-b 115200`.
+
+### 5.4b Flashing with the helper script (plain or secure, any board state)
+
+```sh
+scripts/flash-esp32.sh $PORT plain --dry-run      # show the plan, change nothing
+scripts/flash-esp32.sh $PORT plain
+scripts/flash-esp32.sh $PORT secure --allow-efuse-burn
+```
+
+It reads the board's flash-encryption state and picks the right steps for plain-on-plain,
+secure-on-plain, secure-on-encrypted and plain-on-encrypted boards. The table, and what to do with a
+release-mode board, is in docs/SECURITY.md. Using it needs the flavor extracted first
+(`scripts/extract-esp32.sh [--secure]`).
 
 ### 5.5 Later updates (keep the runtime config)
 

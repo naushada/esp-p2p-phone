@@ -30,7 +30,10 @@ G.711 and the jitter buffer) and checks packets received and the tone frequency 
 
 ### Security and hardening
 
-Per-pair Wi-Fi keys (`scripts/provision-pair.sh`), watchdogs and restart-loop protection: docs/SECURITY.md.
+Per-pair Wi-Fi keys (`scripts/provision-pair.sh`), watchdogs, restart-loop protection, the plain and
+secure (flash-encrypted) firmware flavors and the build id convention `<version>-<flavor>.<build>+<commit>`
+(`scripts/build-esp32.sh [--secure]`), and `scripts/flash-esp32.sh` to flash either flavor onto a board in
+any state: docs/SECURITY.md.
 
 ### Interop with the stun SIP client
 

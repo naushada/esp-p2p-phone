@@ -1,0 +1,12 @@
+# Secure flavor overlay (applied on top of sdkconfig.defaults by `scripts/build-esp32.sh --secure`).
+# Flash encryption in DEVELOPMENT mode: the bootloader encrypts the flash on first boot, but the UART
+# download mode and re-flashing stay possible (a limited number of times), so a mistake is not fatal.
+# Moving to RELEASE mode burns the last fuses and is a separate, deliberate step: docs/SECURITY.md.
+# Secure boot is NOT enabled here (ESP32 Secure Boot V2 needs chip revision v3; check the board first).
+CONFIG_SECURE_FLASH_ENC_ENABLED=y
+CONFIG_SECURE_FLASH_ENCRYPTION_MODE_DEVELOPMENT=y
+# Do not leave a way to read the plaintext back out through the ROM download-mode functions
+CONFIG_SECURE_DISABLE_ROM_DL_MODE=n
+CONFIG_SECURE_FLASH_UART_BOOTLOADER_ALLOW_ENC=y
+CONFIG_SECURE_FLASH_UART_BOOTLOADER_ALLOW_DEC=n
+CONFIG_SECURE_FLASH_UART_BOOTLOADER_ALLOW_CACHE=y
