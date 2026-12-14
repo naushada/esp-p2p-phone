@@ -315,3 +315,40 @@ TEST(UiController, NextWakeCoversTheHoldRepeat) {
   ASSERT_TRUE(w);
   EXPECT_LE(*w - r.clock.now(), 600ms);
 }
+
+TEST(UiController, NoBatteryWiredIsNotTreatedAsAnEmptyBattery) {
+  Rig r;
+  r.power.set(hal::BatteryStatus{0, false, std::nullopt});  // floating ADC pin on a bare board
+  r.connect();
+  r.run(6s);
+  EXPECT_FALSE(r.ui.status().batterySensed);
+  EXPECT_FALSE(r.ui.status().lowBattery);
+  EXPECT_FALSE(r.ui.shutdownRequested());
+  EXPECT_NE(r.display.rows()[0].find("--%"), std::string::npos);
+  EXPECT_FALSE(r.saw("QUIT"));
+  EXPECT_FALSE(r.saw("HANGUP"));
+  r.tap(Button::Call);  // and the buttons still work
+  EXPECT_EQ(r.count("CALL -"), 1);
+}
+
+TEST(UiController, ARealLowReadingStillWarnsAndShutsDown) {
+  Rig r;
+  r.connect();
+  r.power.set(hal::BatteryStatus{2600, false, std::nullopt});  // sensed (>= 2.5 V), and empty
+  r.run(6s);
+  EXPECT_TRUE(r.ui.status().batterySensed);
+  EXPECT_TRUE(r.ui.shutdownRequested());
+  EXPECT_TRUE(r.saw("QUIT"));
+}
+
+TEST(UiController, ReadingAppearingLaterTurnsTheBatteryOn) {
+  Rig r;
+  r.power.set(hal::BatteryStatus{0, false, std::nullopt});
+  r.connect();
+  r.run(6s);
+  EXPECT_FALSE(r.ui.status().batterySensed);
+  r.power.set(hal::BatteryStatus{5600, false, std::nullopt});  // a battery gets wired
+  r.run(6s);
+  EXPECT_TRUE(r.ui.status().batterySensed);
+  EXPECT_NE(r.display.rows()[0].find("80%"), std::string::npos);
+}

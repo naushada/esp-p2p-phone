@@ -45,6 +45,7 @@ std::string bare(const std::string& uri) {
 }
 
 std::string battery(const StatusInput& in) {
+  if (!in.batterySensed) return "--%";
   std::string b = in.charging ? "+" : "";
   b.append(std::to_string(in.batteryPct));
   b.push_back('%');

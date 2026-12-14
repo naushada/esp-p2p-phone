@@ -20,6 +20,10 @@ enum class CallPhase { Idle, Calling, Ringing, InCall };
 
 constexpr std::size_t kScreenCols = 21;  // 128 px wide, 6 px font
 
+// A pack reading below this means no battery is wired (a floating or unwired ADC pin reads near 0 mV, and
+// a 4xAA pack is flat long before 2.5 V): the unit is on USB or the sensor is missing, not dying.
+constexpr int kNoBatteryBelowMv = 2500;
+
 struct StatusInput {
   bool coreUp{false};          // HELLO received
   bool coreLost{false};        // channel closed
@@ -33,6 +37,7 @@ struct StatusInput {
   bool volumeNotice{false};
   media::VolumeMode volumeMode{media::VolumeMode::Ring};
   int volumePct{0};
+  bool batterySensed{true};    // false: no battery wired (on USB), so no percent and no low-battery policy
   int batteryPct{100};
   bool charging{false};
   bool lowBattery{false};

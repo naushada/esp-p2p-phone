@@ -159,6 +159,10 @@ struct CallStack final : phone::sip::UaListener {
     mo.port = cfg.sip.port;
     mo.user = cfg.sip.user;
     mdns = std::make_unique<mdns::MdnsNode>(*mdnsSock, gClock, mo);
+    mdns->setPeerHandler([](const mdns::MdnsPeer& p, bool present) {
+      ESP_LOGI(TAG, "mdns peer %c name=%s user=%s ip=%s port=%u role=%s", present ? '+' : '-', p.host.c_str(),
+               p.user.c_str(), p.ip.c_str(), static_cast<unsigned>(p.port), p.role.c_str());
+    });
     mdns->start();
 
     control::ControlOptions co;
@@ -283,6 +287,7 @@ void coreTask(void*) {
 
   controller.start();
   role::State lastState = role::State::Idle;
+  int lastPeers = -1;
   const auto startedAt = gClock.now();
   bool healthyMarked = false;
   config::UiConfig seenUi = cfg.ui;
@@ -309,9 +314,10 @@ void coreTask(void*) {
     }
     watcher.tick();
     gLines.core().dispatch();
-    if (controller.status().state != lastState) {
+    if (controller.status().state != lastState || controller.status().peers != lastPeers) {
       lastState = controller.status().state;
-      ESP_LOGI(TAG, "state=%s peers=%d", std::string(role::stateName(lastState)).c_str(), controller.status().peers);
+      lastPeers = controller.status().peers;  // a follower joining or leaving is worth a line too
+      ESP_LOGI(TAG, "state=%s peers=%d", std::string(role::stateName(lastState)).c_str(), lastPeers);
     }
     syncCalls();
     if (calls) {

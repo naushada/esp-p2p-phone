@@ -159,6 +159,14 @@ void UiController::holdStep(hal::Button b) {
 
 void UiController::refreshBattery() {
   const auto reading = power_.read();
+  status_.batterySensed = reading.charging || reading.percent || reading.millivolts >= kNoBatteryBelowMv;
+  if (!status_.batterySensed) {
+    // Nothing wired (bench on USB): do not report a dead battery, and never shut the phone down for it.
+    status_.batteryPct = 100;
+    status_.charging = false;
+    status_.lowBattery = false;
+    return;
+  }
   status_.batteryPct = batteryPercent(reading);
   status_.charging = reading.charging;
   status_.lowBattery = !reading.charging && status_.batteryPct <= powerCfg_.warnPct;

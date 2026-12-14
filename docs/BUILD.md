@@ -283,25 +283,87 @@ two units see each other.
 
 ### 5.8 If something goes wrong
 
-| Symptom | Try |
+Find your symptom by stage. "Log" means the serial log (5.6) or the board-log pane of `phone_ui.py`.
+Rows marked (unverified) describe what should happen but have not been run on a real board yet.
+
+**Power and connection**
+
+| Symptom | Cause and what to try |
 |---|---|
-| `No serial data received` / `Failed to connect` | BOOT-hold download mode (5.3); another cable or port; close any other program using the port (`lsof $PORT`) |
-| Port missing | Charge-only cable, or install the CP210x/CH340 driver |
-| `A fatal error occurred: Packet content transfer stopped` | Lower the speed: `-b 115200` |
-| Boot loop, `Brownout detector was triggered` | Weak USB port/cable or battery; the Wi-Fi radio draws 300-500 mA peaks (use a powered port; PLAN risk table) |
-| `storage mount failed` in the log | Reflash with `erase_flash` first (5.4) |
-| Nothing on the LCD | Check wiring against `pins.h`; the log still works without it |
+| Red power LED lights for a moment and goes off | Power fault, not software. Try a wall USB adapter and a second cable, then a direct connection with no hub (hubs cut power on the first current spike). Nothing wired to the pins. If it still fails, the board is defective: return it (5.0). Never touch the board while it is powered. |
+| LED stays on but no `/dev/cu.usb*` port | Charge-only cable (try another, ideally one that transfers files), or install the CP210x/CH340 driver (5.1). Check System Report > USB. Use `ls /dev/cu.*`. |
+| Port busy / `Resource busy` | Another program holds it (`phone_ui.py`, miniterm, a provisioning script). Quit it, or find it with `lsof $PORT`. Only one program can use the port at a time. |
+
+**Flashing**
+
+| Symptom | Cause and what to try |
+|---|---|
+| `No serial data received` / `Failed to connect` | Put the board in download mode by hand (5.3: hold BOOT, tap EN, release BOOT); another cable or port; close any program using the port. |
+| `A fatal error occurred: Packet content transfer stopped` | Lower the speed: `-b 115200`. |
+| `flash-esp32.sh` stops with "burns an eFuse" (exit 2) | Intended. It needs `--allow-efuse-burn`. Read docs/SECURITY.md first: fuses of the secure flavor cannot be undone. |
+| `flash-esp32.sh` says "release mode" (exit 3) | The board no longer accepts UART writes for either flavor. It takes only images encrypted with its own key, or OTA. |
+| A board flashed earlier no longer boots after an update | The partition table moved to 0xB000. Do a full flash with `erase_flash` first (5.4). |
+| The flashed firmware is not the one you just built | Run `scripts/extract-esp32.sh` (add `--secure`) after every build; `dist/` is not refreshed by the build. |
+
+**Boot**
+
+| Symptom | Cause and what to try |
+|---|---|
+| Boot loop, `Brownout detector was triggered` | Weak USB port or cable, or a weak battery: the Wi-Fi radio draws 300 to 500 mA peaks. Use a direct port and a short cable (PLAN risk table). |
+| Nothing for a long time after `restart loop (n): waiting N s` | Not hung: after repeated watchdog or brown-out resets the unit waits 5, 10, 20 s ... up to 5 minutes before starting Wi-Fi (docs/SECURITY.md). Fix the cause of the resets. |
+| `storage mount failed` | Reflash with `erase_flash` first (5.4). Note: this also erases the pair key and unit name; provision them again (2a). |
+| `NVS unusable (...): erasing it; the pair key must be provisioned again` | Expected after switching between plain and secure or after an erase. Provision again (2a). |
+| `plain build running on a chip with flash encryption active` (or `secure build, but flash encryption is not active`) | The image flavor does not match the board's state. See the matrix in docs/SECURITY.md. A secure image on a plain board is normal only on the very first boot. |
+| `WARNING: the factory Wi-Fi key is in use` | Expected until you run `provision-pair.sh` (2a). |
+| Nothing on the LCD (unverified) | Check wiring against `ports/esp32/components/phone/esp/pins.h` and docs/HARDWARE.md. With no LCD wired the display driver may still report success, so the log may say nothing; the log works either way and `scripts/phone_ui.py` (5.6b) shows the screen on the Mac. |
+| Battery shows `--%` | Normal with no battery divider wired (a pack reading under 2.5 V is treated as "no battery"; the phone is never shut down for it). Once the divider is wired the percent appears. |
+
+**Wi-Fi and calls**
+
+| Symptom | Cause and what to try |
+|---|---|
+| Stays in `state=scanning`, or each unit becomes its own leader | The two units do not share the same pair key (one provisioned and one not, or two different pairs): both must hold the same key. Check with `scripts/provision_psk.py <port> <key-file> --status` on each. Also check both are powered and within range. |
+| `SIP ready` never appears on a follower | It has not got an address from the leader's DHCP yet, or the join failed. Look at the leader's log for `peers=` and at the follower's `state=`. |
+| No `mdns peer +` line | mDNS is best effort and can take a few seconds; the leader address `.1` still works for `CALL -` as a fallback. Check both units log `SIP ready`. |
+| Green button does nothing | The UI ignores buttons until the core says hello and for about 1 s after a call change. Look for `Ready` on the screen (`phone_ui.py`). |
+| Caller sees `Ended / busy` | The other phone is in a call (SIP 486). It does not ring. |
+| `Ended / failed` | The other unit is unreachable or answered with an error; check it is on the same network and running. |
+
+**Provisioning and the Mac UI**
+
+| Symptom | Cause and what to try |
+|---|---|
+| `provision_*.py`: "no answer" | Another program holds the port, the wrong port, or firmware older than the provisioning commands. Opening the port resets the board, so allow up to 20 s. |
+| `phone_ui.py` shows "waiting for the board" | Same causes. Also check the firmware is recent enough to mirror the UI (5.6b). |
+| `provision-pair.sh`: units get the same key but cannot see each other | A unit was erased or reflashed after provisioning. Run `scripts/provision_psk.py <port> <key-file> --status`; if it says `unset`, provision again. |
+
+If a step fails and the table does not help, keep the full serial log from power-up (press EN to restart
+the board and capture from the start); it shows the reset reason, the unit name and every state change.
 
 ## 6. Bring-up order on the bench (PLAN, Phase 10)
 
-1. Serial log appears: `mac ...` then `state=...` lines.
-2. One board logs `state=leader`, the other `state=follower` (Wi-Fi AP + STA join).
-3. `SIP ready ip=...` on both (DHCP on the follower worked).
-4. mDNS: each unit's peer list fills (visible once the UI/`CALL -` works).
-5. Press green CALL on one board: the other rings; answer with green CALL.
-6. Real audio through the INMP441 and MAX98357A; hold CALL/END for volume.
+Work through these in order. Each step says what you should see and what to do if you do not. None of
+this has been run on a real board yet, so expect to adjust it; keep the serial log of each step.
 
-Wiring and pins are in `docs/HARDWARE.md` and `ports/esp32/components/phone/esp/pins.h`.
+**Before you start.** Two boards (one is enough up to step 3), data cables (5.0), the plain flavor
+flashed (5.4), and `phone_ui.py` ready (5.6b). The LCD, buttons, microphone, amplifier and battery are
+not needed until step 8; wiring and pins are in `docs/HARDWARE.md` and
+`ports/esp32/components/phone/esp/pins.h`.
+
+| # | Step | You should see (serial log) | If not |
+|---|---|---|---|
+| 1 | One board, power and boot | LED stays on. `firmware 0.1.0-plain...`, `boot: reset reason power-on, 0 abnormal in a row`, `mac aa:bb:...`, `unit name: phone-xxxxxx`, `WARNING: the factory Wi-Fi key is in use` | 5.8 Power, Flashing, Boot |
+| 2 | Give the pair a key and the units names (2a): `scripts/provision-pair.sh home $PORT1=kitchen $PORT2=hall` | After the restart: `pair key loaded from the secure store` and `unit name: kitchen`; the warning is gone. Do **both** units before step 4: a unit with a different key never sees the other | 5.8 Provisioning |
+| 3 | One board alone becomes leader | `state=scanning`, then `state=leader peers=0`, then `SIP ready ip=10.x.y.1 port=5060`, within about 15 s | 5.8 Wi-Fi and calls |
+| 4 | Second board joins | Second board: `state=follower`, then `SIP ready ip=10.x.y.<n>` in the same subnet. Leader: `peers=1` | 5.8 Wi-Fi: scanning or two leaders |
+| 5 | mDNS discovery | Both: `mdns peer + name=phone-xxxxxx.local user=<name> ip=... role=...` for the other unit | 5.8: no `mdns peer` line |
+| 6 | The UI without an LCD: run `scripts/phone_ui.py $PORT1` and again for the second board in another terminal | Screen `Connected  --%` / `Ready` / `Press CALL` (`--%` because no battery is wired) | 5.8 Provisioning and the Mac UI |
+| 7 | A call (no audio parts needed to test the signalling): press `c` on one; the other shows `Ringing` and the caller's name; press `c` on the other | Caller: `Calling`, then `In call` with a running timer on both; `e` ends it (`Ended`, then `Ready`). Also try: `e` on the caller before it is answered (the other shows `Ended / cancelled` and returns to `Ready`), and a call to a phone that is already in a call (`Ended / busy`). If call setup fails because there is no audio hardware, wire step 8's audio first | 5.8 Wi-Fi and calls |
+| 8 | The real hardware, one part at a time | Buttons: green and red give the same results as `c` and `e`, holding CALL / END changes the volume. LCD: log `ST7789 ready` and the same three rows as `phone_ui.py`. Battery divider: the percent appears (compare the voltage with a meter). Speaker: ring tone on an incoming call. Microphone and call audio in both directions. | 5.8 Boot; docs/HARDWARE.md |
+| 9 | Leave it running | An hour idle and then a call; later the 24 h soak (PLAN, Phase 11): watch `boot: reset reason` for unexpected `watchdog` or `brown-out`, and for lost Wi-Fi | 5.8 Boot |
+
+**Done when** two boards call each other with real audio and both stay up for the soak (PLAN, Phase 10 exit).
+If a step does not behave as described, the serial log from power-up is what I need to help.
 
 ## 7. Changing the configuration
 
