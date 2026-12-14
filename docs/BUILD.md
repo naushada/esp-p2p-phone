@@ -250,6 +250,13 @@ at the same time as the Mac UI. QUIT is not accepted from the serial line.
 
 Audio is not mirrored: a call needs the mic and speaker wired, or it runs without audio.
 
+**Try it now, with no board at all:** `scripts/ui-rig.sh` starts two emulated units in containers (a peer
+that answers automatically, and one whose UI you drive) and opens this same screen on the second one.
+Press `c` to call the peer (the screen goes Ready, In call with a running timer), `e` to end the call, `q`
+to quit; everything is cleaned up. It uses the same `UiController` and the same serial lines as the
+board, so it shows exactly what you will see on the real unit. `scripts/ui-rig.sh --plain` prints the
+screen as text lines instead (useful in scripts). The rig has no battery, so it reports 100%.
+
 ### 5.7 Second board and what a good result looks like
 
 Flash the second board the same way (5.2 to 5.4), power both, and watch both logs. Within about

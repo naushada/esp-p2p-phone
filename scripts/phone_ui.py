@@ -8,6 +8,8 @@
 #              Needs pyserial: python3 -m pip install pyserial
 #
 #   scripts/phone_ui.py <port> [--plain]
+#   scripts/phone_ui.py --cmd "<command>" [--plain]    talk to a program instead of a board: it is
+#                                                     started with the line pipes (scripts/ui-rig.sh)
 #
 #   c  green CALL (short press: call / answer)      e  red END (short press: hang up / decline)
 #   +  hold CALL (volume up)                        -  hold END (volume down)
@@ -15,23 +17,62 @@
 #
 # --plain skips the curses screen and reads the same keys as lines on stdin (for scripts and tests).
 # ---------------------------------------------------------------------------
+import shlex
+import subprocess
 import sys
 import threading
 import time
 
 try:
     import serial
-except ImportError:
-    sys.exit("pyserial is missing: python3 -m pip install pyserial")
+except ImportError:  # only needed for a real board; --cmd works without it
+    class _NoSerial:
+        SerialException = OSError
+
+        @staticmethod
+        def Serial(*a, **k):
+            sys.exit("pyserial is missing: python3 -m pip install pyserial")
+    serial = _NoSerial()
 
 COLS = 21
+
+
+class ProcIO:
+    """The same few calls as a serial port, over a child process's stdin and stdout."""
+
+    def __init__(self, command):
+        self.proc = subprocess.Popen(shlex.split(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     stderr=subprocess.STDOUT)
+
+    def write(self, data):
+        try:
+            self.proc.stdin.write(data)
+            self.proc.stdin.flush()
+        except (BrokenPipeError, OSError):
+            pass
+
+    def readline(self):
+        line = self.proc.stdout.readline()
+        if not line:
+            raise OSError("the program ended")
+        return line
+
+    def close(self):
+        try:
+            self.proc.stdin.close()
+        except OSError:
+            pass
+        try:
+            self.proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
 
 
 class Link:
     """Serial side: parses the board's UI lines, sends keys and commands."""
 
-    def __init__(self, port):
-        self.ser = serial.Serial(port, 115200, timeout=0.2)
+    def __init__(self, port=None, command=None):
+        self.ser = ProcIO(command) if command else serial.Serial(port, 115200, timeout=0.2)
         self.lock = threading.Lock()
         self.rows = ["waiting for the board", "", ""]
         self.backlight = True
@@ -53,7 +94,7 @@ class Link:
         while self.running:
             try:
                 raw = self.ser.readline().decode("ascii", "replace").strip()
-            except (serial.SerialException, OSError):
+            except (serial.SerialException, OSError):  # port closed, or the program ended
                 self.logs.append("serial port closed")
                 self.running = False
                 break
@@ -184,14 +225,21 @@ def run_curses(link):
 
 
 def main(argv):
-    if len(argv) < 2 or argv[1].startswith("-"):
+    if len(argv) >= 3 and argv[1] == "--cmd":
+        link = Link(command=argv[2])
+    elif len(argv) >= 2 and not argv[1].startswith("-"):
+        link = Link(port=argv[1])
+    else:
         sys.exit(__doc__)
-    link = Link(argv[1])
     link.start()
     try:
         (run_plain if "--plain" in argv else run_curses)(link)
     finally:
         link.running = False
+        try:
+            link.ser.close()
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":

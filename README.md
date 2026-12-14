@@ -31,7 +31,8 @@ G.711 and the jitter buffer) and checks packets received and the tone frequency 
 ### UI on the Mac without an LCD
 
 `scripts/phone_ui.py <port>` shows the phone's screen in the terminal and sends the two buttons and
-dial commands over the board's USB serial line (docs/BUILD.md, 5.6b).
+dial commands over the board's USB serial line (docs/BUILD.md, 5.6b). `scripts/ui-rig.sh` runs the same
+screen against two emulated units in containers, so you can try it with no board.
 
 ### Security and hardening
 

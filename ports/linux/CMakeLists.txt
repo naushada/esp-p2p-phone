@@ -20,4 +20,4 @@ add_executable(phone-config-check tools/phone_config_check.cpp)
 target_link_libraries(phone-config-check PRIVATE phone_core phone_linux)
 
 add_executable(phone-node tools/phone_node.cpp)
-target_link_libraries(phone-node PRIVATE phone_core phone_linux)
+target_link_libraries(phone-node PRIVATE phone_core phone_linux phone_ui)

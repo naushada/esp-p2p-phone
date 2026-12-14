@@ -7,7 +7,10 @@
 //              whenever the role, state, peers or address change.
 //              usage: phone-node --mac <aa:bb:..> [--defaults dir] [--runtime dir]
 //                     [--iface eth0] [--group 239.255.77.77] [--port 47077]
-//                     [--dry-ip] [--run-seconds N] [--auto-answer] [--cmd-fifo path]
+//                     [--dry-ip] [--run-seconds N] [--auto-answer] [--cmd-fifo path] [--serial-ui]
+//              --serial-ui runs the real UI module in this process, as on the board, and speaks the
+//              board's serial UI lines on stdin/stdout (ui/remote_ui.h), so scripts/phone_ui.py can
+//              drive it (scripts/ui-rig.sh). The other output (STATUS, CALL ...) stays on stdout.
 //              Once the unit has an address it also runs SIP and RTP on it. Commands (one per
 //              line, written to the fifo): CALL <sip-uri>, ANSWER, HANGUP. Call events are
 //              printed as CALL ... lines; CALL_END carries the media statistics.
@@ -23,11 +26,17 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <functional>
 #include <iostream>
 #include <memory>
 #include <sstream>
 #include <string>
+#include <variant>
 
+#include "hal/fakes/fake_line_channel.h"
+#include "hal/fakes/fake_ui.h"
+#include "ui/remote_ui.h"
+#include "ui/ui_controller.h"
 #include "../emulation/air_mux.h"
 #include "../emulation/command_runner.h"
 #include "../emulation/emulated_net_if.h"
@@ -206,6 +215,34 @@ struct CallStack final : sip::UaListener {
 
 }  // namespace
 
+namespace {
+// Lines from stdin (the serial UI), read without blocking. Returns false at end of input.
+class StdinLines {
+ public:
+  explicit StdinLines(std::function<void(const std::string&)> onLine) : onLine_(std::move(onLine)) {
+    ::fcntl(STDIN_FILENO, F_SETFL, ::fcntl(STDIN_FILENO, F_GETFL) | O_NONBLOCK);
+  }
+  bool dispatch() {
+    char buf[512];
+    for (;;) {
+      const ssize_t n = ::read(STDIN_FILENO, buf, sizeof buf);
+      if (n == 0) return false;
+      if (n < 0) return true;  // nothing more for now (EAGAIN)
+      pending_.append(buf, static_cast<std::size_t>(n));
+      for (std::size_t nl; (nl = pending_.find('\n')) != std::string::npos;) {
+        onLine_(pending_.substr(0, nl));
+        pending_.erase(0, nl + 1);
+      }
+      if (pending_.size() > 4096) pending_.clear();
+    }
+  }
+
+ private:
+  std::function<void(const std::string&)> onLine_;
+  std::string pending_;
+};
+}  // namespace
+
 int main(int argc, char** argv) {
   namespace fs = std::filesystem;
   std::string macText, defaults = "/etc/phone", runtime = "/runtime/config", iface = "eth0";
@@ -214,6 +251,7 @@ int main(int argc, char** argv) {
   int runSeconds = 0;
   bool autoAnswer = false;
   std::string cmdFifo;
+  bool serialUi = false;
 
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
@@ -227,6 +265,7 @@ int main(int argc, char** argv) {
     else if (a == "--dry-ip") dryIp = true;
     else if (a == "--auto-answer") autoAnswer = true;
     else if (a == "--cmd-fifo") cmdFifo = next();
+    else if (a == "--serial-ui") serialUi = true;
     else if (a == "--run-seconds") runSeconds = std::atoi(next().c_str());
     else {
       std::fprintf(stderr, "unknown argument: %s\n", a.c_str());
@@ -305,7 +344,33 @@ int main(int argc, char** argv) {
     ::mkfifo(cmdFifo.c_str(), 0600);
     cmdFd = ::open(cmdFifo.c_str(), O_RDWR | O_NONBLOCK | O_CLOEXEC);
   }
-  linux_port::FdLineChannel channel(cmdFd, STDOUT_FILENO, "UI ");
+  linux_port::FdLineChannel fdChannel(cmdFd, STDOUT_FILENO, "UI ");
+
+  // --serial-ui: the core talks to a UiController in this process (as on the board), and a host drives
+  // that UI through stdin/stdout.
+  hal::FakeLinePair uiPair;
+  hal::FakePower uiPower;
+  uiPower.set({6000, false, std::nullopt});  // full 4xAA: the rig has no battery
+  const ui::LineSink uiSink = [](const std::string& l) { std::cout << l << std::endl; };
+  ui::TeeLineChannel uiTee(uiPair.ui(), uiSink);
+  ui::RemoteInput uiInput(nullptr);
+  ui::MirrorDisplay uiDisplay(nullptr, uiSink);
+  std::unique_ptr<ui::UiController> uiController;
+  std::unique_ptr<StdinLines> uiStdin;
+  bool stdinOpen = false;
+  if (serialUi) {
+    uiController = std::make_unique<ui::UiController>(uiTee, uiInput, uiDisplay, uiPower, clock, cfg.ui, cfg.power);
+    uiStdin = std::make_unique<StdinLines>([&](const std::string& line) {
+      const auto action = ui::parseRemoteLine(line);
+      if (!action) return;
+      if (const auto* key = std::get_if<ui::RemoteKey>(&*action)) uiInput.inject(key->event);
+      else if (const auto* cmd = std::get_if<ui::RemoteCommand>(&*action)) uiPair.ui().send(cmd->line);
+      else uiDisplay.resend();
+    });
+    stdinOpen = true;
+  }
+  hal::LineChannel& channel = serialUi ? static_cast<hal::LineChannel&>(uiPair.core())
+                                       : static_cast<hal::LineChannel&>(fdChannel);
   auto installNoLinkHandler = [&]() {
     channel.setHandler([&](const std::string&) { channel.send("ERROR no link"); });
   };
@@ -331,6 +396,12 @@ int main(int argc, char** argv) {
   report();
 
   while (!g_stop && clock.now() < deadline) {
+    if (serialUi) {
+      uiPair.pump();
+      uiInput.poll();
+      uiController->tick();
+      uiPair.pump();
+    }
     wifi.tick();
     net.tick();
     controller.tick();
@@ -350,6 +421,9 @@ int main(int argc, char** argv) {
     }
 
     auto wake = clock.now() + 1s;
+    if (uiController) {
+      if (const auto t = uiController->nextWake(); t && *t < wake) wake = *t;
+    }
     for (const auto& t : {wifi.nextWake(), net.nextWake(), controller.nextWake(), configManager.nextWake(),
                           calls ? calls->ua->nextWake() : std::nullopt, calls ? calls->mgr->nextWake() : std::nullopt,
                           calls ? calls->mdns->nextWake() : std::nullopt}) {
@@ -357,10 +431,11 @@ int main(int argc, char** argv) {
     }
     const auto wait = std::clamp(std::chrono::duration_cast<std::chrono::milliseconds>(wake - clock.now()),
                                  0ms, 1000ms);
-    pollfd fds[6] = {{transport->fd(), POLLIN, 0}, {watcher.fd(), POLLIN, 0}, {cmdFd, POLLIN, 0},
+    pollfd fds[7] = {{transport->fd(), POLLIN, 0}, {watcher.fd(), POLLIN, 0}, {cmdFd, POLLIN, 0},
                      {calls ? calls->sipSock->fd() : -1, POLLIN, 0}, {calls ? calls->rtpSock->fd() : -1, POLLIN, 0},
-                     {calls ? calls->mdnsSock->fd() : -1, POLLIN, 0}};
-    poll(fds, 6, static_cast<int>(wait.count()));
+                     {calls ? calls->mdnsSock->fd() : -1, POLLIN, 0},
+                     {stdinOpen ? STDIN_FILENO : -1, POLLIN, 0}};
+    poll(fds, 7, static_cast<int>(wait.count()));
     transport->dispatch();
     watcher.dispatch();
     if (calls) {
@@ -368,7 +443,10 @@ int main(int argc, char** argv) {
       calls->rtpSock->dispatch();
       calls->mdnsSock->dispatch();
     }
-    if (cmdFd >= 0 && (fds[2].revents & POLLIN)) channel.dispatch();
+    if (!serialUi && cmdFd >= 0 && (fds[2].revents & POLLIN)) fdChannel.dispatch();
+    if (stdinOpen && (fds[6].revents & (POLLIN | POLLHUP))) {
+      if (!uiStdin->dispatch()) g_stop = 1;  // the host closed the UI: shut the unit down
+    }
   }
   if (calls) calls->mdns->stop();  // goodbye so peers drop us at once
   calls.reset();
