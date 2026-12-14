@@ -38,6 +38,8 @@
 #include "../udp_socket.h"
 #include "../system_clock.h"
 #include "call/call_manager.h"
+#include "control/control_server.h"
+#include "fd_line_channel.h"
 #include "config/config_manager.h"
 #include "hal/fakes/fake_audio.h"
 #include "role/role_controller.h"
@@ -104,9 +106,10 @@ struct CallStack final : sip::UaListener {
   } tx;
   std::unique_ptr<sip::UserAgent> ua;
   std::unique_ptr<call::CallManager> mgr;
+  std::unique_ptr<control::ControlServer> server;
 
   bool init(const std::string& address, const config::Config& cfg, const hal::Clock& clock, bool answer,
-            std::string* error) {
+            hal::LineChannel& channel, std::string* error) {
     ip = address;
     autoAnswer = answer;
     sipSock = linux_port::UdpSocket::create(cfg.sip.port, error);
@@ -130,7 +133,14 @@ struct CallStack final : sip::UaListener {
     m.ringOn = cfg.audio.ringOn;
     m.ringOff = cfg.audio.ringOff;
     mgr = std::make_unique<call::CallManager>(*ua, audio, *sipSock, *rtpSock, clock, m);
-    mgr->setListener(this);
+    control::ControlOptions co;
+    co.volume = media::VolumeState::fromConfig(cfg.audio);
+    co.defaultPeer = [&cfg, address]() -> std::optional<sip::SipUri> {
+      if (cfg.call.peer.empty()) return std::nullopt;  // the rig always passes an explicit URI
+      return sip::SipUri::parse(cfg.call.peer);
+    };
+    server = std::make_unique<control::ControlServer>(*ua, *mgr, channel, co);
+    server->setListener(this);
     std::cout << "SIP ready ip=" << address << " port=" << cfg.sip.port << std::endl;
     return true;
   }
@@ -152,26 +162,6 @@ struct CallStack final : sip::UaListener {
     audio = hal::FakeAudio();
   }
 };
-
-void handleCommand(CallStack* calls, const std::string& line) {
-  std::istringstream in(line);
-  std::string cmd, arg;
-  in >> cmd >> arg;
-  if (!calls) {
-    std::cout << "CMD ignored (no address yet): " << line << std::endl;
-    return;
-  }
-  if (cmd == "CALL") {
-    const auto uri = sip::SipUri::parse(arg);
-    if (!uri || !calls->ua->call(*uri)) std::cout << "CMD CALL refused" << std::endl;
-  } else if (cmd == "ANSWER") {
-    calls->ua->answer();
-  } else if (cmd == "HANGUP") {
-    calls->ua->hangup();
-  } else if (!cmd.empty()) {
-    std::cout << "CMD unknown: " << cmd << std::endl;
-  }
-}
 
 }  // namespace
 
@@ -270,20 +260,25 @@ int main(int argc, char** argv) {
   };
 
   int cmdFd = -1;
-  std::string cmdBuffer;
   if (!cmdFifo.empty()) {
     ::mkfifo(cmdFifo.c_str(), 0600);
     cmdFd = ::open(cmdFifo.c_str(), O_RDWR | O_NONBLOCK | O_CLOEXEC);
   }
+  linux_port::FdLineChannel channel(cmdFd, STDOUT_FILENO, "UI ");
+  auto installNoLinkHandler = [&]() {
+    channel.setHandler([&](const std::string&) { channel.send("ERROR no link"); });
+  };
+  installNoLinkHandler();
   std::unique_ptr<CallStack> calls;
   auto syncCalls = [&]() {
     const std::string ip = net.address() ? net.address()->address.toString() : std::string();
     if (calls && calls->ip == ip) return;
     calls.reset();  // the address changed (or went away): the old sockets are no longer valid
+    installNoLinkHandler();
     if (ip.empty()) return;
     auto fresh = std::make_unique<CallStack>();
     std::string err;
-    if (fresh->init(ip, cfg, clock, autoAnswer, &err)) calls = std::move(fresh);
+    if (fresh->init(ip, cfg, clock, autoAnswer, channel, &err)) calls = std::move(fresh);
     else std::fprintf(stderr, "cannot start SIP: %s\n", err.c_str());
   };
 
@@ -299,6 +294,11 @@ int main(int argc, char** argv) {
     report();
     syncCalls();
     if (calls) {
+      const auto& rs = controller.status();
+      control::LinkState link = control::LinkState::Searching;
+      if (rs.role == role::Role::Follower && rs.state == role::State::Follower) link = control::LinkState::Connected;
+      else if (rs.role == role::Role::Leader) link = rs.peers > 0 ? control::LinkState::Connected : control::LinkState::Leader;
+      calls->server->setLink(link, rs.peers);
       calls->ua->tick();
       calls->mgr->tick();
     }
@@ -319,15 +319,7 @@ int main(int argc, char** argv) {
       calls->sipSock->dispatch();
       calls->rtpSock->dispatch();
     }
-    if (cmdFd >= 0 && (fds[2].revents & POLLIN)) {
-      char buf[256];
-      const ssize_t n = ::read(cmdFd, buf, sizeof buf);
-      if (n > 0) cmdBuffer.append(buf, static_cast<std::size_t>(n));
-      for (auto nl = cmdBuffer.find('\n'); nl != std::string::npos; nl = cmdBuffer.find('\n')) {
-        handleCommand(calls.get(), cmdBuffer.substr(0, nl));
-        cmdBuffer.erase(0, nl + 1);
-      }
-    }
+    if (cmdFd >= 0 && (fds[2].revents & POLLIN)) channel.dispatch();
   }
   calls.reset();
   std::cout << "EXIT mac=" << mac->toString() << std::endl;

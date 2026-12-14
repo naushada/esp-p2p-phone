@@ -85,5 +85,10 @@ wait_for $LEADER "CALL established" 2 10 || fail "call 2 not established"
 sleep 3; cmd $LEADER HANGUP
 wait_for $LEADER "CALL_END" 2 10 && wait_for $FOLLOWER "CALL_END" 2 10 || fail "call 2 did not end"
 check_end $LEADER 2 && check_end $FOLLOWER 2 || fail "call 2: media check"
+for n in $LEADER $FOLLOWER; do  # the UI protocol must have carried the call events
+  for ev in "UI HELLO 1" "UI CONNECTED" "UI ENDED"; do
+    $ENGINE logs rig-$n 2>&1 | grep -q "^$ev" || fail "rig-$n never emitted '$ev'"
+  done
+done
 echo "RIG PASS"
 exit 0

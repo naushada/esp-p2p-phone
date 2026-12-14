@@ -1,14 +1,18 @@
 #include <gtest/gtest.h>
 
+#include <fcntl.h>
 #include <poll.h>
 #include <unistd.h>
 
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <string>
 #include <thread>
+#include <vector>
 
 #include "config/config_manager.h"
+#include "fd_line_channel.h"
 #include "inotify_file_watcher.h"
 #include "path_map.h"
 #include "posix_storage.h"
@@ -217,4 +221,41 @@ TEST(ConfigManagerOnLinux, FileDropEditDeleteGiveOneNotificationEach) {
   runLoop();
   EXPECT_EQ(uiCalls, 4);
   EXPECT_EQ(mgr.config().ui.backlight, 10s);
+}
+
+
+TEST(FdLineChannel, SplitsLinesAcrossReadsAndDropsBadOnes) {
+  int p[2];
+  ASSERT_EQ(::pipe(p), 0);
+  int q[2];
+  ASSERT_EQ(::pipe(q), 0);
+  ASSERT_EQ(::fcntl(p[0], F_SETFL, O_NONBLOCK), 0);
+  phone::linux_port::FdLineChannel ch(p[0], q[1], "UI ");
+  std::vector<std::string> got;
+  ch.setHandler([&](const std::string& l) { got.push_back(l); });
+  auto feed = [&](const std::string& s) {
+    ASSERT_EQ(::write(p[1], s.data(), s.size()), static_cast<ssize_t>(s.size()));
+    ch.dispatch();
+  };
+  feed("CAL");
+  EXPECT_TRUE(got.empty());
+  feed("L -\nHANGUP\nbad\r\n");
+  const std::string huge(phone::hal::kMaxLineBytes + 10, 'x');
+  feed(huge);
+  feed("tail\nOK\n");
+  EXPECT_EQ(got, (std::vector<std::string>{"CALL -", "HANGUP", "OK"}));
+  EXPECT_TRUE(ch.send("HELLO 1"));
+  EXPECT_FALSE(ch.send("a\nb"));
+  char out[64] = {};
+  ASSERT_GT(::read(q[0], out, sizeof out), 0);
+  EXPECT_STREQ(out, "UI HELLO 1\n");
+  bool closed = false;
+  ch.setClosedHandler([&] { closed = true; });
+  ::close(p[1]);
+  ch.dispatch();
+  EXPECT_TRUE(closed);
+  EXPECT_FALSE(ch.isOpen());
+  ::close(p[0]);
+  ::close(q[0]);
+  ::close(q[1]);
 }

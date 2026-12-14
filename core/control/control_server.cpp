@@ -26,6 +26,12 @@ ControlServer::ControlServer(sip::UserAgent& ua, call::CallManager& calls, hal::
   channel_.send(formatHello());
 }
 
+ControlServer::~ControlServer() {
+  channel_.setHandler(nullptr);
+  channel_.setClosedHandler(nullptr);
+  calls_.setListener(nullptr);
+}
+
 void ControlServer::setLink(LinkState state, int peers) {
   if (linkSent_ && state == link_ && peers == peers_) return;
   link_ = state;

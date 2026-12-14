@@ -32,6 +32,8 @@ class ControlServer final : public sip::UaListener {
  public:
   ControlServer(sip::UserAgent& ua, call::CallManager& calls, hal::LineChannel& channel, ControlOptions options = {});
 
+  ~ControlServer() override;
+
   // Chained: events are forwarded after the UI line is sent.
   void setListener(sip::UaListener* outer) { outer_ = outer; }
 
