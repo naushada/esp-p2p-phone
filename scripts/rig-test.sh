@@ -22,7 +22,7 @@ $ENGINE build -f Dockerfile.rig -t $IMG . || { echo "RIG FAIL: image build"; exi
 $ENGINE network create $NET >/dev/null || { echo "RIG FAIL: network"; exit 1; }
 for n in a b; do
   mac=$([ $n = a ] && echo 02:00:00:00:00:0a || echo 02:00:00:00:00:0b)
-  $ENGINE run -d --name rig-$n --network $NET --cap-add NET_ADMIN $IMG --mac $mac >/dev/null \
+  $ENGINE run -d --name rig-$n --network $NET --cap-add NET_ADMIN $IMG --mac $mac --auto-answer --cmd-fifo /tmp/phone.cmd >/dev/null \
     || { echo "RIG FAIL: start $n"; exit 1; }
 done
 
@@ -39,11 +39,51 @@ $lb" | grep 'role=leader')
     lip=$(sed -n 's/.* ip=\([0-9.]*\).*/\1/p' <<<"$ld")
     if [[ -n $fip && -n $lip && ${fip%.*} == "${lip%.*}" ]]; then
       echo "leader:   $ld"; echo "follower: $fl"
-      echo "RIG PASS"; exit 0
+      LEADER_IP=$lip; FOLLOWER_IP=$fip
+      if [[ $la == *role=leader* ]]; then LEADER=a; FOLLOWER=b; else LEADER=b; FOLLOWER=a; fi
+      break
     fi
   fi
   sleep 1
 done
-echo "RIG FAIL: no stable leader+follower with an address after ${TIMEOUT}s"
-echo "--- a"; $ENGINE logs rig-a 2>&1 | tail -15; echo "--- b"; $ENGINE logs rig-b 2>&1 | tail -15
-exit 1
+if [[ -z ${LEADER_IP:-} ]]; then
+  echo "RIG FAIL: no stable leader+follower with an address after ${TIMEOUT}s"
+  echo "--- a"; $ENGINE logs rig-a 2>&1 | tail -15; echo "--- b"; $ENGINE logs rig-b 2>&1 | tail -15
+  exit 1
+fi
+
+# Phase 6/7: a call in each direction, each carrying a 440 Hz tone for 3 seconds.
+cmd() { $ENGINE exec rig-$1 sh -c "echo '$2' > /tmp/phone.cmd"; }
+wait_for() {  # container, pattern, count, seconds
+  for ((j = 0; j < $4; j++)); do
+    [[ $($ENGINE logs rig-$1 2>&1 | grep -c "$2") -ge $3 ]] && return 0
+    sleep 1
+  done
+  return 1
+}
+check_end() {  # container, expected number of CALL_END lines so far
+  local line; line=$($ENGINE logs rig-$1 2>&1 | grep '^CALL_END' | sed -n "$2p")
+  echo "  $1: $line"
+  local rx tone
+  rx=$(sed -n 's/.* received=\([0-9]*\).*/\1/p' <<<"$line")
+  tone=$(sed -n 's/.* tone_hz=\([0-9]*\).*/\1/p' <<<"$line")
+  [[ -n $rx && $rx -ge 100 && -n $tone && $tone -ge 420 && $tone -le 460 ]]
+}
+fail() { echo "RIG FAIL: $1"; echo "--- a"; $ENGINE logs rig-a 2>&1 | tail -20; echo "--- b"; $ENGINE logs rig-b 2>&1 | tail -20; exit 1; }
+
+echo "call 1: follower -> leader"
+wait_for $FOLLOWER "SIP ready" 1 10 && wait_for $LEADER "SIP ready" 1 10 || fail "SIP did not start"
+cmd $FOLLOWER "CALL sip:unit@$LEADER_IP:5060"
+wait_for $FOLLOWER "CALL established" 1 10 || fail "call 1 not established"
+sleep 3; cmd $FOLLOWER HANGUP
+wait_for $FOLLOWER "CALL_END" 1 10 && wait_for $LEADER "CALL_END" 1 10 || fail "call 1 did not end"
+check_end $FOLLOWER 1 && check_end $LEADER 1 || fail "call 1: media check (need >=100 packets and a 420-460 Hz tone)"
+
+echo "call 2: leader -> follower"
+cmd $LEADER "CALL sip:unit@$FOLLOWER_IP:5060"
+wait_for $LEADER "CALL established" 2 10 || fail "call 2 not established"
+sleep 3; cmd $LEADER HANGUP
+wait_for $LEADER "CALL_END" 2 10 && wait_for $FOLLOWER "CALL_END" 2 10 || fail "call 2 did not end"
+check_end $LEADER 2 && check_end $FOLLOWER 2 || fail "call 2: media check"
+echo "RIG PASS"
+exit 0

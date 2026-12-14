@@ -24,3 +24,6 @@ The image build fails if any GoogleTest test fails.
 `./scripts/rig-test.sh` builds `Dockerfile.rig`, starts two `phone-node` containers on one
 bridge network (the emulated Wi-Fi "air" is UDP multicast) and passes when one becomes the
 leader, the other a follower, and the follower holds an address in the leader's subnet.
+It then places a call in each direction (SIP over real UDP, RTP carrying a 440 Hz tone through
+G.711 and the jitter buffer) and checks packets received and the tone frequency on both sides.
+`phone-node` takes `--auto-answer` and `--cmd-fifo <path>` (lines `CALL <uri>`, `ANSWER`, `HANGUP`).

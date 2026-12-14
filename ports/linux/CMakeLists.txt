@@ -3,6 +3,7 @@
 add_library(phone_linux STATIC
   posix_storage.cpp
   inotify_file_watcher.cpp
+  udp_socket.cpp
   emulation/air_messages.cpp
   emulation/loopback_air.cpp
   emulation/air_mux.cpp
