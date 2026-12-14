@@ -1,4 +1,12 @@
-# Portable core: no OS or SDK headers allowed here.
-add_library(phone_core STATIC common/version.cpp)
+# Portable core: no OS or SDK headers allowed here (Lua is a vendored-style
+# dependency, not an OS API).
+add_library(phone_core STATIC
+  common/version.cpp
+  config/value.cpp
+  config/lua_loader.cpp
+  config/config.cpp
+  config/config_loader.cpp)
 target_include_directories(phone_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(phone_core SYSTEM PRIVATE ${LUA_INCLUDE_DIR})
+target_link_libraries(phone_core PUBLIC phone_hal PRIVATE ${LUA_LIBRARIES})
 target_compile_features(phone_core PUBLIC cxx_std_20)

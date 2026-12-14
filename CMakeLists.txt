@@ -10,8 +10,10 @@ option(PHONE_BUILD_TESTS "Build the GoogleTest unit tests" ON)
 
 add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 
-add_subdirectory(core)
+find_package(Lua 5.4 REQUIRED)
+
 add_subdirectory(hal)
+add_subdirectory(core)
 
 if(PHONE_BUILD_TESTS)
   enable_testing()

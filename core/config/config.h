@@ -1,0 +1,103 @@
+#pragma once
+#include <chrono>
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "config/value.h"
+#include "hal/net_types.h"
+
+namespace phone::config {
+
+enum class Role { Auto, Leader, Follower };
+enum class Codec { Pcmu, Pcma };
+
+struct NetworkConfig {
+  std::string ssid{"p2p-phone-net"};
+  bool hidden{true};
+  std::string psk{"change-me-in-factory"};
+  Role role{Role::Auto};
+  std::chrono::milliseconds scanTime{3000};
+  std::chrono::milliseconds backoff{2000};
+  std::chrono::milliseconds lostTimeout{5000};
+  int maxFollowers{4};
+  std::vector<hal::Ipv4Subnet> subnetCandidates;  // empty: derive from the SSID
+  std::vector<hal::Ipv4Subnet> avoid{
+      *hal::Ipv4Subnet::parse("192.168.0.0/24"), *hal::Ipv4Subnet::parse("192.168.1.0/24")};
+  bool operator==(const NetworkConfig&) const = default;
+};
+
+struct SipConfig {
+  std::uint16_t port{5060};
+  std::string user{"unit"};
+  std::vector<Codec> codecs{Codec::Pcmu, Codec::Pcma};
+  bool operator==(const SipConfig&) const = default;
+};
+
+struct CallConfig {
+  std::string peer;  // default peer for "CALL -"; empty: the other unit
+  std::chrono::milliseconds ringTimeout{30000};
+  bool operator==(const CallConfig&) const = default;
+};
+
+struct AudioConfig {
+  std::chrono::milliseconds ptime{20};
+  std::chrono::milliseconds jitterMin{40};
+  std::chrono::milliseconds jitterMax{200};
+  int ringVolumePct{70};   // speaker level for the ring tone
+  int callVolumePct{70};   // speaker level during a call
+  int volumeStepPct{10};   // one VOLUME UP/DOWN step
+  std::chrono::milliseconds ringOn{1000};   // ring tone cadence
+  std::chrono::milliseconds ringOff{2000};
+  bool operator==(const AudioConfig&) const = default;
+};
+
+struct UiConfig {
+  std::chrono::seconds backlight{10};  // 0: always on
+  std::chrono::milliseconds pressIgnore{1000};
+  std::chrono::milliseconds holdTime{600};     // hold CALL/END this long for volume
+  std::chrono::milliseconds holdRepeat{300};   // then repeat at this interval
+  bool operator==(const UiConfig&) const = default;
+};
+
+struct PowerConfig {
+  int warnPct{20};
+  int shutdownPct{5};
+  bool operator==(const PowerConfig&) const = default;
+};
+
+struct Config {
+  NetworkConfig network;
+  SipConfig sip;
+  CallConfig call;
+  AudioConfig audio;
+  UiConfig ui;
+  PowerConfig power;
+  bool operator==(const Config&) const = default;
+};
+
+struct ConfigError {
+  std::string file;     // empty until the loader fills it in
+  std::string path;     // e.g. "network.scan_ms"; empty for the whole file
+  std::string message;
+  std::string toString() const;
+};
+
+struct ParseResult {
+  Config config;  // defaults for every key that had an error
+  std::vector<ConfigError> errors;
+  bool ok() const noexcept { return errors.empty(); }
+};
+
+// Validate a (merged) Value tree against the schema and fill the typed config.
+// Missing keys take their defaults. Unknown keys and out-of-range values are errors.
+ParseResult parseConfig(const Value& root);
+
+// Keys whose change is stored but only takes effect after a restart.
+bool requiresRestart(std::string_view path);
+
+// Human-readable dump for logs. The PSK is never included.
+std::string describe(const Config& config);
+
+}  // namespace phone::config
