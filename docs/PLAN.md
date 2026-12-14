@@ -29,12 +29,14 @@ files on a read-only filesystem, plus a watched runtime config directory.
 |---|---|---|
 | A | Portable C++ core behind a HAL; ESP-IDF and Linux are two ports | Makes 8 and 9 possible; matches `stun/docs/hal.md` |
 | B | Do not reuse Sofia-SIP/oRTP from `stun` on the chip; write a small SIP UA ("sip-lite") and reuse `stun`'s SDP/Lua/test conventions | Sofia/oRTP/libevent/OpenSSL are too heavy for an ESP32 and need POSIX. Can be revisited once we measure |
-| C | Target ESP32-S3 first (PSRAM, dual core, I2S) | Audio plus Wi-Fi AP+STA plus Lua needs RAM |
+| C | Target the ESP32-WROOM-32 you already have (no PSRAM, 520 KB SRAM); ESP32-S3 later if RAM runs out | Changed from S3: you have WROOM-32. Budget RAM per phase; see HARDWARE.md |
 | D | G.711 (PCMU/PCMA) first, Opus later | No licensing or CPU worry; interoperates with `stun` softphone |
 | E | Election by directed scan + MAC tiebreak, no extra radio | See DESIGN section 4 |
 | F | `/runtime` is a separate writable partition; rootfs/`/etc` read-only | Item 6 and 7 can only both hold this way |
 | H | v1 UI is a call button, an end button and a ringer (feature-phone style); conference is later | Decided by you |
 | K | UI and core are separate components joined by a text line protocol over a `LineChannel` (pipes on Linux, queues on ESP32), as in soft-fone | Asked by you; DESIGN 9b |
+| L | Protocol carries a version: core sends `HELLO <n>` on open; additive-only changes within a version (DESIGN 9b) | Decided by you |
+| M | Microphone and speaker; the ringer is a tone through the speaker (no buzzer); volume via hold on CALL/END, ring and call volumes (DESIGN 9c) | Added by you |
 | J | Hardware UI: green CALL button, red END button, small status screen, ringer; powered by a 5V toy battery (battery-level HAL). Voice only | Added by you |
 | I | No home Wi-Fi uplink in v1; later an optional, config-gated feature for OTA and NTP | Decided by you; one radio would force the AP onto the home channel |
 | G | The file watcher is an interface: inotify on Linux, a small poll/notify on ESP-IDF | ESP-IDF VFS has no inotify |
@@ -82,15 +84,18 @@ Each phase ends green in the container before the next starts.
 ### Phase 6b: Control protocol, UI module, buttons, ringer, screen and battery (4 days)
 - `LineChannel` HAL (+ in-memory fake pair, Linux pipe/socket impl), line parser/formatter, `ControlServer` in the core that maps commands to the SIP call state and call events to lines (DESIGN 9b).
 - The UI module talks only through `LineChannel`; the core never includes UI headers.
+- `HELLO <n>` on channel open; UI waits for it; unknown commands answered `ERROR`; version-compat tests (old UI against new core and back).
+- `VOLUME UP|DOWN` and `VOLUME <ring|call> <pct>`; hold detection (600 ms, 300 ms repeat) in the UI with fake clock tests; ring tone moved to the core audio module.
 - `Input` HAL (green CALL, red END), `Ringer` HAL (start, stop), `Display` HAL (status lines/icons), `Power` HAL (battery percent, charging, low-battery) with fakes; `CallController` state machine: Idle, Ringing, Calling, InCall, Ending.
 - Call button answers a ringing call or dials the configured peer; end button hangs up or rejects.
 - `StatusModel`: pure function from (role, link state, peer count, call state, battery) to screen content, so the screen is tested without a display. Screen shows: Searching / Leader (waiting) / Connected / Ringing / In call + timer / Calling / Ended, plus battery.
 - Low-battery policy (config): warn at N%, shut down radio cleanly at M%.
 - Exit: gtest drives every transition with fake buttons, ringer, display, battery and SIP.
 
-### Phase 7: Media (3 days)
+### Phase 7: Media (3 days, plus 1 for ring tone and volume)
 - RTP send/receive, G.711, jitter buffer, `AudioIo` fake that plays a tone / records to a file.
-- Exit: gtest for RTP packetiser and jitter buffer; container call carries a tone with measured loss and latency.
+- `AudioIo::setVolume`, ring-tone generator (cadence from config) through the speaker path; ring and call volume levels, mute at 0; ringing never overlaps call audio.
+- Exit: gtest for RTP packetiser and jitter buffer, ring tone and volume steps; container call carries a tone with measured loss and latency.
 
 ### Phase 8: mDNS (1-2 days)
 - Advertise `_sip._udp`, hostname from identity; browse for peers. ESP-IDF `mdns` component; `avahi` or a small responder on Linux.
@@ -100,9 +105,9 @@ Each phase ends green in the container before the next starts.
 - v1: interfaces only (`ConferenceBridge`, `PeerDirectory`), AP `max_connection` set from config, tests for 2 followers joining.
 - Later: leader as audio mixer (N-1 mix) so followers send one stream.
 
-### Phase 10: ESP32-S3 port (5+ days)
+### Phase 10: ESP32 (WROOM-32) port (5+ days)
 - ESP-IDF HAL impls, I2S codec, flash layout (factory app, `rofs`, `runtime`), OTA slot optional.
-- Board bring-up of display (I2C OLED or SPI LCD, TBD), two buttons, buzzer, battery ADC/fuel gauge.
+- Board bring-up of I2S codec with mic, speaker and amplifier (ring tone and call audio), display (I2C OLED or SPI LCD, TBD), two buttons, buzzer, battery ADC/fuel gauge.
 - Bring-up order: serial log -> Wi-Fi AP -> STA join -> mDNS -> call with tone -> real audio.
 - Exit: two boards call each other.
 
@@ -117,6 +122,8 @@ Each phase ends green in the container before the next starts.
 | Hidden SSID is not security, only less noise | Treat PSK as the only secret; per-pair provisioning later |
 | Embedded PSK in a RO image is shared by every unit | Allow PSK override from `/runtime/config` and a factory-provision path |
 | No inotify on ESP-IDF | Watcher interface; ESP impl is poll plus explicit notify from the config writer |
+| WROOM-32 has no PSRAM: Wi-Fi AP+STA, SIP, jitter buffer and Lua must fit in about 300 KB of heap | Set the Lua memory limit to 64 KiB on the chip (the limit is a runtime parameter), free the Lua state after loading, small jitter buffer, measure heap in Phase 10, keep S3 as the fallback |
+| Speakerphone echo (mic close to speaker) | Low volume, mic placement, headset for first tests; echo cancellation is a later item (HARDWARE.md) |
 | Lua on the chip uses RAM | Budget in Phase 2, load/validate then free the VM, or run a persistent small VM |
 | 5V toy battery: ESP32 Wi-Fi TX peaks (~300-500 mA) can brown out weak cells or boost converters; AP leader draws more than a follower | Bulk capacitor, 1A+ boost/LDO, brown-out detector, measure leader and follower current separately; power-save on followers |
 | Container Wi-Fi is emulated, not real RF | Keep the election logic pure; hardware phase has its own checklist |

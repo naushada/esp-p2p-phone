@@ -1,0 +1,56 @@
+# Hardware for real voice testing
+
+Status: draft. Links and part numbers come from web searches on 2026-12-14; stock,
+price and exact variants were **not** checked. Confirm each listing before ordering.
+Items marked "no verified link" are generic parts: buy any that meets the spec.
+
+Target chip: **ESP32-WROOM-32** (original ESP32: dual core, 520 KB SRAM, no PSRAM,
+two I2S ports, Wi-Fi AP+STA). Build **two** units, one leader and one follower.
+
+## Bill of materials (per unit; buy 2 sets)
+
+| # | Part | Part number / spec | Link | Notes |
+|---|---|---|---|---|
+| 1 | ESP32 dev board (you have one: get a second) | ESP32-DevKitC with ESP32-WROOM-32E, or any WROOM-32 devkit | [Espressif ESP32-DevKitC](https://www.espressif.com/en/products/devkits/esp32-devkitc), [user guide](https://documentation.espressif.com/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide_v2.html) | Needs two units to test leader and follower |
+| 2 | I2S MEMS microphone | INMP441 module | [Tindie (sonocotta)](https://www.tindie.com/products/sonocotta/inmp441-i2s-microphone-module/), [wiring guide](https://randomnerdtutorials.com/esp32-inmp441-i2s-microphone-arduino/) | Mostly clones: check the silkscreen pin names. L/R to GND = left channel. 3.3 V |
+| 3 | I2S class-D amplifier | Adafruit 3006 (MAX98357A) | [adafruit.com/products/3006](https://www.adafruit.com/products/3006) | Supply 2.7-5.5 V. Do not connect a fresh 4xAA pack (up to about 6 V) directly: power it from the 3.3 V rail |
+| 4 | Speaker | 4 or 8 ohm, 2-3 W, 28-50 mm full range | no verified link | Smaller than 40 mm sounds thin; a sealed enclosure helps |
+| 5 | SPI LCD | ST7789 1.3" 240x240 IPS | Adafruit 4313: [adafruit.com/product/4313](https://www.adafruit.com/product/4313) (newer boards have an EYESPI connector and need a cable) | Cheaper alternative: a generic 7-pin ST7789 240x240 module (no verified link), easier on a breadboard |
+| 6 | Push buttons | 2 x 12 mm momentary, 1 green (CALL), 1 red (END) | no verified link | Wired to GND; internal pull-ups |
+| 7 | Battery holder | Adafruit 830, 4 x AA with on/off switch | [adafruit.com/products/830](https://www.adafruit.com/products/830) | Wire leads: connector type unclear in listings, check |
+| 8 | 3.3 V buck regulator | Pololu D24V22F3 (item 2857), 3.3 V, 2.6 A, input 4-36 V | [pololu.com/product/2857](https://www.pololu.com/product/2857) | Not an LDO: from 6 V an LDO wastes about 0.7 W as heat. Peaks (Wi-Fi + amp) can exceed 1 A |
+| 9 | AA cells | 4 x NiMH (4.8 V) or alkaline (6 V fresh) | any | NiMH is steadier; alkaline needs the buck regulator (item 8) |
+| 10 | Bulk capacitor | 470-1000 uF, 10 V electrolytic, plus 100 nF ceramic | any | Across the 3.3 V rail, close to the ESP32, for Wi-Fi TX peaks |
+| 11 | Battery divider | 120 k + 100 k resistors | any | For battery voltage on an ADC1 pin (see pin map) |
+| 12 | Breadboard, jumper wires, micro-USB cables | | any | Use USB power for the first bench tests, batteries later |
+| 13 | USB power meter (optional, recommended) | any USB-A inline meter | any | Measures real leader and follower current for DESIGN 9a battery sizing |
+
+## Stand / enclosure
+
+- **First tests (recommended):** no case. Breadboard on the desk, speaker on a small tablet or phone stand (any) or propped on a book so the sound goes upwards, with the mic **at least 15 cm** from the speaker (see the echo risk below).
+- **Desk-phone style case:** Hammond **1599T** series sloped-front ABS desktop enclosure, 220 x 140 mm, 41 mm (black RS 2291700, grey 2291701) or 46 mm (black RS 2291702): [RS Components listing](https://uk.rs-online.com/web/p/desktop-enclosures/2291700). The sloped front suits the LCD and the two buttons, it has PCB standoffs inside, and a removable rear panel for the battery holder. Confirm the Hammond part number and dimensions before ordering; you must drill holes for the LCD, buttons, speaker grille and mic.
+- **Alternative:** a 3D-printed feature-phone-style stand. If you have a printer, I can add a parametric OpenSCAD model to the repo once the board layout is fixed.
+
+## Proposed pin map (ESP32-WROOM-32; please confirm before wiring)
+
+Avoids flash pins (6-11), strapping pins (0, 2, 12, 15) and uses ADC1 only (ADC2 does not work while Wi-Fi is on).
+
+| Function | GPIO |
+|---|---|
+| Mic (I2S0 RX): SCK / WS / SD | 26 / 25 / 33 |
+| Amp (I2S1 TX): BCLK / LRC / DIN | 27 / 14 / 13 |
+| LCD (VSPI): SCLK / MOSI / CS / DC / RST / backlight | 18 / 23 / 5 / 21 / 19 / 22 |
+| Green CALL button / red END button | 4 / 16 |
+| Battery voltage (ADC1, via 120 k / 100 k divider) | 34 |
+
+Mic and speaker use separate I2S ports, so full-duplex audio needs no codec chip.
+
+## Wiring notes
+
+- Common ground for everything. The 3.3 V buck feeds the devkit's 3V3 pin (not 5V/VIN while USB is also connected: use one source at a time).
+- Amp supply from the 3.3 V rail for safety; it will be quieter than at 5 V. Revisit with a 5 V rail if it is too quiet.
+- Battery divider: 6.4 V fresh alkaline becomes about 2.9 V at the ADC pin, inside the ADC range.
+
+## Echo risk
+
+A speakerphone with the mic near the speaker echoes and can howl. Before acoustic echo cancellation exists (not in the plan yet): use low call volume, keep the mic away from and facing away from the speaker, or test with a small headset (speaker and mic worn) first. Echo cancellation is a later item and is RAM-hungry on a chip without PSRAM.
