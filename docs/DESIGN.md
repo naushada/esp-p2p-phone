@@ -12,7 +12,7 @@ Non-goals (for now): home Wi-Fi uplink (later, optional and config-gated, for OT
 
 ```
 +---------------------------------------------------------------+
-| app: PhoneApp (call control, UI/ringer events)                |
+| UI module (buttons, ringer, LCD, battery) <-LineChannel-> core |
 +----------+-----------+------------+-------------+-------------+
 | sip-lite | media     | role/net   | discovery   | config      |
 | UA       | RTP+G.711 | manager    | (mDNS)      | (Lua+watch) |
@@ -173,6 +173,52 @@ Screen content comes from a pure `StatusModel` (role, link state, peer count, ca
 `Power` HAL: battery percent, charging flag, low-battery event. ESP32 reads an ADC divider (or a fuel gauge if the board has one); thresholds `warn_pct` and `shutdown_pct` come from Lua. At `shutdown_pct` the leader first ends the call and stops the AP so followers see a clean loss, then enters deep sleep. Battery notes: Wi-Fi TX bursts draw several hundred mA, and the leader (AP always on) draws more than a follower, so the supply needs headroom and the leader will run down sooner. Use Wi-Fi power save on followers when idle; the leader cannot sleep its AP.
 
 Battery sizing (estimates, to be measured in Phase 10): follower idle 30-80 mA, leader idle 100-150 mA, in call 200-300 mA, Wi-Fi TX peaks 400-500 mA, LCD backlight 20-60 mA. A 5V supply is sufficient if it can deliver 1 A peaks and is regulated to 3.3V (buck for 4xAA, not an LDO; power banks may auto-off below about 50-100 mA idle draw; Li-ion needs charge/protection). Percent readout is only reliable for Li-ion; for alkaline/NiMH show a coarse level.
+
+## 9b. UI-to-core boundary (same model as soft-fone)
+
+The UI never touches SIP, audio or Wi-Fi; the core never draws or reads buttons. They are two components joined by a text line protocol, as in `stun/softphone/SPEC.md` sections 2-4 and `stun/docs/hal.md` rule 2.
+
+```text
+UI  (buttons, ringer, SPI LCD, battery) --- commands: CALL, HANGUP, ANSWER, DECLINE --->  core (election, SIP, media)
+UI  <--- events: LINK, RINGING, INCOMING, CONNECTED, ENDED, BATTERY, ERROR ---------------  core
+```
+
+Channel: a `LineChannel` HAL (send line, receive line, closed notification).
+- Linux/container: two pipes (stdin/stdout of the core, or a Unix socket pair), so the real UI process can be a separate program, a test script, or a web page, with no change to the core.
+- ESP32: a pair of FreeRTOS queues between the UI task and the core task carrying the same lines (no pipes on ESP-IDF; `hal.md` already says the pipes become queues with the same text).
+- Fake: in-memory pair for gtest.
+
+Line rules (as soft-fone): UTF-8, one message per line, words separated by one space, `\n` only (`\r\n` rejected), at most 512 bytes, free text only at the end of a line. Unknown commands get `ERROR <text>`; a closed channel makes the core end any call (no call nobody can end).
+
+Commands (UI to core):
+
+| Command | Meaning |
+|---|---|
+| `CALL <sip-uri or ->` | Call the peer; `-` means the configured default peer |
+| `HANGUP` | End or cancel the call; while ringing it declines |
+| `ANSWER` | Answer the ringing incoming call |
+| `DECLINE` | Refuse the ringing call (486) |
+| `QUIT` | Shut the core down |
+
+Events (core to UI):
+
+| Event | Meaning |
+|---|---|
+| `LINK <state> <peers>` | `state` is `searching`, `leader` or `connected` (follower joined); `peers` is how many other units are linked |
+| `RINGING` | The peer we called is ringing |
+| `INCOMING <sip-uri> [name]` | A call is coming in; the UI starts the ringer and shows it |
+| `CONNECTED` | The call is up |
+| `ENDED <reason>` | Finished, failed, cancelled, `declined`, `not answered`, `peer hung up` |
+| `BATTERY <millivolts> <percent or ->` | Sent by the UI side's own power reader to its screen model; not a core event on ESP (see below) |
+| `ERROR <text>` | A command could not be done |
+
+Who owns what:
+- Core: election, Wi-Fi, SIP, media, and the call state (the single source of truth). Sends `LINK`/call events, accepts commands.
+- UI: debounce and long-press, green CALL (sends `CALL -`, or `ANSWER` while ringing), red END (sends `HANGUP`, or `DECLINE` while ringing), the ringer, the `StatusModel` and LCD drawing, and the battery reading and low-battery policy. A press within 1 s of starting or ending a call is ignored (as soft-fone).
+- So `CallController` from 9a is split: its button-to-command mapping and screen logic live in the UI module; the SIP call state machine lives in the core. The table in 9a stays the behaviour spec for the pair.
+- Battery is a UI-side concern (the core does not need it). The one exception is the shutdown path: at `shutdown_pct` the UI sends `HANGUP` then `QUIT`, so the core stops the AP cleanly.
+
+Why: the UI can be tested with a script or a fake channel, the core can be tested without any UI, the SPI LCD firmware and a future web or phone UI use the same protocol, and the container rig can drive a leader and follower with plain text.
 
 ## 10. Discovery and multi-follower
 

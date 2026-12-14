@@ -34,6 +34,7 @@ files on a read-only filesystem, plus a watched runtime config directory.
 | E | Election by directed scan + MAC tiebreak, no extra radio | See DESIGN section 4 |
 | F | `/runtime` is a separate writable partition; rootfs/`/etc` read-only | Item 6 and 7 can only both hold this way |
 | H | v1 UI is a call button, an end button and a ringer (feature-phone style); conference is later | Decided by you |
+| K | UI and core are separate components joined by a text line protocol over a `LineChannel` (pipes on Linux, queues on ESP32), as in soft-fone | Asked by you; DESIGN 9b |
 | J | Hardware UI: green CALL button, red END button, small status screen, ringer; powered by a 5V toy battery (battery-level HAL). Voice only | Added by you |
 | I | No home Wi-Fi uplink in v1; later an optional, config-gated feature for OTA and NTP | Decided by you; one radio would force the AP onto the home channel |
 | G | The file watcher is an interface: inotify on Linux, a small poll/notify on ESP-IDF | ESP-IDF VFS has no inotify |
@@ -78,7 +79,9 @@ Each phase ends green in the container before the next starts.
 - Interop test against the `stun` SIP client in a container.
 - Exit: gtest for parser/transactions; container test calls follower from leader and back.
 
-### Phase 6b: Call control, buttons, ringer, screen and battery (3 days)
+### Phase 6b: Control protocol, UI module, buttons, ringer, screen and battery (4 days)
+- `LineChannel` HAL (+ in-memory fake pair, Linux pipe/socket impl), line parser/formatter, `ControlServer` in the core that maps commands to the SIP call state and call events to lines (DESIGN 9b).
+- The UI module talks only through `LineChannel`; the core never includes UI headers.
 - `Input` HAL (green CALL, red END), `Ringer` HAL (start, stop), `Display` HAL (status lines/icons), `Power` HAL (battery percent, charging, low-battery) with fakes; `CallController` state machine: Idle, Ringing, Calling, InCall, Ending.
 - Call button answers a ringing call or dials the configured peer; end button hangs up or rejects.
 - `StatusModel`: pure function from (role, link state, peer count, call state, battery) to screen content, so the screen is tested without a display. Screen shows: Searching / Leader (waiting) / Connected / Ringing / In call + timer / Calling / Ended, plus battery.
