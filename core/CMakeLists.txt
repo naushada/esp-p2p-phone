@@ -10,6 +10,11 @@ add_library(phone_core STATIC
   config/config_bus.cpp
   config/config_manager.cpp
   net/subnet_selector.cpp
+  media/g711.cpp
+  media/rtp_packet.cpp
+  media/jitter_buffer.cpp
+  media/ring_tone.cpp
+  media/volume.cpp
   role/role_controller.cpp)
 target_include_directories(phone_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_include_directories(phone_core SYSTEM PRIVATE ${LUA_INCLUDE_DIR})
