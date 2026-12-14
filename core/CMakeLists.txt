@@ -15,6 +15,7 @@ add_library(phone_core STATIC
   config/config_diff.cpp
   config/config_bus.cpp
   config/config_manager.cpp
+  config/polling_file_watcher.cpp
   mdns/dns_message.cpp
   mdns/mdns_node.cpp
   net/subnet_selector.cpp

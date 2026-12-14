@@ -24,13 +24,15 @@ add_executable(phone_tests
   call_manager_test.cpp
   line_protocol_test.cpp
   control_server_test.cpp
+  polling_file_watcher_test.cpp
+  thread_line_channel_test.cpp
   peer_directory_test.cpp
   conference_bridge_test.cpp
   dns_message_test.cpp
   mdns_node_test.cpp
   status_model_test.cpp
   ui_controller_test.cpp)
-target_link_libraries(phone_tests PRIVATE phone_ui phone_core phone_hal GTest::gtest_main)
+target_link_libraries(phone_tests PRIVATE phone_ui phone_core phone_hal Threads::Threads GTest::gtest_main)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_sources(phone_tests PRIVATE linux_ports_test.cpp air_messages_test.cpp emulated_wifi_test.cpp udp_multicast_air_test.cpp emulated_net_if_test.cpp)
