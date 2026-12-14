@@ -34,6 +34,7 @@ files on a read-only filesystem, plus a watched runtime config directory.
 | E | Election by directed scan + MAC tiebreak, no extra radio | See DESIGN section 4 |
 | F | `/runtime` is a separate writable partition; rootfs/`/etc` read-only | Item 6 and 7 can only both hold this way |
 | H | v1 UI is a call button, an end button and a ringer (feature-phone style); conference is later | Decided by you |
+| J | Hardware UI: green CALL button, red END button, small status screen, ringer; powered by a 5V toy battery (battery-level HAL). Voice only | Added by you |
 | I | No home Wi-Fi uplink in v1; later an optional, config-gated feature for OTA and NTP | Decided by you; one radio would force the AP onto the home channel |
 | G | The file watcher is an interface: inotify on Linux, a small poll/notify on ESP-IDF | ESP-IDF VFS has no inotify |
 
@@ -77,10 +78,12 @@ Each phase ends green in the container before the next starts.
 - Interop test against the `stun` SIP client in a container.
 - Exit: gtest for parser/transactions; container test calls follower from leader and back.
 
-### Phase 6b: Call control, buttons and ringer (2 days)
-- `Input` HAL (call, end) and `Ringer` HAL (start, stop) with fakes; `CallController` state machine: Idle, Ringing, Calling, InCall, Ending.
+### Phase 6b: Call control, buttons, ringer, screen and battery (3 days)
+- `Input` HAL (green CALL, red END), `Ringer` HAL (start, stop), `Display` HAL (status lines/icons), `Power` HAL (battery percent, charging, low-battery) with fakes; `CallController` state machine: Idle, Ringing, Calling, InCall, Ending.
 - Call button answers a ringing call or dials the configured peer; end button hangs up or rejects.
-- Exit: gtest drives every transition with fake buttons, ringer and SIP.
+- `StatusModel`: pure function from (role, link state, peer count, call state, battery) to screen content, so the screen is tested without a display. Screen shows: Searching / Leader (waiting) / Connected / Ringing / In call + timer / Calling / Ended, plus battery.
+- Low-battery policy (config): warn at N%, shut down radio cleanly at M%.
+- Exit: gtest drives every transition with fake buttons, ringer, display, battery and SIP.
 
 ### Phase 7: Media (3 days)
 - RTP send/receive, G.711, jitter buffer, `AudioIo` fake that plays a tone / records to a file.
@@ -96,6 +99,7 @@ Each phase ends green in the container before the next starts.
 
 ### Phase 10: ESP32-S3 port (5+ days)
 - ESP-IDF HAL impls, I2S codec, flash layout (factory app, `rofs`, `runtime`), OTA slot optional.
+- Board bring-up of display (I2C OLED or SPI LCD, TBD), two buttons, buzzer, battery ADC/fuel gauge.
 - Bring-up order: serial log -> Wi-Fi AP -> STA join -> mDNS -> call with tone -> real audio.
 - Exit: two boards call each other.
 
@@ -111,5 +115,6 @@ Each phase ends green in the container before the next starts.
 | Embedded PSK in a RO image is shared by every unit | Allow PSK override from `/runtime/config` and a factory-provision path |
 | No inotify on ESP-IDF | Watcher interface; ESP impl is poll plus explicit notify from the config writer |
 | Lua on the chip uses RAM | Budget in Phase 2, load/validate then free the VM, or run a persistent small VM |
+| 5V toy battery: ESP32 Wi-Fi TX peaks (~300-500 mA) can brown out weak cells or boost converters; AP leader draws more than a follower | Bulk capacitor, 1A+ boost/LDO, brown-out detector, measure leader and follower current separately; power-save on followers |
 | Container Wi-Fi is emulated, not real RF | Keep the election logic pure; hardware phase has its own checklist |
 | Subnet choice can still collide with a network the unit later joins | Re-check on every boot, config can force a subnet |

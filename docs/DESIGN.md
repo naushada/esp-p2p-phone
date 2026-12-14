@@ -4,7 +4,7 @@ Status: draft. See [PLAN.md](PLAN.md) for phases.
 
 ## 1. Goals and non-goals
 
-Goals: serverless SIP voice between 2 devices over a private hidden Wi-Fi network created by one of them; Lua configuration; read-only root; hot-reload of runtime config; everything testable on a laptop and in containers.
+Goals: voice-only (no video) feature-phone behaviour: green CALL button places/answers a call, red END button ends/rejects it, a small screen shows status, a 5V toy battery powers the unit; serverless SIP voice between 2 devices over a private hidden Wi-Fi network created by one of them; Lua configuration; read-only root; hot-reload of runtime config; everything testable on a laptop and in containers.
 
 Non-goals (for now): home Wi-Fi uplink (later, optional and config-gated, for OTA and NTP; the ESP32 has one radio, so it would pin the AP to the home channel), internet calling, NAT traversal (no NAT inside the private net), video, roaming between leaders, encryption of media (SRTP is a later item).
 
@@ -152,6 +152,28 @@ Watching `/runtime/config`:
 - ESP32: I2S, DMA ring, a task pinned to the core that does not run Wi-Fi where possible; QoS: DSCP EF set on RTP, WMM voice AC on the AP.
 - Metrics (loss, jitter, late frames) are exported on the bus and used by the container tests as pass/fail thresholds.
 
+## 9a. User interface and power
+
+HAL additions: `Input` (events `CallPressed`, `EndPressed`; debounce 30 ms and long-press 1 s via `std::chrono`), `Ringer`, `Display`, `Power`.
+
+`CallController` (app layer) state machine:
+
+| State | Green CALL | Red END | Incoming INVITE | Remote BYE |
+|---|---|---|---|---|
+| Idle (not connected) | ignored, screen says "No link" | ignored | n/a | n/a |
+| Idle (connected) | dial configured peer, go Calling | ignored | go Ringing, start ringer | n/a |
+| Calling | ignored | CANCEL, go Idle | busy (486) | go Idle |
+| Ringing | answer 200, stop ringer, go InCall | reject 603, stop ringer, go Idle | busy (486) | stop ringer, go Idle |
+| InCall | ignored | BYE, go Idle | busy (486) | go Idle |
+
+Peer to dial: config `call.peer` (name or IP); default is the other unit (leader dials the first follower, followers dial the leader at `.1`). With several followers later, a peer-select step is added before dialing.
+
+Screen content comes from a pure `StatusModel` (role, link state, peer count, call state, call timer, battery) so it is unit-tested; the `Display` port only draws lines/icons. Suggested layout for a small 128x64 monochrome screen: top row link status and battery, middle row call state, bottom row peer name or timer.
+
+`Power` HAL: battery percent, charging flag, low-battery event. ESP32 reads an ADC divider (or a fuel gauge if the board has one); thresholds `warn_pct` and `shutdown_pct` come from Lua. At `shutdown_pct` the leader first ends the call and stops the AP so followers see a clean loss, then enters deep sleep. Battery notes: Wi-Fi TX bursts draw several hundred mA, and the leader (AP always on) draws more than a follower, so the supply needs headroom and the leader will run down sooner. Use Wi-Fi power save on followers when idle; the leader cannot sleep its AP.
+
+Battery sizing (estimates, to be measured in Phase 10): follower idle 30-80 mA, leader idle 100-150 mA, in call 200-300 mA, Wi-Fi TX peaks 400-500 mA, LCD backlight 20-60 mA. A 5V supply is sufficient if it can deliver 1 A peaks and is regulated to 3.3V (buck for 4xAA, not an LDO; power banks may auto-off below about 50-100 mA idle draw; Li-ion needs charge/protection). Percent readout is only reliable for Li-ion; for alkaline/NiMH show a coarse level.
+
 ## 10. Discovery and multi-follower
 
 mDNS (idea item 11):
@@ -190,5 +212,5 @@ Build/test always through the container (Podman first, then Docker), never on th
 1. ESP32-S3 module and codec board? (affects I2S driver and pin map)
 2. (Decided) No uplink in v1; revisit for OTA/NTP.
 3. Reuse `stun` SIP code on the chip, or keep sip-lite? (Plan decision B.)
-4. (Decided) v1 has a call button, an end button and a ringer (HAL: `Input`, `Ringer`; `CallController` in the app layer). Pins are board-specific.
+4. (Decided) v1 has a green CALL button, a red END button, a ringer, a small status screen and a 5V toy battery (section 9a). Screen: SPI LCD (decided; `Display` port uses an SPI driver, backlight dimmed/off after `backlight_s`). Battery: 4xAA (decided): 3.3V buck regulator (not an LDO), coarse battery level from voltage (flat discharge curve), see 9a sizing; pins are board-specific.
 5. (Decided) Conference mixing is later.
