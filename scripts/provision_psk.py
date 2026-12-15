@@ -48,14 +48,16 @@ def main(argv):
         if mode == "--status":
             return 0
         if mode == "--clear":
-            reply = ask(ser, "P2P-PSK-CLEAR", "P2P-PSK-OK", 5)
+            reply = ask(ser, "P2P-PSK-CLEAR", "P2P-PSK-OK cleared", 5)
         else:
             key = open(key_file, encoding="ascii").read().strip()
-            reply = ask(ser, "P2P-PSK-SET " + key, "P2P-PSK-OK", 5)
+            # "P2P-PSK-OK set" only: a late "P2P-PSK-OK status ..." line answering an earlier
+            # status request must not be taken for the answer to this command
+            reply = ask(ser, "P2P-PSK-SET " + key, "P2P-PSK-OK set", 5)
         if reply is None or reply.startswith("P2P-PSK-ERR"):
             sys.exit("failed: " + (reply or "no reply"))
         print("unit:", reply, "(it restarts now)")
-        time.sleep(2)
+        time.sleep(3)  # the unit restarts after answering
         # After the restart, check that the key survived and is picked up.
         status = ask(ser, "P2P-PSK-STATUS", "P2P-PSK-OK status", 20)
         print("unit after restart:", status or "no answer")

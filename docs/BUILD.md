@@ -40,7 +40,7 @@ a name:
 scripts/provision-pair.sh home /dev/cu.usbserial-1=kitchen /dev/cu.usbserial-2=hall
 ```
 
-(`pip install pyserial` on the Mac first; the boards must already be flashed.) The key is stored in
+(`pip install pyserial` on the Mac first, or put the Python of a Homebrew `esptool` first on the PATH: `PATH=/opt/homebrew/opt/esptool/libexec/bin:$PATH scripts/provision-pair.sh ...`; the boards must already be flashed.) The key is stored in
 NVS, encrypted in the secure flavor, and has to be sent again after `erase_flash` or a switch between
 plain and secure (docs/SECURITY.md). The name is optional.
 
