@@ -122,6 +122,24 @@ TEST(TouchMap, SwapAndInvertFollowTheCalibration) {
   EXPECT_EQ(mapTouch(200, 200, c, 320, 240).y, 239);
 }
 
+TEST(TouchPressure, UntouchedReadsAboutZeroAndAPressIsAboveTheThreshold) {
+  EXPECT_FALSE(isTouched(0, 4095)) << "nothing on the layer";
+  EXPECT_FALSE(isTouched(30, 4060));
+  EXPECT_TRUE(isTouched(600, 3000)) << "firm press: 600 + 1095";
+  EXPECT_TRUE(isTouched(300, 3900)) << "light press: 300 + 195 = 495";
+  EXPECT_EQ(touchPressure(0, 4095), 0);
+  EXPECT_EQ(touchPressure(100, 4000), 195);
+}
+
+TEST(TouchPressure, ADeadDataLineIsNeverATouch) {
+  EXPECT_FALSE(isTouched(0, 0)) << "all zeros: nothing came back";
+  EXPECT_FALSE(isTouched(4095, 0));
+  EXPECT_FALSE(plausiblePosition(0, 0));
+  EXPECT_FALSE(plausiblePosition(4095, 4095));
+  EXPECT_FALSE(plausiblePosition(0, 2000));
+  EXPECT_TRUE(plausiblePosition(1500, 2500));
+}
+
 TEST(TouchMap, DegenerateCalibrationDoesNotCrash) {
   TouchCalibration c;
   c.rawXMax = c.rawXMin;

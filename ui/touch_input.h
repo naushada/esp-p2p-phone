@@ -29,6 +29,15 @@ struct ScreenPoint {
   int y;
 };
 
+// Touch pressure from the XPT2046 Z1 and Z2 readings (12 bit): about 0 when nothing touches the layer
+// (Z1 near 0, Z2 near 4095), and rising with the pressure. This replaces the T_IRQ wire.
+constexpr int kTouchPressureMin = 400;
+inline int touchPressure(int z1, int z2) { return z1 + 4095 - z2; }
+// z1 or z2 at 0 means the chip sent nothing (data line floating or not connected): not a touch.
+inline bool isTouched(int z1, int z2) { return z2 > 0 && touchPressure(z1, z2) >= kTouchPressureMin; }
+// A real position is never at the rails: all zeros or all ones is a dead data line.
+inline bool plausiblePosition(int rawX, int rawY) { return rawX > 0 && rawX < 4095 && rawY > 0 && rawY < 4095; }
+
 // Raw 12-bit XPT2046 readings to pixels of a width x height screen (clamped to the screen).
 ScreenPoint mapTouch(int rawX, int rawY, const TouchCalibration& cal, int width, int height);
 
