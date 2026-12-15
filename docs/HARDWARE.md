@@ -64,7 +64,7 @@ Selected with Lua `display.driver = "ili9341"` (DESIGN 9a.1). The firmware draws
 | SCK | GPIO 18 | |
 | LED | GPIO 22 | Backlight; the full-size panel draws more than the 1.3" one, so check the current and use a transistor if the GPIO sags |
 | SDO (MISO) | not connected | Not needed to draw; reading it would be for controller ID only |
-| T_CLK, T_CS, T_DIN, T_DO, T_IRQ | not connected | XPT2046 touch, not used in v1 (DESIGN 9a.1) |
+| T_CLK, T_CS, T_DIN, T_DO, T_IRQ | wired on the bench, then removed | XPT2046 touch: firmware is in (`touch.enabled`, default off) but the chip never answered on the bench (all-zero reads); wiring to be redone (DESIGN 9a.1) |
 
 The microSD slot on the back (`SD_SCK`, `SD_MISO`, `SD_MOSI`, `SD_CS` pads) is unused. Backlight current is higher than the 20-60 mA assumed for the 1.3" panel in DESIGN 9a: measure it before sizing the battery.
 

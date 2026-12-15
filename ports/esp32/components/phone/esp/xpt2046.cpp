@@ -28,6 +28,19 @@ bool Xpt2046::init() {
   if (spi_bus_add_device(SPI3_HOST, &dc, &dev_) != ESP_OK) return false;
   // One reading at startup, with nothing touching: an answer of all zeros or all ones means the data line
   // (T_DO to GPIO 35) or the chip select (T_CS to GPIO 17) is not connected as expected.
+  {
+    // Raw bytes of one X reading and the level of the T_DO pin: all 0x00 with the pin low means the line
+    // is held low (a wire to GND?), all 0xFF or a changing pin level means it is floating (not connected).
+    std::uint8_t tx[3] = {kCmdX, 0, 0}, rx[3] = {0xAA, 0xAA, 0xAA};
+    spi_transaction_t t{};
+    t.length = 24;
+    t.tx_buffer = tx;
+    t.rx_buffer = rx;
+    const esp_err_t err = spi_device_transmit(dev_, &t);
+    int levels = 0;
+    for (int i = 0; i < 8; ++i) levels = (levels << 1) | gpio_get_level(static_cast<gpio_num_t>(kTouchDo));
+    ESP_LOGI(TAG, "diag: spi=%d rx=%02x %02x %02x, T_DO pin levels (8 reads)=%02x", static_cast<int>(err), rx[0], rx[1], rx[2], levels);
+  }
   const int z1 = sample(kCmdZ1), z2 = sample(kCmdZ2), x = sample(kCmdX), y = sample(kCmdY);
   ESP_LOGI(TAG, "idle reading z1=%d z2=%d x=%d y=%d (untouched: z1 near 0, z2 near 4095)", z1, z2, x, y);
   ESP_LOGI(TAG, "XPT2046 ready (CS %d, DO %d, pressure detect, no IRQ)", kTouchCs, kTouchDo);

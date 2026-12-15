@@ -216,7 +216,7 @@ Rules:
 
 **Hardware detection is not the default.** Reading the controller ID (ILI9341 command `0x04` / `0xD3`) needs the panel's MISO line, which is not wired in the pin map and which the 1.3" ST7789 modules do not even expose; the ST7789 ID reads are also unreliable on clones. So the Lua `driver` key is the source of truth. A probe (`driver = "auto"`) is a later option for boards that wire MISO; it must fall back to the configured default when the ID is unknown.
 
-**Touch is out of scope here.** The ILI9341 module's XPT2046 (`T_CS`, `T_IRQ`, `T_CLK`, `T_DIN`, `T_DO`) stays unconnected in v1; the two buttons remain the only input. If touch is wanted, it gets its own `hal::Touch` port next to `hal::Input` (Phase 12), sharing the VSPI bus with its own chip-select; it is not part of `hal::Display`.
+**Touch is optional.** The ILI9341 module's XPT2046 is read by `esp::Xpt2046` on the shared SPI bus (own chip-select) and mapped to CALL/END by `ui::TouchInput`; it is off unless `touch.enabled = true`. It is not part of `hal::Display`. Bench status: the chip has not answered yet (reads all zero), so calibration is unmeasured.
 
 **Driver source.** ESP-IDF 5.4 (the `Dockerfile.idf` base) ships the ST7789 panel in `esp_lcd` but not the ILI9341; the choice between the registry component `espressif/esp_lcd_ili9341` and a small in-tree panel with its own init table is Open question 6. Whichever is picked must build inside the container (`scripts/build-esp32.sh`), where fetching a managed component needs network access.
 
