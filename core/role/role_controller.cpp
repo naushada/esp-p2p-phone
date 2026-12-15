@@ -79,7 +79,8 @@ void RoleController::setState(State s) { state_ = s; }
 void RoleController::beginScan(int phase) {
   scanPhase_ = phase;
   setState(State::Scanning);
-  wifi_.startScan(params_.ssid);
+  scanStopping_ = false;
+  wifi_.startScan(params_.ssid, params_.channel);
   setDeadline(params_.scanTimeout);
 }
 
@@ -88,7 +89,16 @@ void RoleController::enterRetry() {
   setDeadline(params_.retryDelay);
 }
 
+// The scan did not finish within its time. Ask the radio to stop it and wait for its last word, so a
+// late ScanDone can never be taken for the answer of the next scan.
+void RoleController::stopRunningScan() {
+  scanStopping_ = true;
+  wifi_.stopScan();
+  setDeadline(params_.scanStopGrace);
+}
+
 void RoleController::onScanResults(const std::vector<hal::ScanResult>& results) {
+  scanStopping_ = false;
   if (!results.empty()) {
     // connect() is by SSID; the HAL chooses the AP.
     wifi_.connect(hal::StaConfig{params_.ssid, params_.psk});
@@ -123,6 +133,7 @@ void RoleController::becomeLeader() {
   wifi_.startAp(ap);
   peers_ = 0;
   leaderScanning_ = false;
+  scanStopping_ = false;
   setState(State::Leader);
   status_.subnet = plan->subnet;
   if (params_.pinned == config::Role::Auto) {
@@ -137,6 +148,7 @@ void RoleController::yieldLeadership() {
   net_.stopDhcpServer();
   peers_ = 0;
   leaderScanning_ = false;
+  scanStopping_ = false;
   status_.subnet.reset();
   setState(State::Yielding);
   setDeadline(randomUpTo(params_.backoff));
@@ -144,6 +156,7 @@ void RoleController::yieldLeadership() {
 
 void RoleController::onLeaderScan(const std::vector<hal::ScanResult>& results) {
   leaderScanning_ = false;
+  scanStopping_ = false;
   setDeadline(params_.leaderCheck);
   if (results.empty()) return;
   // Another AP with our SSID: the lowest BSSID stays leader.
@@ -184,7 +197,11 @@ void RoleController::onWifiEvent(const hal::WifiEvent& event) {
 void RoleController::onDeadline() {
   switch (state_) {
     case State::Scanning:
-      onScanResults({});  // the scan never answered: same as an empty result
+      if (scanStopping_) {
+        onScanResults({});  // no answer even after the stop: same as an empty result
+      } else {
+        stopRunningScan();
+      }
       break;
     case State::Backoff:
     case State::Retry:
@@ -199,14 +216,19 @@ void RoleController::onDeadline() {
       beginScan(1);  // a full new election, including the random backoff
       break;
     case State::Leader:
-      if (leaderScanning_) {  // the check scan never answered
-        leaderScanning_ = false;
-        setDeadline(params_.leaderCheck);
+      if (leaderScanning_) {  // the check scan has not answered in time
+        if (scanStopping_) {
+          leaderScanning_ = false;
+          scanStopping_ = false;
+          setDeadline(params_.leaderCheck);
+        } else {
+          stopRunningScan();
+        }
       } else if (callActive_) {
         setDeadline(params_.leaderCheck);
       } else {
         leaderScanning_ = true;
-        wifi_.startScan(params_.ssid);
+        wifi_.startScan(params_.ssid, params_.channel);
         setDeadline(params_.scanTimeout);
       }
       break;

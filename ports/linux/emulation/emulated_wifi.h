@@ -36,7 +36,8 @@ class EmulatedWifi final : public hal::WifiHal {
 
   // hal::WifiHal
   void setEventHandler(EventHandler handler) override { handler_ = std::move(handler); }
-  void startScan(const std::string& directedSsid) override;
+  void startScan(const std::string& directedSsid, int channel = 0) override;
+  void stopScan() override;
   void startAp(const hal::ApConfig& config) override;
   void stopAp() override;
   void connect(const hal::StaConfig& config) override;
@@ -97,6 +98,7 @@ class EmulatedWifi final : public hal::WifiHal {
 
   Scan scan_;
   std::string scanSsid_;
+  int scanChannel_{0};  // 0: every channel
   std::optional<hal::ApConfig> ap_;
   std::vector<Client> clients_;
   Time nextBeacon_{};

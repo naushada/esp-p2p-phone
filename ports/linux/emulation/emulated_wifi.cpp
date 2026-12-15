@@ -11,12 +11,17 @@ EmulatedWifi::EmulatedWifi(AirMux& air, const hal::Clock& clock, hal::MacAddress
 
 // ---- commands: they only queue events and send messages --------------------
 
-void EmulatedWifi::startScan(const std::string& directedSsid) {
+void EmulatedWifi::startScan(const std::string& directedSsid, int channel) {
   scan_ = Scan{};
+  scanChannel_ = channel;
   scan_.active = true;
   scan_.endsAt = clock_.now() + options_.scanWindow;
   scanSsid_ = directedSsid;
   air_.send(Probe{directedSsid, mac_});
+}
+
+void EmulatedWifi::stopScan() {
+  if (scan_.active) scan_.endsAt = clock_.now();  // ends at the next tick, with what it heard so far
 }
 
 void EmulatedWifi::startAp(const hal::ApConfig& config) {
@@ -83,6 +88,7 @@ void EmulatedWifi::onProbe(const Probe& m) {
 
 void EmulatedWifi::onProbeResp(const ProbeResp& m) {
   if (m.dst != mac_ || !scan_.active) return;
+  if (scanChannel_ != 0 && m.channel != scanChannel_) return;  // not on the channel being probed
   const bool known = std::any_of(scan_.results.begin(), scan_.results.end(),
                                  [&](const hal::ScanResult& r) { return r.bssid == m.ap; });
   if (!known) scan_.results.push_back(hal::ScanResult{m.ssid, m.ap, m.channel, m.rssi});

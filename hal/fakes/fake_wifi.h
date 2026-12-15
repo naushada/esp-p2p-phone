@@ -44,7 +44,8 @@ class FakeWifi final : public WifiHal {
   FakeWifi& operator=(const FakeWifi&) = delete;
 
   void setEventHandler(EventHandler handler) override { handler_ = std::move(handler); }
-  void startScan(const std::string& directedSsid) override;
+  void startScan(const std::string& directedSsid, int channel = 0) override;
+  void stopScan() override {}  // a fake scan finishes at once, there is nothing to stop
   void startAp(const ApConfig& config) override;
   void stopAp() override;
   void connect(const StaConfig& config) override;

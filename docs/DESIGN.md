@@ -59,7 +59,9 @@ States: `Boot -> Scan -> Follower | Backoff -> Scan2 -> Leader`, plus `Leader ->
 
 ```
 Boot: load config, derive node_id from MAC.
-Scan:    directed scan for SSID, up to scan_ms (default 3000), all channels.
+Scan:    directed scan for SSID on the fixed channel, up to scan_ms (default 3000).
+         At scan_ms the scan is stopped (`stopScan`) and its last word awaited for up to 500 ms; no new scan
+         starts before that, so a late ScanDone is never taken for the next scan's answer.
   found  -> Follower: connect STA with PSK, wait for DHCP/static IP, mDNS.
   none   -> Backoff: wait random(0..backoff_ms) seeded by MAC (default 0-2000).
 Scan2:   scan again.
@@ -78,7 +80,7 @@ Config can pin a role (`role = "leader"|"follower"|"auto"`) for lab use.
 
 ## 5. Wi-Fi and addressing
 
-- SSID hidden, from config. PSK from config. WPA2-PSK (WPA3-SAE where supported). Channel: leader picks the least busy of 1/6/11 from the scan; followers learn it from the scan.
+- SSID hidden, from config. PSK from config. WPA2-PSK (WPA3-SAE where supported). Channel: fixed at 6 in v1 (`RoleParams::channel`), for the AP and for every scan, so a scan probes one channel (about 100-300 ms) instead of all 13 (up to about 3.9 s, longer than `scan_ms`). Choosing the least busy of 1/6/11 and a `network.channel` Lua key are later options.
 - ESP32: leader uses `WIFI_MODE_APSTA` (STA half is used only for election scans); follower uses `WIFI_MODE_STA`. Linux port: hostapd for the AP role, wpa_supplicant for STA (this is idea item 1/2 on a PC or Pi).
 - AP subnet selection (item 4), run only by the leader before starting the AP:
   1. Candidate list from config (default `10.<a>.<b>.0/24` with a, b derived from a hash of the SSID, then probe sequence a+1...).

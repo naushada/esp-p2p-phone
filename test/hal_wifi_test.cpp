@@ -94,6 +94,23 @@ TEST(FakeWifi, ScanDoesNotListOwnAp) {
   EXPECT_TRUE(a.last<wifi_event::ScanDone>().results.empty());
 }
 
+TEST(FakeWifi, OneChannelScanOnlyHearsAPsOnThatChannel) {
+  FakeAir air;
+  Node leader(air, 1), other(air, 2);
+  ApConfig c = ap();
+  c.channel = 6;
+  leader.wifi.startAp(c);
+  other.wifi.startScan("net", 1);
+  air.pump();
+  EXPECT_TRUE(other.last<wifi_event::ScanDone>().results.empty());
+  other.wifi.startScan("net", 6);
+  air.pump();
+  EXPECT_EQ(other.last<wifi_event::ScanDone>().results.size(), 1U);
+  other.wifi.startScan("net", 0);  // 0: every channel
+  air.pump();
+  EXPECT_EQ(other.last<wifi_event::ScanDone>().results.size(), 1U);
+}
+
 TEST(FakeWifi, ApNodeSeesAnotherApWithSameSsid) {
   // The split-brain precondition used by the leader tiebreak.
   FakeAir air;

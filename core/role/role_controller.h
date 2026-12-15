@@ -49,6 +49,7 @@ struct RoleParams {
   std::chrono::milliseconds lostTimeout{5000};   // config network.lost_ms
   std::chrono::milliseconds retryDelay{1000};
   std::chrono::milliseconds leaderCheck{5000};   // how often an idle leader looks for a rival AP
+  std::chrono::milliseconds scanStopGrace{500};  // after stopScan(): how long to wait for the scan's last word
   hal::MacAddress apMac;                         // BSSID of our AP; the tiebreak compares these (lower wins)
   std::uint64_t seed{0};                         // mixed into the MAC-derived random seed
 
@@ -98,6 +99,7 @@ class RoleController {
   void yieldLeadership();
   void enterRetry();
   void onDeadline();
+  void stopRunningScan();
   void onLeaderScan(const std::vector<hal::ScanResult>& results);
   void setState(State s);
   void setDeadline(std::chrono::milliseconds after) { deadline_ = clock_.now() + after; }
@@ -116,6 +118,7 @@ class RoleController {
   State state_{State::Idle};
   int scanPhase_{1};
   bool leaderScanning_{false};
+  bool scanStopping_{false};  // stopScan() sent; no new scan until its ScanDone (or the grace time) is in
   bool callActive_{false};
   int peers_{0};
   std::optional<hal::Clock::TimePoint> deadline_;

@@ -18,7 +18,11 @@ namespace {
 class ScriptedWifi final : public WifiHal {
  public:
   void setEventHandler(EventHandler h) override { handler = std::move(h); }
-  void startScan(const std::string& ssid) override { log.push_back(std::string("scan:").append(ssid)); }
+  void startScan(const std::string& ssid, int channel) override {
+    log.push_back(std::string("scan:").append(ssid));
+    scanChannels.push_back(channel);
+  }
+  void stopScan() override { log.push_back("stopscan"); }
   void startAp(const ApConfig& c) override {
     std::string entry = "ap:";
     entry.append(c.ssid).append(":").append(c.psk).append(c.hidden ? ":hidden" : ":visible");
@@ -38,6 +42,7 @@ class ScriptedWifi final : public WifiHal {
     return n;
   }
   std::vector<std::string> log;
+  std::vector<int> scanChannels;  // the channel of every startScan, in order
   EventHandler handler;
 };
 
@@ -55,10 +60,11 @@ struct Rig {
   bool planAvailable = true;
   std::unique_ptr<RoleController> ctl;
 
-  explicit Rig(std::uint8_t myLast = 5, config::Role pinned = config::Role::Auto) {
+  explicit Rig(std::uint8_t myLast = 5, config::Role pinned = config::Role::Auto, int channel = 6) {
     params.ssid = "net";
     params.psk = "secret-psk";
     params.pinned = pinned;
+    params.channel = channel;
     params.apMac = mac(myLast);
     params.scanTimeout = 3000ms;
     params.backoff = 2000ms;
@@ -168,7 +174,82 @@ TEST(RoleController, ScanThatNeverAnswersCountsAsEmpty) {
   EXPECT_EQ(r.state(), State::Scanning);
   r.clock.advance(1ms);
   r.ctl->tick();
+  EXPECT_EQ(r.state(), State::Scanning) << "the scan is stopped first and its last word awaited";
+  EXPECT_EQ(r.wifi.count("stopscan"), 1);
+  r.clock.advance(500ms);  // scanStopGrace
+  r.ctl->tick();
   EXPECT_EQ(r.state(), State::Backoff);
+}
+
+TEST(RoleController, ScansAreRestrictedToTheApChannel) {
+  Rig r(5, config::Role::Auto, 11);
+  r.ctl->start();
+  r.scanDone();
+  r.advanceToWake();
+  r.scanDone();  // second scan found nothing: leader on channel 11
+  ASSERT_EQ(r.state(), State::Leader);
+  r.advanceToWake();  // the leader's rival check
+  ASSERT_EQ(r.wifi.scanChannels.size(), 3U);
+  for (int ch : r.wifi.scanChannels) EXPECT_EQ(ch, 11);
+  EXPECT_EQ(r.wifi.count("ap:net:secret-psk:hidden:ch11"), 1);
+}
+
+TEST(RoleController, DefaultChannelIsTheSameForTheApAndForScans) {
+  Rig r;
+  r.ctl->start();
+  ASSERT_EQ(r.wifi.scanChannels.size(), 1U);
+  EXPECT_EQ(r.wifi.scanChannels[0], r.params.channel);
+}
+
+TEST(RoleController, NoNewScanStartsWhileTheStoppedOneIsUnanswered) {
+  // The bug seen on the boards: the first scan outlived its time, the second began, and the first
+  // one's late ScanDone was taken for the second one's (empty) answer, so both boards became leader.
+  Rig r;
+  r.ctl->start();
+  r.clock.advance(3000ms);
+  r.ctl->tick();  // deadline: stop, do not move on
+  EXPECT_EQ(r.wifi.count("scan:"), 1);
+  r.clock.advance(499ms);
+  r.ctl->tick();
+  EXPECT_EQ(r.state(), State::Scanning);
+  EXPECT_EQ(r.wifi.count("scan:"), 1) << "still no second scan inside the grace time";
+}
+
+TEST(RoleController, ScanResultThatArrivesAfterTheStopIsUsed) {
+  Rig r;
+  r.ctl->start();
+  r.clock.advance(3000ms);
+  r.ctl->tick();
+  EXPECT_EQ(r.wifi.count("stopscan"), 1);
+  r.scanDone({found(1)});  // the stopped scan reports what it had heard
+  EXPECT_EQ(r.state(), State::Connecting);
+  EXPECT_EQ(r.wifi.count("connect:"), 1);
+  EXPECT_EQ(r.wifi.count("scan:"), 1);
+}
+
+TEST(RoleController, EmptyResultAfterTheStopMovesOnWithoutWaitingOutTheGrace) {
+  Rig r;
+  r.ctl->start();
+  r.clock.advance(3000ms);
+  r.ctl->tick();
+  r.scanDone();  // empty
+  EXPECT_EQ(r.state(), State::Backoff);
+  r.advanceToWake();  // backoff over
+  EXPECT_EQ(r.wifi.count("scan:"), 2);
+}
+
+TEST(RoleController, StrayResultAfterTheGraceTimeIsDropped) {
+  // After the grace time the controller moves on; one stray ScanDone while it is in Backoff is dropped.
+  Rig r;
+  r.ctl->start();
+  r.clock.advance(3000ms);
+  r.ctl->tick();
+  r.clock.advance(500ms);
+  r.ctl->tick();
+  ASSERT_EQ(r.state(), State::Backoff);
+  r.scanDone({found(1)});
+  EXPECT_EQ(r.state(), State::Backoff);
+  EXPECT_EQ(r.wifi.count("connect:"), 0);
 }
 
 TEST(RoleController, LateScanResultIsIgnoredOutsideAScan) {
@@ -361,9 +442,22 @@ TEST(RoleController, LeaderCheckScanThatNeverAnswersIsRescheduled) {
   Rig r;
   makeLeader(r);
   r.advanceToWake();  // check scan started
-  r.advanceToWake();  // scan timeout
+  r.advanceToWake();  // scan timeout: stop it
+  EXPECT_EQ(r.wifi.count("stopscan"), 1);
+  EXPECT_EQ(r.state(), State::Leader);
+  EXPECT_EQ(*r.ctl->nextWake() - r.clock.now(), 500ms);  // wait for its last word
+  r.advanceToWake();  // grace time over
   EXPECT_EQ(r.state(), State::Leader);
   EXPECT_EQ(*r.ctl->nextWake() - r.clock.now(), 5000ms);
+}
+
+TEST(RoleController, LeaderCheckResultAfterTheStopIsStillUsed) {
+  Rig r(9);
+  makeLeader(r);
+  r.advanceToWake();
+  r.advanceToWake();  // scan timeout: stop
+  r.scanDone({found(5)});  // the stopped check heard a rival with a lower BSSID
+  EXPECT_EQ(r.state(), State::Yielding);
 }
 
 TEST(RoleController, NoFreeSubnetMeansNoNetworkAndARetry) {

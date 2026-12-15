@@ -28,7 +28,7 @@ FakeWifi::~FakeWifi() {
   air_.detach(this);
 }
 
-void FakeWifi::startScan(const std::string& directedSsid) {
+void FakeWifi::startScan(const std::string& directedSsid, int channel) {
   if (!powered_) return;
   wifi_event::ScanDone done;
   for (FakeWifi* other : air_.nodes_) {
@@ -36,6 +36,7 @@ void FakeWifi::startScan(const std::string& directedSsid) {
     const ApConfig& ap = *other->ap_;
     const bool visible = directedSsid.empty() ? !ap.hidden : (ap.ssid == directedSsid);
     if (!visible) continue;
+    if (channel != 0 && ap.channel != channel) continue;  // a one-channel scan does not hear other channels
     done.results.push_back(ScanResult{ap.ssid, other->mac_, ap.channel, -40});
   }
   air_.post(this, std::move(done));

@@ -6,6 +6,7 @@
 #include "esp_log.h"
 #include "esp_mac.h"
 #include "esp_netif.h"
+#include "esp_timer.h"
 #include "esp_wifi.h"
 
 namespace phone::esp {
@@ -69,12 +70,14 @@ void EspWifi::pump() {
   }
 }
 
-void EspWifi::collectScan() {
+void EspWifi::collectScan(std::uint32_t status) {
   std::uint16_t n = 0;
   esp_wifi_scan_get_ap_num(&n);
   if (n > 20) n = 20;
   std::vector<wifi_ap_record_t> records(n);
   esp_wifi_scan_get_ap_records(&n, records.data());
+  ESP_LOGI(TAG, "scan done: status=%u, %u result(s) in %lld ms", static_cast<unsigned>(status),
+           static_cast<unsigned>(n), static_cast<long long>((esp_timer_get_time() - scanStartedUs_) / 1000));
   hal::wifi_event::ScanDone done;
   for (std::uint16_t i = 0; i < n; ++i) {
     hal::ScanResult r;
@@ -82,6 +85,9 @@ void EspWifi::collectScan() {
     r.bssid = toMac(records[i].bssid);
     r.channel = records[i].primary;
     r.rssi = records[i].rssi;
+    ESP_LOGI(TAG, "  ssid='%s' ch=%d rssi=%d bssid=%02x:%02x:%02x:%02x:%02x:%02x", r.ssid.c_str(), r.channel, r.rssi,
+             records[i].bssid[0], records[i].bssid[1], records[i].bssid[2], records[i].bssid[3], records[i].bssid[4],
+             records[i].bssid[5]);
     done.results.push_back(std::move(r));
   }
   push(done);
@@ -90,7 +96,11 @@ void EspWifi::collectScan() {
 void EspWifi::onEvent(void* arg, esp_event_base_t, std::int32_t id, void* data) {
   auto* self = static_cast<EspWifi*>(arg);
   switch (id) {
-    case WIFI_EVENT_SCAN_DONE: self->collectScan(); break;
+    case WIFI_EVENT_SCAN_DONE: {
+      const auto* e = static_cast<wifi_event_sta_scan_done_t*>(data);
+      self->collectScan(e ? e->status : 0);
+      break;
+    }
     case WIFI_EVENT_STA_CONNECTED: {
       auto* e = static_cast<wifi_event_sta_connected_t*>(data);
       self->push(hal::wifi_event::StaConnected{toMac(e->bssid)});
@@ -119,8 +129,14 @@ void EspWifi::onEvent(void* arg, esp_event_base_t, std::int32_t id, void* data) 
   }
 }
 
-void EspWifi::startScan(const std::string& directedSsid) {
+void EspWifi::stopScan() {
+  const auto err = esp_wifi_scan_stop();
+  ESP_LOGI(TAG, "scan stop requested: %s", esp_err_to_name(err));
+}
+
+void EspWifi::startScan(const std::string& directedSsid, int channel) {
   wifi_scan_config_t scan{};
+  scan.channel = static_cast<std::uint8_t>(channel);  // 0: all channels; otherwise only this one
   scan.show_hidden = true;
   scan.scan_type = WIFI_SCAN_TYPE_ACTIVE;  // a hidden AP only answers a directed probe request
   scan.scan_time.active.min = 100;
@@ -128,6 +144,8 @@ void EspWifi::startScan(const std::string& directedSsid) {
   std::vector<std::uint8_t> ssid(directedSsid.begin(), directedSsid.end());
   ssid.push_back(0);
   if (!directedSsid.empty()) scan.ssid = ssid.data();
+  scanStartedUs_ = esp_timer_get_time();
+  ESP_LOGI(TAG, "scan start: ssid='%s' channel=%d", directedSsid.c_str(), channel);
   const auto err = esp_wifi_scan_start(&scan, false);
   if (err != ESP_OK) {
     ESP_LOGW(TAG, "scan_start failed: %s", esp_err_to_name(err));

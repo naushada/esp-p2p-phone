@@ -72,7 +72,15 @@ class WifiHal {
 
   // Empty ssid: broadcast scan (hidden networks are not listed).
   // Non-empty ssid: directed scan (a hidden AP with that SSID answers).
-  virtual void startScan(const std::string& directedSsid) = 0;
+  // channel 0: every channel (slow: up to about 13 x 300 ms). A channel 1..13 probes only that one,
+  // which is what the units use: the leader's AP always runs on a known channel.
+  // One scan at a time. The caller must not start another before it has seen the ScanDone of the
+  // last one, or has called stopScan() and then seen its ScanDone (or waited out a grace time).
+  virtual void startScan(const std::string& directedSsid, int channel = 0) = 0;
+
+  // Ask a running scan to end early. It then reports ScanDone (with what it found so far) like a
+  // finished scan; if no scan is running this does nothing.
+  virtual void stopScan() = 0;
 
   virtual void startAp(const ApConfig& config) = 0;
   virtual void stopAp() = 0;

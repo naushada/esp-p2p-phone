@@ -93,6 +93,27 @@ TEST(EmulatedWifi, CommandsDeliverEventsOnlyFromTheLoop) {
   EXPECT_TRUE(a.wifi->isApActive());
 }
 
+TEST(EmulatedWifi, OneChannelScanIgnoresOtherChannelsAndStopScanEndsItEarly) {
+  World w;
+  auto& leader = w.add(1);
+  auto& other = w.add(2);
+  leader.wifi->startAp(ap());  // channel 6
+  w.run(100ms);
+
+  other.wifi->startScan("net", 1);
+  w.run(600ms);
+  ASSERT_EQ(other.count<wifi_event::ScanDone>(), 1);
+  EXPECT_TRUE(lastScan(other).empty()) << "the AP is on channel 6, the scan listened on 1";
+
+  other.wifi->startScan("net", 6);
+  w.run(100ms);  // inside the scan window
+  EXPECT_EQ(other.count<wifi_event::ScanDone>(), 1);
+  other.wifi->stopScan();
+  w.run(20ms);
+  ASSERT_EQ(other.count<wifi_event::ScanDone>(), 2) << "stopScan reports at once";
+  EXPECT_EQ(lastScan(other).size(), 1U);
+}
+
 TEST(EmulatedWifi, DirectedScanFindsAHiddenApAndBroadcastDoesNot) {
   World w;
   auto& leader = w.add(1);
