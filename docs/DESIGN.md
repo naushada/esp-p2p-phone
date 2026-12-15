@@ -304,7 +304,7 @@ follower so it survives a leader change; it needs mDNS name-conflict handling fi
 
 ### Known risk: audio shares the core task
 
-Today the ESP32 build has three tasks (`core`, `ui`, `provision`), all created with `xTaskCreate`, so none is pinned to a CPU. There is **no separate audio task**: `MediaSession::tick()` (capture, RTP send, playout) and the ring tone run inside `coreTask`, in the same loop as SIP, mDNS, the role controller and config reloads.
+Today the ESP32 build has three tasks (`core`, `ui`, `serial`), all created with `xTaskCreate`, so none is pinned to a CPU. There is **no separate audio task**: `MediaSession::tick()` (capture, RTP send, playout) and the ring tone run inside `coreTask`, in the same loop as SIP, mDNS, the role controller and config reloads.
 
 - **What protects audio now.** The loop sleeps at most 20 ms and wakes earlier for the next 20 ms frame. The I2S DMA ring holds about 80 ms per direction (4 x 160 samples), and a stall of more than ten frame times resets the media timer instead of sending a burst.
 - **The risk.** Anything in the loop that takes longer than the DMA ring can cover (roughly 80 ms) makes a gap in the call: a Lua config reload, NVS or flash writes, or a burst of SIP or mDNS work. Wi-Fi events run on the driver's own task and may compete for the same core, because the core task has no affinity.

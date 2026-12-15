@@ -410,10 +410,11 @@ void uiTask(void*) {
 
 }  // namespace
 
-// Serial provisioning (docs/SECURITY.md): a host script sends "P2P-PSK-SET <key>" over the console UART.
+// Serial input task: the only reader of the console UART. Handles provisioning (docs/SECURITY.md: a host
+// script sends "P2P-PSK-SET <key>" or "P2P-NAME-SET <name>") and the bench serial UI (UI-KEY, UI-CMD, UI-SYNC).
 // The key goes into NVS; replies never contain it. Anyone with the cable can already reflash a
 // development-mode unit, so this adds no new access.
-void provisionTask(void*) {
+void serialTask(void*) {
   const uart_port_t port = static_cast<uart_port_t>(CONFIG_ESP_CONSOLE_UART_NUM);
   uart_driver_install(port, 256, 0, 0, nullptr, 0);
   phone::esp::EspSecretStore secrets;
@@ -491,5 +492,5 @@ extern "C" void app_main() {
   if (!phone::esp::mountStorage()) ESP_LOGE(TAG, "storage mount failed; running on built-in defaults");
   xTaskCreate(coreTask, "core", 20 * 1024, nullptr, 5, nullptr);
   xTaskCreate(uiTask, "ui", 8 * 1024, nullptr, 4, nullptr);
-  xTaskCreate(provisionTask, "provision", 4 * 1024, nullptr, 3, nullptr);
+  xTaskCreate(serialTask, "serial", 4 * 1024, nullptr, 3, nullptr);
 }

@@ -78,7 +78,7 @@ may run them on either core; nothing has been measured on hardware yet.
 |---|---|---|---|
 | `core` | 5, 20 KB | yes (10 s) | Everything that is not the UI: Wi-Fi HAL and the role controller (scan, leader or follower), the network interface and DHCP, the config manager (Lua, file watcher), and per local address a `CallStack`: SIP user agent, call manager and **audio** (`MediaSession`, ring tone, I2S), mDNS and the control server. One loop: handle events, tick, then `select()` on the SIP, RTP and mDNS sockets for at most 20 ms. |
 | `ui` | 4, 8 KB | yes (10 s) | Buttons, ST7789 LCD, battery ADC, and the `UiController`. It also mirrors the screen and the core's events to the serial line. A 5 ms loop. It starts after `core` has loaded the config (`gConfigReady`). |
-| `provision` | 3, 4 KB | no | The **only reader of the console UART's receive side**, line by line. The name is historic: it is really the serial input task. `P2P-PSK-*` and `P2P-NAME-*` lines go to the secret store in encrypted NVS (docs/SECURITY.md). `UI-KEY`, `UI-CMD` and `UI-SYNC` lines from `scripts/phone_ui.py` are passed to the UI (below). A `restart` reply reboots the chip after 0.5 s. |
+| `serial` | 3, 4 KB | no | The **only reader of the console UART's receive side**, line by line. `P2P-PSK-*` and `P2P-NAME-*` lines go to the secret store in encrypted NVS (docs/SECURITY.md). `UI-KEY`, `UI-CMD` and `UI-SYNC` lines from `scripts/phone_ui.py` are passed to the UI (below). A `restart` reply reboots the chip after 0.5 s. |
 
 Tasks that ESP-IDF itself creates also take part: the Wi-Fi driver task, the default event-loop task
 (it runs our Wi-Fi callback), the lwIP `tcpip` task, one idle task per core and the timer service.
@@ -92,7 +92,7 @@ Tasks that ESP-IDF itself creates also take part: the Wi-Fi driver task, the def
         |                +---------+   HELLO LINK PEERS INCOMING ...   +--------+      ^   |
         v                     ^        CALL ANSWER HANGUP VOLUME ...        ^           |   | UI-SCREEN, UI-EVT
   +------------+              |  UI settings (gUiMutex + gUiVersion)        |           |   v   (console UART TX)
-  | provision  |--------------+--------------------------------------------+     gRemoteInput
+  |   serial   |--------------+--------------------------------------------+     gRemoteInput
   +------------+   P2P-* to NVS; UI-CMD -> core line; UI-KEY -> RemoteInput; UI-SYNC -> gUiResync
 ```
 
@@ -103,8 +103,8 @@ How they talk (no task calls into another task's objects):
 | Wi-Fi event task to `core` | `EspWifi::push` appends to `queue_` under a mutex (at most 64 events); `core` calls `pump()` each loop and the controller runs on the `core` task | The role controller is single-threaded and never sees the driver's thread. |
 | `core` to `ui` and back | `hal::ThreadLinePair`: a send is queued under a mutex and delivered to the other end's handler when that end's own task calls `dispatch()` | This is the text line protocol of docs/DESIGN.md 9b. Each side's handlers run only on its own task. The UI cannot call into the core, and the core knows nothing about buttons or the LCD. |
 | `core` to `ui`, settings | `gUiConfig` and `gPowerConfig` under `gUiMutex`, with `gUiVersion` (atomic) as the "changed" flag the `ui` task polls | Written when the Lua config reloads. |
-| `provision` to `ui` | `RemoteInput::inject` (a key from the host), `gLines.ui().send` (a `UI-CMD` line), and the atomic `gUiResync` | `gRemoteInput` is published by the `ui` task once it exists. |
-| `provision` to NVS | `EspSecretStore` | Replies never contain the key. |
+| `serial` to `ui` | `RemoteInput::inject` (a key from the host), `gLines.ui().send` (a `UI-CMD` line), and the atomic `gUiResync` | `gRemoteInput` is published by the `ui` task once it exists. |
+| `serial` to NVS | `EspSecretStore` | Replies never contain the key. |
 | Any task to the console | `printf` and `ESP_LOG*` on UART0 | The UI lines are printed with a leading and trailing newline so a log line cannot glue onto them. |
 
 Boot order: `core` loads the config and sets `gConfigReady`; the `ui` task waits for it, then starts the
