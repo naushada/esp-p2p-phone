@@ -46,6 +46,17 @@ bool EspWifi::init() {
   return esp_wifi_start() == ESP_OK;
 }
 
+bool EspWifi::setCountry(const std::string& code) {
+  if (code.empty()) return true;
+  const auto err = esp_wifi_set_country_code(code.c_str(), false);  // false: ignore other APs' country IEs
+  if (err != ESP_OK) {
+    ESP_LOGW(TAG, "country '%s' not accepted (%s): staying on the driver default", code.c_str(), esp_err_to_name(err));
+    return false;
+  }
+  ESP_LOGI(TAG, "country %s", code.c_str());
+  return true;
+}
+
 hal::MacAddress EspWifi::staMac() const {
   std::uint8_t m[6] = {};
   esp_read_mac(m, ESP_MAC_WIFI_STA);

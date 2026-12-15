@@ -1,0 +1,141 @@
+ets Jul 29 2019 12:21:46
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:6276
+load:0x40078000,len:15716
+load:0x40080400,len:4
+ho 8 tail 4 room 4
+load:0x40080404,len:3860
+entry 0x4008063c
+I (31) boot: ESP-IDF v5.4 2nd stage bootloader
+I (31) boot: compile time Dec 15 2026 10:07:52
+I (31) boot: Multicore bootloader
+I (32) boot: chip revision: v3.1
+I (35) boot.esp32: SPI Speed      : 40MHz
+I (39) boot.esp32: SPI Mode       : DIO
+I (42) boot.esp32: SPI Flash Size : 4MB
+I (46) boot: Enabling RNG early entropy source...
+I (50) boot: Partition Table:
+I (53) boot: ## Label            Usage          Type ST Offset   Length
+I (59) boot:  0 nvs              WiFi data        01 02 0000c000 00003000
+I (66) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (72) boot:  2 factory          factory app      00 00 00010000 00180000
+I (79) boot:  3 rofs             Unknown data     01 82 00190000 00020000
+I (85) boot:  4 runtime          Unknown data     01 82 001b0000 00020000
+I (92) boot:  5 nvs_keys         NVS keys         01 04 001d0000 00001000
+I (99) boot: End of partition table
+I (102) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=2d320h (185120) map
+I (173) esp_image: segment 1: paddr=0003d348 vaddr=3ff80000 size=0001ch (    28) load
+I (173) esp_image: segment 2: paddr=0003d36c vaddr=3ffb0000 size=02cach ( 11436) load
+I (181) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=c96ech (825068) map
+I (466) esp_image: segment 4: paddr=00109714 vaddr=3ffb2cac size=0133ch (  4924) load
+I (468) esp_image: segment 5: paddr=0010aa58 vaddr=40080000 size=1847ch ( 99452) load
+I (520) boot: Loaded app from partition at offset 0x10000
+I (520) boot: Disabling RNG early entropy source...
+I (530) cpu_start: Multicore app
+I (539) cpu_start: Pro cpu start user code
+I (539) cpu_start: cpu freq: 160000000 Hz
+I (539) app_init: Application information:
+I (539) app_init: Project name:     esp_p2p_phone
+I (543) app_init: App version:      0.1.0-plain.51+1ae3a99.dirty
+I (549) app_init: Compile time:     Dec 15 2026 10:07:49
+I (554) app_init: ELF file SHA256:  9ce7af0f0...
+I (558) app_init: ESP-IDF:          v5.4
+I (562) efuse_init: Min chip rev:     v0.0
+I (566) efuse_init: Max chip rev:     v3.99 
+I (570) efuse_init: Chip rev:         v3.1
+I (574) heap_init: Initializing. RAM available for dynamic allocation:
+I (580) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (585) heap_init: At 3FFBB780 len 00024880 (146 KiB): DRAM
+I (590) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (596) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (601) heap_init: At 4009847C len 00007B84 (30 KiB): IRAM
+I (608) spi_flash: detected chip: generic
+I (610) spi_flash: flash io: dio
+I (615) main_task: Started on CPU0
+I (617) main_task: Calling app_main()
+I (620) phone: firmware 0.1.0-plain.51+1ae3a99.dirty
+I (624) phone: boot: reset reason power-on, 0 abnormal in a row
+W (736) phone: WARNING: the factory Wi-Fi key is in use; provision a per-pair key (docs/SECURITY.md)
+I (740) wifi:wifi driver task: 3ffc9200, prio:23, stack:6656, core=0
+I (740) gpio: GPIO[4]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (746) wifi:I (749) gpio: GPIO[16]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+wifi firmware version: 48ea317a7
+I (758) gpio: GPIO[22]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (761) wifi:wifi certification version: v7.0
+I (771) gpio: GPIO[21]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (774) wifi:config NVS flash: enabled
+I (782) gpio: GPIO[19]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (785) wifi:config nano formatting: disabled
+I (798) wifi:Init data frame dynamic rx buffer num: 32
+I (803) wifi:Init static rx mgmt buffer num: 5
+I (807) wifi:Init management short buffer num: 32
+I (811) wifi:Init dynamic tx buffer num: 32
+I (815) wifi:Init static rx buffer size: 1600
+I (820) wifi:Init static rx buffer num: 10
+I (823) wifi:Init dynamic rx buffer num: 32
+I (828) wifi_init: rx ba win: 6
+I (830) wifi_init: accept mbox: 6
+I (833) wifi_init: tcpip mbox: 32
+I (836) wifi_init: udp mbox: 6
+I (839) wifi_init: tcp mbox: 6
+I (842) wifi_init: tcp tx win: 5760
+I (845) wifi_init: tcp rx win: 5760
+I (848) wifi_init: tcp mss: 1440
+I (851) wifi_init: WiFi IRAM OP enabled
+I (855) wifi_init: WiFi RX IRAM OP enabled
+I (859) wifi:Set ps type: 0, coexist: 0
+I (863) phy_init: phy_version 4840,02e0d70,Sep  2 2024,19:39:07
+I (949) wifi:mode : sta (b8:bb:11:5a:0d:94)
+I (950) wifi:enable tsf
+I (953) phone: mac b8:bb:11:5a:0d:94
+I (954) phone: wifi channel 6 (country -)
+I (954) phone: unit name: phone-5a0d94
+I (956) wifi: scan start: ssid='p2p-phone-net' channel=6
+I (964) lcd: ST7789 ready
+I (964) phone: state=scanning peers=0
+UI-BACKLIGHT on
+I (747 main_task: Returned from app_main()
+UI-SCREEN Starting...||
+UI-EVT HELLO 1
+UI-SCREEN Searching         --%|No link|
+I (1066) wifi: scan done: status=0, 0 result(s) in 110 ms
+I (1080) phone: state=backoff peers=0
+I (1507) wifi: scan start: ssid='p2p-phone-net' channel=6
+I (1510) phone: state=scanning peers=0
+I (1813) wifi: scan done: status=0, 0 result(s) in 306 ms
+I (1819) wifi:mode : sta (b8:bb:11:5a:0d:94) + softAP (b8:bb:11:5a:0d:95)
+I (1822) wifi:Total power save buffer number: 16
+I (1822) wifi:Init max length of beacon: 752/752
+I (1825) wifi:Init max length of beacon: 752/752
+I (1831) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 10.190.155.1
+I (2089) wifi:Total power save buffer number: 16
+I (2091) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 10.190.155.1
+I (2091) phone: state=leader peers=0
+I (2103) phone: SIP ready ip=10.190.155.1 port=5060
+UI-EVT HELLO 1
+UI-EVT LINK leader 0
+UI-SCREEN Leader (waiting)  --%|No link|
+UI-EVT PEERS
+I (6241) wifi:new:<6,1>, old:<6,1>, ap:<6,1>, sta:<0,0>, prof:6, snd_ch_cfg:0x0
+I (6242) wifi:station: b8:bb:11:58:73:2c join, AID=1, bgn, 40U
+I (6297) phone: state=leader peers=1
+UI-EVT LINK connected 1
+I (6306) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 10.190.155.10
+UI-SCREEN Connected         --%|Ready|Press CALL
+I (6333) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 10.190.155.10
+I (7092) wifi: scan start: ssid='p2p-phone-net' channel=6
+I (7393) phone: mdns peer + name=phone-58732c.local user=phone-58732c ip=10.190.155.10 port=5060 role=follower
+I (7395) wifi: scan done: status=0, 0 result(s) in 303 ms
+UI-EVT PEERS phone-58732c=sip:phone-58732c@10.190.155.10:5060
+UI-BACKLIGHT off
+I (12403) wifi: scan start: ssid='p2p-phone-net' channel=6
+I (12706) wifi: scan done: status=0, 0 result(s) in 303 ms
+I (17717) wifi: scan start: ssid='p2p-phone-net' channel=6
+I (18020) wifi: scan done: status=0, 0 result(s) in 303 ms
+I (23024) wifi: scan start: ssid='p2p-phone-net' channel=6
+I (23327) wifi: scan done: status=0, 0 result(s) in 303 ms
+I (28338) wifi: scan start: ssid='p2p-phone-net' channel=6
+I (28641) wifi: scan done: status=0, 0 result(s) in 303 ms

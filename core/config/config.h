@@ -24,6 +24,8 @@ struct NetworkConfig {
   std::string ssid{"p2p-phone-net"};
   bool hidden{true};
   std::string psk{"change-me-in-factory"};
+  std::string country;  // ISO 3166 alpha-2 ("IN", "US"); empty: the world-safe channel set 1..11
+  int channel{0};       // AP channel, 1..13; 0: the default for the country (6). Same on both units.
   Role role{Role::Auto};
   std::chrono::milliseconds scanTime{3000};
   std::chrono::milliseconds backoff{2000};

@@ -23,6 +23,7 @@
 #include "call/call_manager.h"
 #include "config/config_manager.h"
 #include "config/polling_file_watcher.h"
+#include "net/wifi_channels.h"
 #include "control/control_server.h"
 #include "esp_audio.h"
 #include "esp_display.h"
@@ -244,6 +245,9 @@ void coreTask(void*) {
   esp::EspNetIf net;
   const hal::MacAddress mac = wifi.staMac();
   ESP_LOGI(TAG, "mac %s", mac.toString().c_str());
+  wifi.setCountry(cfg.network.country);  // before the role controller starts the AP
+  ESP_LOGI(TAG, "wifi channel %d (country %s)", net::resolveChannel24(cfg.network.country, cfg.network.channel),
+           cfg.network.country.empty() ? "-" : cfg.network.country.c_str());
   {
     // The unit's SIP user: the name stored by provisioning, else sip.user, else phone-<mac>.
     esp::EspSecretStore names;

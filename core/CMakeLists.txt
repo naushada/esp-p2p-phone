@@ -19,6 +19,7 @@ add_library(phone_core STATIC
   mdns/dns_message.cpp
   mdns/mdns_node.cpp
   net/subnet_selector.cpp
+  net/wifi_channels.cpp
   media/g711.cpp
   media/rtp_packet.cpp
   media/jitter_buffer.cpp

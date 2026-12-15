@@ -34,6 +34,8 @@ std::vector<std::string> changedPaths(const Config& a, const Config& b) {
   compare(out, "network.ssid", a.network.ssid, b.network.ssid);
   compare(out, "network.hidden", a.network.hidden, b.network.hidden);
   compare(out, "network.psk", a.network.psk, b.network.psk);
+  compare(out, "network.country", a.network.country, b.network.country);
+  compare(out, "network.channel", a.network.channel, b.network.channel);
   compare(out, "network.role", a.network.role, b.network.role);
   compare(out, "network.scan_ms", a.network.scanTime, b.network.scanTime);
   compare(out, "network.backoff_ms", a.network.backoff, b.network.backoff);
@@ -73,6 +75,8 @@ Config applyKeepingRestartKeys(const Config& running, const Config& loaded) {
   out.network.ssid = running.network.ssid;
   out.network.psk = running.network.psk;
   out.network.hidden = running.network.hidden;
+  out.network.country = running.network.country;
+  out.network.channel = running.network.channel;
   out.network.role = running.network.role;
   out.network.maxFollowers = running.network.maxFollowers;
   out.sip.port = running.sip.port;

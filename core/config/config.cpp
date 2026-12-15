@@ -5,6 +5,8 @@
 #include <optional>
 #include <set>
 
+#include "net/wifi_channels.h"
+
 namespace phone::config {
 
 std::string ConfigError::toString() const {
@@ -212,6 +214,19 @@ ParseResult parseConfig(const Value& root) {
     n.ssid = r.string("ssid", n.ssid, 1, 32);
     n.hidden = r.boolean("hidden", n.hidden);
     n.psk = r.string("psk", n.psk, 8, 63);
+    n.country = r.string("country", n.country, 0, 2);
+    if (!net::isCountryCodeFormat(n.country)) {
+      r.error("country", "must be a two-letter upper-case country code such as IN or US (or empty)");
+      n.country = NetworkConfig{}.country;
+    }
+    n.channel = static_cast<int>(r.integer("channel", n.channel, 0, 13));
+    if (n.channel != 0 && !net::channelAllowed24(n.country, n.channel)) {
+      const net::ChannelRange range = net::allowedChannels24(n.country);
+      r.error("channel", "channel " + std::to_string(n.channel) + " is not allowed " +
+                             (n.country.empty() ? std::string("without a country (world-safe set)") : "in " + n.country) +
+                             ": use 0 or " + std::to_string(range.first) + ".." + std::to_string(range.last));
+      n.channel = NetworkConfig{}.channel;
+    }
     const std::size_t role = r.choice("role", {"auto", "leader", "follower"}, 0);
     n.role = role == 1 ? Role::Leader : (role == 2 ? Role::Follower : Role::Auto);
     n.scanTime = ms(r.integer("scan_ms", n.scanTime.count(), 500, 30000));
@@ -292,7 +307,8 @@ ParseResult parseConfig(const Value& root) {
 
 bool requiresRestart(std::string_view path) {
   static constexpr std::string_view kKeys[] = {"network.ssid",  "network.psk",           "network.hidden",
-                                               "network.role",  "network.max_followers", "sip.port"};
+                                               "network.role",  "network.max_followers", "network.country",
+                                               "network.channel", "sip.port"};
   for (auto k : kKeys) {
     if (path == k) return true;
   }
@@ -303,7 +319,8 @@ std::string describe(const Config& c) {
   auto role = [](Role r) { return r == Role::Leader ? "leader" : (r == Role::Follower ? "follower" : "auto"); };
   std::string out;
   out += "network.ssid=" + c.network.ssid + " hidden=" + (c.network.hidden ? "true" : "false") +
-         " psk=*** role=" + role(c.network.role) + " scan_ms=" + std::to_string(c.network.scanTime.count()) +
+         " psk=*** country=" + (c.network.country.empty() ? "-" : c.network.country) +
+         " channel=" + std::to_string(c.network.channel) + " role=" + role(c.network.role) + " scan_ms=" + std::to_string(c.network.scanTime.count()) +
          " backoff_ms=" + std::to_string(c.network.backoff.count()) +
          " lost_ms=" + std::to_string(c.network.lostTimeout.count()) +
          " max_followers=" + std::to_string(c.network.maxFollowers) + "\n";

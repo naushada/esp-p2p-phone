@@ -80,7 +80,7 @@ Config can pin a role (`role = "leader"|"follower"|"auto"`) for lab use.
 
 ## 5. Wi-Fi and addressing
 
-- SSID hidden, from config. PSK from config. WPA2-PSK (WPA3-SAE where supported). Channel: fixed at 6 in v1 (`RoleParams::channel`), for the AP and for every scan, so a scan probes one channel (about 100-300 ms) instead of all 13 (up to about 3.9 s, longer than `scan_ms`). Choosing the least busy of 1/6/11 and a `network.channel` Lua key are later options.
+- SSID hidden, from config. PSK from config. WPA2-PSK (WPA3-SAE where supported). Channel: `network.channel` (0 = the default for the country, 6; section 6), for the AP and for every scan, so a scan probes one channel (about 100-300 ms) instead of all 13 (up to about 3.9 s, longer than `scan_ms`). Both units must use the same channel (a follower scans only its own): treat it like the SSID, per pair. Choosing the least busy of 1/6/11 automatically is a later option. `network.country` (ISO alpha-2, e.g. `IN`) sets the radio's regulatory domain on the ESP32 and decides which channels the config accepts: 1..11 for an empty country (world-safe), US, CA, MX and a few territories; 1..13 for other countries; 14 is never offered. The table is approximate: the driver's own regulatory table has the last word, and a code it does not know is logged and ignored.
 - ESP32: leader uses `WIFI_MODE_APSTA` (STA half is used only for election scans); follower uses `WIFI_MODE_STA`. Linux port: hostapd for the AP role, wpa_supplicant for STA (this is idea item 1/2 on a PC or Pi).
 - AP subnet selection (item 4), run only by the leader before starting the AP:
   1. Candidate list from config (default `10.<a>.<b>.0/24` with a, b derived from a hash of the SSID, then probe sequence a+1...).
@@ -108,6 +108,9 @@ return {
     avoid = { "192.168.0.0/24", "192.168.1.0/24" },
   },
 }
+-- 2.4 GHz channel and regulatory domain (both restart-only; set the same on both units):
+--   network = { country = "IN", channel = 0 }    -- country: "" (world-safe 1..11) or two letters
+--                                                -- channel: 0 = default for the country (6), or 1..13 if allowed there
 -- /etc/phone/sip.lua
 return { sip = { port = 5060, codecs = {"PCMU","PCMA"} } }   -- user: optional, see "Unit names" below
 ```

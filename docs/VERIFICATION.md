@@ -1,0 +1,91 @@
+# Hardware verification log
+
+What was checked on real boards, with which build, what was seen, and what was found and fixed. Add a
+dated entry for each session; keep the raw serial captures next to it in `docs/verification/<date>/`
+(colour codes stripped). The step numbers are those of [BUILD.md](BUILD.md) section 6. Nothing here
+is a claim about steps that are not listed as passed.
+
+## Bench
+
+| Item | Value |
+|---|---|
+| Host | macOS, `esptool` 5.7.0 from Homebrew (its own Python has pyserial); build and tests in Podman |
+| Boards | 3 x ESP32-WROOM-32 devkit (USB-C, CP2102); 2 in use so far |
+| Chip | ESP32-D0WD-V3, revision v3.1, 40 MHz crystal (Secure Boot V2 possible, see SECURITY.md) |
+| Flash | 4 MB, DIO, 40 MHz; plain firmware (no eFuse burned, flash encryption off) |
+| Parts on the bench, not wired yet | 2.8" 240x320 ILI9341 LCD with XPT2046 touch, INMP441 microphone, MAX98357A amplifier |
+
+| Board | Serial port (Mac) | Wi-Fi STA MAC | Unit name | AP BSSID (MAC + 1) |
+|---|---|---|---|---|
+| 1 | `/dev/cu.usbserial-0001` | `b8:bb:11:5a:0d:94` | `phone-5a0d94` | `b8:bb:11:5a:0d:95` |
+| 2 | `/dev/cu.usbserial-3` | `b8:bb:11:58:73:2c` | `phone-58732c` | not seen |
+
+Both CP2102 chips report USB serial `0001`; macOS numbered the second port `-3`. A board plugged in
+through a hub took several seconds to show up; check `ls /dev/cu.usb*` again before concluding it is dead.
+
+## Bring-up status (BUILD.md section 6)
+
+| # | Step | Status | Evidence |
+|---|---|---|---|
+| 1 | One board, power and boot | **Pass** (both boards) | 2026-12-15, `0.1.0-plain.51+1ae3a99.dirty`, `reset reason power-on, 0 abnormal in a row`, factory-key warning, `unit name: phone-xxxxxx` |
+| 2 | Pair key and unit names | Not done | The boards still use the factory Wi-Fi key |
+| 3 | One board becomes leader | **Pass** | `state=leader peers=0`, `SIP ready ip=10.190.155.1 port=5060` about 2 s after boot |
+| 4 | Second board joins | **Pass** (after fix F2) | Board 2: `state=follower peers=1`, `SIP ready ip=10.190.155.10`; board 1: `peers=1` |
+| 5 | mDNS discovery | **Pass** (after fix F1) | `mdns peer + name=phone-58732c.local ... role=follower` on board 1 and `... phone-5a0d94.local ... role=leader` on board 2 |
+| 6 | UI over serial (`phone_ui.py`) | Not done | |
+| 7 | A signalling call | Not done | |
+| 8 | Real hardware (buttons, LCD, battery, audio) | Not done | LCD driver for the ILI9341 module is specified (DESIGN 9a.1, PLAN 10b), not written |
+| 9 | Soak | Not done | |
+
+## 2026-12-15
+
+### Session summary
+
+Two boards flashed with the plain firmware, brought up to one leader plus one follower that discover
+each other over mDNS. Two firmware bugs found on the boards and fixed; a configurable 2.4 GHz channel
+and country added and checked with a non-default value.
+
+### Findings
+
+| ID | Symptom on the board | Cause | Fix | Verified |
+|---|---|---|---|---|
+| F1 | After `SIP ready`-stage start, the log fills with `mdns socket: SO_REUSEPORT: Protocol not available` about every 21 ms; no `mdns peer` ever | The ESP32 build reuses the Linux `MulticastSocket`; lwIP defines `SO_REUSEPORT` but does not implement it, and the code treated the failure as fatal. The failed start was also retried on every pass of the core loop | `835b73f`: skip `SO_REUSEPORT` on `ESP_PLATFORM`; retry a failed call-stack init no sooner than every 2 s | Boot log with no mDNS errors; `mdns peer` lines both ways |
+| F2 | Both boards become leader with the same address `10.190.155.1`; the second board never joins; neither leader yields (60 s watched) | A scan over all 13 channels can take up to about 3.9 s, longer than `scan_ms` (3 s). The deadline fired, the next scan began, and the first scan's late `ScanDone` was taken as the second scan's (empty) answer | `1ae3a99`: scans probe only the AP channel (about 300 ms); at the deadline the scan is stopped and no new scan starts until its `ScanDone` arrives or a 500 ms grace passes; scan start, duration and results are logged | Board 2 log: `scan done: status=0, 1 result(s) in 306 ms`, `ssid='p2p-phone-net' ch=6`, then `state=follower` |
+| F3 | `flash-esp32.sh` failed with "could not find the flash encryption counter" | BSD `sed` on macOS has no `\|` in basic regular expressions; the script also called `python3 -m esptool`, which the Homebrew install does not provide | `835b73f`: `sed -E`; use the `esptool`/`espefuse` commands when installed | Dry run and real flash on both boards |
+
+Captures: `docs/verification/2026-12-15/01-*` are the F2 failure (build `0.1.0-plain.48+eb24a06.dirty`,
+before the scan fix: both boards reach `state=leader`); the F1 error spam was seen on the first boot
+of `0.1.0-plain.34+8aa6bbc.dirty` and was not saved.
+
+### Runs with the fixed build
+
+| Capture | Config | What it shows |
+|---|---|---|
+| `03-default-config-*` | No country, no channel (defaults) | `wifi channel 6 (country -)`; board 1 leader, board 2 follower, mDNS both ways |
+| `02-country-IN-channel-11-*` | `network.country = "IN"`, `network.channel = 11` baked into `config/etc/network.lua` for this one run | `wifi:(2.4G)set country: cc=IN`; `wifi channel 11 (country IN)`; scans on `channel=11`; board 2 found the AP at `ch=11`; follower joined |
+
+The `IN`/`11` run used a temporary change of the baked-in defaults; the committed defaults are
+`country = ""` and `channel = 0`, and the boards were re-flashed with them afterwards.
+
+### Build and test evidence for these runs
+
+Podman firmware build green (`0.1.0-plain.51+1ae3a99.dirty` for the runs above; the working tree held the
+channel/country change, committed afterwards); 506 host tests passing; two-container rig passing
+(`RIG PASS`, calls in both directions with 160/160 packets). The log lines of F2 are checked by unit
+tests on the fake Wi-Fi (stale-result and stop-handshake cases in `test/role_controller_test.cpp`).
+
+### Not verified yet
+
+- A simultaneous start where both boards really become leader and the tiebreak makes one yield: in the
+  captures the boards started about 1.4 s apart, so one joined instead. Covered by unit tests only.
+- `esp_wifi_scan_stop()`: whether it posts its own `SCAN_DONE` is not documented; the controller waits
+  at most 500 ms either way. No scan overran in these runs, so this path did not run on hardware.
+- A follower whose `network.channel` differs from the leader's: its scan finds nothing and it becomes a
+  second leader. Both units need the same value (see DESIGN 5 and 6).
+- Provisioning (step 2), the UI and calls (steps 6, 7), the LCD, audio, battery, and the soak.
+
+### How to add the next entry
+
+1. Note the build id (`firmware ...` line in the boot log) and the config in effect.
+2. Save the serial capture: `sed 's/\x1b\[[0-9;]*m//g'` over the raw log into `docs/verification/<date>/`.
+3. List what passed, what was found (with cause and fix commit) and what was not checked.

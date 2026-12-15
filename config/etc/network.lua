@@ -5,6 +5,8 @@ return {
     ssid = "p2p-phone-net",
     hidden = true,
     psk = "change-me-in-factory",  -- placeholder; a key stored by scripts/provision-pair.sh (NVS) overrides it
+    country = "",                  -- two letters, e.g. "IN" or "US"; empty: world-safe channels 1..11
+    channel = 0,                   -- 2.4 GHz AP channel; 0: default for the country (6). Same on both units
     role = "auto",                 -- "auto", "leader" or "follower"
     scan_ms = 3000,
     backoff_ms = 2000,

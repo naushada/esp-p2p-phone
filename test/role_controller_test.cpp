@@ -517,6 +517,7 @@ TEST(RoleController, ParamsFromConfig) {
   n.backoff = 100ms;
   n.lostTimeout = 4000ms;
   const auto p = RoleParams::fromConfig(n, mac(3));
+  EXPECT_EQ(p.channel, 6) << "no channel configured: the default";
   EXPECT_EQ(p.ssid, "x");
   EXPECT_FALSE(p.hidden);
   EXPECT_EQ(p.maxFollowers, 3);
@@ -525,6 +526,18 @@ TEST(RoleController, ParamsFromConfig) {
   EXPECT_EQ(p.backoff, 100ms);
   EXPECT_EQ(p.lostTimeout, 4000ms);
   EXPECT_EQ(p.apMac, mac(3));
+}
+
+TEST(RoleController, ChannelFromConfigAndTheCountryDefault) {
+  config::NetworkConfig n;
+  n.country = "IN";
+  n.channel = 13;
+  EXPECT_EQ(RoleParams::fromConfig(n, mac(3)).channel, 13);
+  n.channel = 0;
+  EXPECT_EQ(RoleParams::fromConfig(n, mac(3)).channel, 6);
+  n.country = "US";
+  n.channel = 1;
+  EXPECT_EQ(RoleParams::fromConfig(n, mac(3)).channel, 1);
 }
 
 TEST(RoleController, StateNames) {

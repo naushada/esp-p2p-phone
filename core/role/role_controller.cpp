@@ -1,5 +1,7 @@
 #include "role/role_controller.h"
 
+#include "net/wifi_channels.h"
+
 #include <algorithm>
 
 namespace phone::role {
@@ -24,6 +26,7 @@ RoleParams RoleParams::fromConfig(const config::NetworkConfig& n, const hal::Mac
   p.ssid = n.ssid;
   p.psk = n.psk;
   p.hidden = n.hidden;
+  p.channel = net::resolveChannel24(n.country, n.channel);
   p.maxFollowers = n.maxFollowers;
   p.pinned = n.role;
   p.scanTimeout = n.scanTime;

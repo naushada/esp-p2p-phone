@@ -69,6 +69,35 @@ TEST(ConfigParse, FullOverride) {
   EXPECT_EQ(c.power.warnPct, 30);
 }
 
+TEST(ConfigParse, ChannelAndCountryDefaults) {
+  const auto r = parse("return {}");
+  EXPECT_EQ(r.config.network.country, "");
+  EXPECT_EQ(r.config.network.channel, 0);  // 0: the default for the country
+}
+
+TEST(ConfigParse, ChannelAndCountryAreRead) {
+  const auto r = parse(R"(return { network = { country = "IN", channel = 13 } })");
+  ASSERT_TRUE(r.ok()) << r.errors[0].toString();
+  EXPECT_EQ(r.config.network.country, "IN");
+  EXPECT_EQ(r.config.network.channel, 13);
+}
+
+TEST(ConfigParse, ChannelMustSuitTheCountry) {
+  EXPECT_TRUE(parse(R"(return { network = { country = "US", channel = 11 } })").ok());
+  EXPECT_TRUE(hasError(parse(R"(return { network = { country = "US", channel = 12 } })"), "network.channel", "not allowed in US"));
+  EXPECT_TRUE(hasError(parse(R"(return { network = { channel = 12 } })"), "network.channel", "world-safe"));
+  EXPECT_TRUE(parse(R"(return { network = { country = "IN", channel = 12 } })").ok());
+  EXPECT_TRUE(parse(R"(return { network = { channel = 0 } })").ok());
+}
+
+TEST(ConfigParse, ChannelRangeAndCountryFormatAreChecked) {
+  EXPECT_TRUE(hasError(parse(R"(return { network = { channel = 14 } })"), "network.channel", "between 0 and 13"));
+  EXPECT_TRUE(hasError(parse(R"(return { network = { channel = -1 } })"), "network.channel", "between 0 and 13"));
+  EXPECT_TRUE(hasError(parse(R"(return { network = { country = "in" } })"), "network.country", "two-letter"));
+  EXPECT_TRUE(hasError(parse(R"(return { network = { country = "IND" } })"), "network.country", "length"));
+  EXPECT_TRUE(hasError(parse(R"(return { network = { channel = "6" } })"), "network.channel", "integer"));
+}
+
 TEST(ConfigParse, RoleVariants) {
   EXPECT_EQ(parse(R"(return { network = { role = "follower" } })").config.network.role, Role::Follower);
   EXPECT_EQ(parse(R"(return { network = { role = "auto" } })").config.network.role, Role::Auto);
@@ -184,6 +213,8 @@ TEST(ConfigParse, DescribeNeverShowsThePsk) {
 TEST(ConfigParse, RestartRequiredKeys) {
   EXPECT_TRUE(requiresRestart("network.ssid"));
   EXPECT_TRUE(requiresRestart("sip.port"));
+  EXPECT_TRUE(requiresRestart("network.channel"));
+  EXPECT_TRUE(requiresRestart("network.country"));
   EXPECT_FALSE(requiresRestart("audio.jitter_max_ms"));
   EXPECT_FALSE(requiresRestart("ui.backlight_s"));
 }
