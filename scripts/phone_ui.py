@@ -7,7 +7,9 @@
 #              its USB serial port (the board's UI task mirrors itself there, ui/remote_ui.h).
 #              Needs pyserial: python3 -m pip install pyserial
 #
-#   scripts/phone_ui.py <port> [--plain]
+#   scripts/phone_ui.py <port> [--plain] [--log FILE]
+#                       --log FILE writes every line the board sends (its own log included, colour
+#                       codes removed) with the seconds since start, for a verification record
 #   scripts/phone_ui.py --cmd "<command>" [--plain]    talk to a program instead of a board: it is
 #                                                     started with the line pipes (scripts/ui-rig.sh)
 #
@@ -17,6 +19,7 @@
 #
 # --plain skips the curses screen and reads the same keys as lines on stdin (for scripts and tests).
 # ---------------------------------------------------------------------------
+import re
 import shlex
 import subprocess
 import sys
@@ -71,7 +74,7 @@ class ProcIO:
 class Link:
     """Serial side: parses the board's UI lines, sends keys and commands."""
 
-    def __init__(self, port=None, command=None):
+    def __init__(self, port=None, command=None, log_path=None):
         self.ser = ProcIO(command) if command else serial.Serial(port, 115200, timeout=0.2)
         self.lock = threading.Lock()
         self.rows = ["waiting for the board", "", ""]
@@ -80,6 +83,8 @@ class Link:
         self.logs = []       # everything else (the board's log)
         self.running = True
         self.on_change = lambda: None
+        self.rawlog = open(log_path, "w", encoding="ascii", errors="replace") if log_path else None
+        self.t0 = time.time()
 
     def start(self):
         threading.Thread(target=self._read, daemon=True).start()
@@ -99,6 +104,9 @@ class Link:
                 self.running = False
                 break
             if raw:
+                if self.rawlog:
+                    self.rawlog.write("%7.2f %s\n" % (time.time() - self.t0, re.sub(r"\x1b\[[0-9;]*m", "", raw)))
+                    self.rawlog.flush()
                 self.handle(raw)
                 self.on_change()
 
@@ -225,10 +233,11 @@ def run_curses(link):
 
 
 def main(argv):
+    log_path = argv[argv.index("--log") + 1] if "--log" in argv and argv.index("--log") + 1 < len(argv) else None
     if len(argv) >= 3 and argv[1] == "--cmd":
-        link = Link(command=argv[2])
+        link = Link(command=argv[2], log_path=log_path)
     elif len(argv) >= 2 and not argv[1].startswith("-"):
-        link = Link(port=argv[1])
+        link = Link(port=argv[1], log_path=log_path)
     else:
         sys.exit(__doc__)
     link.start()
@@ -236,6 +245,8 @@ def main(argv):
         (run_plain if "--plain" in argv else run_curses)(link)
     finally:
         link.running = False
+        if link.rawlog:
+            link.rawlog.close()
         try:
             link.ser.close()
         except Exception:

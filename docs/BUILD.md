@@ -260,7 +260,8 @@ The window shows the screen as the LCD would draw it, the last core events (`INC
 `ENDED` ...) and the board's own log underneath, so it replaces `miniterm` (5.6): only one program can
 hold the port at a time. Opening the port resets most boards, so you see a fresh boot.
 `scripts/phone_ui.py $PORT --plain` prints the same as text lines and reads the same keys from stdin,
-for scripts.
+for scripts. `--log FILE` also writes every line the board sends (its own log included) with a time stamp,
+to keep as a verification record (docs/VERIFICATION.md).
 
 This runs the real `UiController` (long-press, volume, ignore window, low-battery policy), so what you
 see is what the LCD will show. The formats are in `ui/remote_ui.h`. If an LCD is wired later it works

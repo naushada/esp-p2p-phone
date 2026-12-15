@@ -1,0 +1,85 @@
+   0.5 B2 SCREEN | waiting for the board |                       |                       |
+   0.5 B1 SCREEN | waiting for the board |                       |                       |
+   0.6 B2 SCREEN | Connected         --% | Ready                 | Press CALL            | (backlight off)
+   0.6 B1 SCREEN | Connected         --% | Ready                 | Press CALL            | (backlight off)
+  22.0 ## --- scenario 1: B1 calls, B2 answers, B1 hangs up
+  22.0 ## B1 presses 'c'  (call)
+  22.0 B1 SCREEN | Connected         --% | Ready                 | Press CALL            |
+  22.2 B1 SCREEN | Connected         --% | Calling               |                       |
+  22.2 B1 EVENT  | RINGING
+  22.2 B2 SCREEN | Connected         --% | Ringing               | phone-5a0d94          |
+  22.2 B2 EVENT  | INCOMING sip:phone-5a0d94@10.190.155.1:5060
+  25.0 ## B2 presses 'c'  (answer)
+  25.2 B2 SCREEN | Connected         --% | In call               | phone-5a0d94     0:00 |
+  25.2 B2 EVENT  | CONNECTED
+  25.2 B1 SCREEN | Connected         --% | In call               | 0:00                  |
+  25.2 B1 EVENT  | CONNECTED
+  26.2 B2 SCREEN | Connected         --% | In call               | phone-5a0d94     0:01 |
+  26.2 B1 SCREEN | Connected         --% | In call               | 0:01                  |
+  27.2 B2 SCREEN | Connected         --% | In call               | phone-5a0d94     0:02 |
+  27.2 B1 SCREEN | Connected         --% | In call               | 0:02                  |
+  28.2 B2 SCREEN | Connected         --% | In call               | phone-5a0d94     0:03 |
+  28.2 B1 SCREEN | Connected         --% | In call               | 0:03                  |
+  29.2 B2 SCREEN | Connected         --% | In call               | phone-5a0d94     0:04 |
+  29.2 B1 SCREEN | Connected         --% | In call               | 0:04                  |
+  30.2 B2 SCREEN | Connected         --% | In call               | phone-5a0d94     0:05 |
+  30.2 B1 SCREEN | Connected         --% | In call               | 0:05                  |
+  31.0 ## B1 presses 'e'  (hang up)
+  31.2 B2 SCREEN | Connected         --% | Ended                 | peer hung up          |
+  31.2 B2 EVENT  | ENDED peer hung up
+  31.2 B1 SCREEN | Connected         --% | Ended                 | finished              |
+  31.2 B1 EVENT  | ENDED finished
+  34.2 B2 SCREEN | Connected         --% | Ready                 | Press CALL            |
+  34.2 B1 SCREEN | Connected         --% | Ready                 | Press CALL            |
+  35.0 ## --- scenario 2: B1 calls then cancels before answer
+  35.0 ## B1 presses 'c'  (call)
+  35.2 B1 EVENT  | RINGING
+  35.2 B2 SCREEN | Connected         --% | Ringing               | phone-5a0d94          |
+  35.2 B2 EVENT  | INCOMING sip:phone-5a0d94@10.190.155.1:5060
+  35.2 B1 SCREEN | Connected         --% | Calling               |                       |
+  37.5 ## B1 presses 'e'  (cancel)
+  37.7 B2 SCREEN | Connected         --% | Ended                 | cancelled             |
+  37.7 B2 EVENT  | ENDED cancelled
+  37.7 B1 SCREEN | Connected         --% | Ended                 | finished              |
+  37.7 B1 EVENT  | ENDED finished
+  40.7 B2 SCREEN | Connected         --% | Ready                 | Press CALL            |
+  40.7 B1 SCREEN | Connected         --% | Ready                 | Press CALL            |
+  41.5 ## --- scenario 3: B1 calls, B2 declines
+  41.5 ## B1 presses 'c'  (call)
+  41.7 B1 SCREEN | Connected         --% | Calling               |                       |
+  41.7 B1 EVENT  | RINGING
+  41.7 B2 SCREEN | Connected         --% | Ringing               | phone-5a0d94          |
+  41.7 B2 EVENT  | INCOMING sip:phone-5a0d94@10.190.155.1:5060
+  44.0 ## B2 presses 'e'  (decline)
+  44.1 B1 EVENT  | ENDED declined
+  44.2 B2 SCREEN | Connected         --% | Ended                 | finished              |
+  44.2 B2 EVENT  | ENDED finished
+  44.2 B1 SCREEN | Connected         --% | Ended                 | declined              |
+  47.2 B2 SCREEN | Connected         --% | Ready                 | Press CALL            |
+  47.2 B1 SCREEN | Connected         --% | Ready                 | Press CALL            |
+  48.0 ## --- scenario 4: B2 calls, B1 answers, B2 hangs up
+  48.0 ## B2 presses 'c'  (call)
+  48.2 B1 SCREEN | Connected         --% | Ringing               | phone-58732c          |
+  48.2 B1 EVENT  | INCOMING sip:phone-58732c@10.190.155.10:5060
+  48.2 B2 SCREEN | Connected         --% | Calling               |                       |
+  48.2 B2 EVENT  | RINGING
+  51.0 ## B1 presses 'c'  (answer)
+  51.2 B2 EVENT  | CONNECTED
+  51.2 B1 SCREEN | Connected         --% | In call               | phone-58732c     0:00 |
+  51.2 B1 EVENT  | CONNECTED
+  51.2 B2 SCREEN | Connected         --% | In call               | 0:00                  |
+  52.2 B2 SCREEN | Connected         --% | In call               | 0:01                  |
+  52.2 B1 SCREEN | Connected         --% | In call               | phone-58732c     0:01 |
+  53.2 B1 SCREEN | Connected         --% | In call               | phone-58732c     0:02 |
+  53.2 B2 SCREEN | Connected         --% | In call               | 0:02                  |
+  54.2 B2 SCREEN | Connected         --% | In call               | 0:03                  |
+  54.2 B1 SCREEN | Connected         --% | In call               | phone-58732c     0:03 |
+  55.2 B1 SCREEN | Connected         --% | In call               | phone-58732c     0:04 |
+  55.2 B2 SCREEN | Connected         --% | In call               | 0:04                  |
+  56.0 ## B2 presses 'e'  (hang up)
+  56.2 B1 SCREEN | Connected         --% | Ended                 | peer hung up          |
+  56.2 B1 EVENT  | ENDED peer hung up
+  56.2 B2 SCREEN | Connected         --% | Ended                 | finished              |
+  56.2 B2 EVENT  | ENDED finished
+  59.2 B1 SCREEN | Connected         --% | Ready                 | Press CALL            |
+  59.2 B2 SCREEN | Connected         --% | Ready                 | Press CALL            |

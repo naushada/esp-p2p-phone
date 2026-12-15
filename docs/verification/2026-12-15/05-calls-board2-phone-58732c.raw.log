@@ -1,0 +1,150 @@
+   0.11 I (466) esp_image: segment 4: paddr=00109714 vaddr=3ffb2cac size=0133ch (  4924) load
+   0.12 I (468) esp_image: segment 5: paddr=0010aa58 vaddr=40080000 size=1847ch ( 99452) load
+   0.16 I (520) boot: Loaded app from partition at offset 0x10000
+   0.16 I (520) boot: Disabling RNG early entropy source...
+   0.17 I (530) cpu_start: Multicore app
+   0.18 I (539) cpu_start: Pro cpu start user code
+   0.18 I (539) cpu_start: cpu freq: 160000000 Hz
+   0.19 I (539) app_init: Application information:
+   0.19 I (539) app_init: Project name:     esp_p2p_phone
+   0.20 I (543) app_init: App version:      0.1.0-plain.51+1ae3a99.dirty
+   0.20 I (549) app_init: Compile time:     Dec 15 2026 10:07:49
+   0.21 I (554) app_init: ELF file SHA256:  9ce7af0f0...
+   0.21 I (558) app_init: ESP-IDF:          v5.4
+   0.21 I (562) efuse_init: Min chip rev:     v0.0
+   0.22 I (566) efuse_init: Max chip rev:     v3.99
+   0.22 I (570) efuse_init: Chip rev:         v3.1
+   0.23 I (574) heap_init: Initializing. RAM available for dynamic allocation:
+   0.23 I (580) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+   0.24 I (585) heap_init: At 3FFBB780 len 00024880 (146 KiB): DRAM
+   0.24 I (590) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+   0.25 I (596) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+   0.25 I (601) heap_init: At 4009847C len 00007B84 (30 KiB): IRAM
+   0.26 I (608) spi_flash: detected chip: generic
+   0.26 I (610) spi_flash: flash io: dio
+   0.26 I (615) main_task: Started on CPU0
+   0.27 I (617) main_task: Calling app_main()
+   0.27 I (620) phone: firmware 0.1.0-plain.51+1ae3a99.dirty
+   0.28 I (624) phone: boot: reset reason power-on, 0 abnormal in a row
+   0.38 I (738) phone: pair key loaded from the secure store
+   0.39 I (741) gpio: GPIO[4]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0
+   0.39 I (742) wifi:wifi driver task: 3ffc9244, prio:23, stack:6656, core=0
+   0.40 I (743) gpio: GPIO[16]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0
+   0.41 I (751) wifi:I (755) gpio: GPIO[22]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0
+   0.42 wifi firmware version: 48ea317a7
+   0.42 I (766) gpio: GPIO[21]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0
+   0.43 I (767) wifi:wifi certification version: v7.0
+   0.43 I (776) gpio: GPIO[19]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0
+   0.44 I (780) wifi:config NVS flash: enabled
+   0.44 I (791) wifi:config nano formatting: disabled
+   0.45 I (796) wifi:Init data frame dynamic rx buffer num: 32
+   0.45 I (801) wifi:Init static rx mgmt buffer num: 5
+   0.46 I (805) wifi:Init management short buffer num: 32
+   0.46 I (809) wifi:Init dynamic tx buffer num: 32
+   0.46 I (813) wifi:Init static rx buffer size: 1600
+   0.47 I (817) wifi:Init static rx buffer num: 10
+   0.47 I (821) wifi:Init dynamic rx buffer num: 32
+   0.48 I (826) wifi_init: rx ba win: 6
+   0.48 I (828) wifi_init: accept mbox: 6
+   0.48 I (831) wifi_init: tcpip mbox: 32
+   0.48 I (834) wifi_init: udp mbox: 6
+   0.49 I (836) wifi_init: tcp mbox: 6
+   0.49 I (839) wifi_init: tcp tx win: 5760
+   0.49 I (842) wifi_init: tcp rx win: 5760
+   0.50 I (846) wifi_init: tcp mss: 1440
+   0.50 I (849) wifi_init: WiFi IRAM OP enabled
+   0.50 I (852) wifi_init: WiFi RX IRAM OP enabled
+   0.51 I (856) wifi:Set ps type: 0, coexist: 0
+   0.51 I (860) phy_init: phy_version 4840,02e0d70,Sep  2 2024,19:39:07
+   0.59 I (946) wifi:mode : sta (b8:bb:11:58:73:2c)
+   0.59 I (947) wifi:enable tsf
+   0.59 I (949) phone: mac b8:bb:11:58:73:2c
+   0.60 I (950) phone: wifi channel 6 (country -)
+   0.60 I (951) phone: unit name: phone-58732c
+   0.60 I (953) wifi: scan start: ssid='p2p-phone-net' channel=6
+   0.61 I (958) lcd: ST7789 ready
+   0.61 UI-BACKLIGHT on
+   0.61 I (962) phone: state=scanning peers=0
+   0.61 I (752) main_task: Returned from app_main()
+   0.62 UI-SCREEN Starting...||
+   0.62 UI-SCREEN Starting...||
+   0.62 UI-BACKLIGHT on
+   0.62 UI-EVT HELLO 1
+   0.63 UI-SCREEN Searching         --%|No link|
+   0.90 I (1264) wifi: scan done: status=0, 0 result(s) in 311 ms
+   0.91 I (1269) phone: state=backoff peers=0
+   2.87 I (3234) wifi: scan start: ssid='p2p-phone-net' channel=6
+   2.88 I (3238) phone: state=scanning peers=0
+   3.18 I (3540) wifi: scan done: status=0, 1 result(s) in 306 ms
+   3.19 I (3541) wifi:   ssid='p2p-phone-net' ch=6 rssi=-37 bssid=b8:bb:11:5a:0d:95
+   3.19 I (3547) phone: state=connecting peers=0
+   5.86 I (6218) wifi:new:<6,1>, old:<1,0>, ap:<255,255>, sta:<6,1>, prof:1, snd_ch_cfg:0x0
+   5.86 I (6220) wifi:state: init -> auth (0xb0)
+   5.87 I (6230) wifi:state: auth -> assoc (0x0)
+   5.88 I (6245) wifi:state: assoc -> run (0x10)
+   5.91 I (6264) wifi:connected with p2p-phone-net, aid = 1, channel 6, 40U, bssid = b8:bb:11:5a:0d:95
+   5.91 I (6265) wifi:security: WPA2-PSK, phy: bgn, rssi: -38
+   5.92 I (6267) wifi:pm start, type: 0
+   5.92 I (6270) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+   5.93 I (6284) phone: state=follower peers=1
+   5.97 I (6326) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+   6.97 I (7325) esp_netif_handlers: sta ip: 10.190.155.10, mask: 255.255.255.0, gw: 10.190.155.1
+   6.98 I (7344) phone: SIP ready ip=10.190.155.10 port=5060
+   6.99 UI-EVT HELLO 1
+   6.99 UI-EVT LINK connected 1
+   7.00 UI-SCREEN Connected         --%|Ready|Press CALL
+   7.00 UI-EVT PEERS
+   7.03 I (7388) phone: mdns peer + name=phone-5a0d94.local user=phone-5a0d94 ip=10.190.155.1 port=5060 role=leader
+   7.04 UI-EVT PEERS phone-5a0d94=sip:phone-5a0d94@10.190.155.1:5060
+  10.60 UI-BACKLIGHT off
+  22.07 I (22430) wifi:<ba-add>idx:0 (ifx:0, b8:bb:11:5a:0d:95), tid:0, ssn:0, winSize:64
+  22.12 UI-EVT INCOMING sip:phone-5a0d94@10.190.155.1:5060
+  22.12 UI-BACKLIGHT on
+  22.13 UI-SCREEN Connected         --%|Ringing|phone-5a0d94
+  24.97 UI-BACKLIGHT on
+  25.04 UI-BACKLIGHT on
+  25.06 UI-EVT CONNECTED
+  25.07 UI-SCREEN Connected         --%|In call|phone-5a0d94     0:00
+  26.08 UI-SCREEN Connected         --%|In call|phone-5a0d94     0:01
+  27.08 UI-SCREEN Connected         --%|In call|phone-5a0d94     0:02
+  28.08 UI-SCREEN Connected         --%|In call|phone-5a0d94     0:03
+  29.08 UI-SCREEN Connected         --%|In call|phone-5a0d94     0:04
+  30.08 UI-SCREEN Connected         --%|In call|phone-5a0d94     0:05
+  31.08 UI-SCREEN Connected         --%|In call|phone-5a0d94     0:06
+  31.10 UI-EVT ENDED peer hung up
+  31.10 UI-BACKLIGHT on
+  31.11 UI-SCREEN Connected         --%|Ended|peer hung up
+  34.11 UI-SCREEN Connected         --%|Ready|Press CALL
+  35.12 UI-EVT INCOMING sip:phone-5a0d94@10.190.155.1:5060
+  35.12 UI-BACKLIGHT on
+  35.12 UI-SCREEN Connected         --%|Ringing|phone-5a0d94
+  37.59 UI-EVT ENDED cancelled
+  37.59 UI-BACKLIGHT on
+  37.60 UI-SCREEN Connected         --%|Ended|cancelled
+  40.60 UI-SCREEN Connected         --%|Ready|Press CALL
+  41.61 UI-EVT INCOMING sip:phone-5a0d94@10.190.155.1:5060
+  41.62 UI-BACKLIGHT on
+  41.62 UI-SCREEN Connected         --%|Ringing|phone-5a0d94
+  43.98 UI-BACKLIGHT on
+  44.07 UI-BACKLIGHT on
+  44.10 UI-EVT ENDED finished
+  44.10 UI-BACKLIGHT on
+  44.11 UI-SCREEN Connected         --%|Ended|finished
+  47.11 UI-SCREEN Connected         --%|Ready|Press CALL
+  47.99 UI-BACKLIGHT on
+  48.07 UI-BACKLIGHT on
+  48.11 UI-EVT RINGING
+  48.12 UI-SCREEN Connected         --%|Calling|
+  51.11 UI-EVT CONNECTED
+  51.12 UI-SCREEN Connected         --%|In call|0:00
+  52.13 UI-SCREEN Connected         --%|In call|0:01
+  53.13 UI-SCREEN Connected         --%|In call|0:02
+  54.13 UI-SCREEN Connected         --%|In call|0:03
+  55.13 UI-SCREEN Connected         --%|In call|0:04
+  56.00 UI-BACKLIGHT on
+  56.08 UI-BACKLIGHT on
+  56.13 UI-SCREEN Connected         --%|In call|0:05
+  56.16 UI-EVT ENDED finished
+  56.16 UI-BACKLIGHT on
+  56.17 UI-SCREEN Connected         --%|Ended|finished
+  59.17 UI-SCREEN Connected         --%|Ready|Press CALL

@@ -32,8 +32,8 @@ through a hub took several seconds to show up; check `ls /dev/cu.usb*` again bef
 | 3 | One board becomes leader | **Pass** | `state=leader peers=0`, `SIP ready ip=10.190.155.1 port=5060` about 2 s after boot |
 | 4 | Second board joins | **Pass** (after fix F2) | Board 2: `state=follower peers=1`, `SIP ready ip=10.190.155.10`; board 1: `peers=1` |
 | 5 | mDNS discovery | **Pass** (after fix F1) | `mdns peer + name=phone-58732c.local ... role=follower` on board 1 and `... phone-5a0d94.local ... role=leader` on board 2 |
-| 6 | UI over serial (`phone_ui.py`) | Not done | |
-| 7 | A signalling call | Not done | |
+| 6 | UI over serial (`phone_ui.py`) | **Pass** (both boards) | `Connected --%` / `Ready` / `Press CALL` on both after boot (`--%`: no battery wired); `PEERS phone-xxxxxx=sip:...` event on each board (`05-*`) |
+| 7 | A signalling call | **Pass** for four scenarios (see below); busy not tested | Ringing, In call with a running timer, Ended, back to Ready; no audio parts wired (`05-*`) |
 | 8 | Real hardware (buttons, LCD, battery, audio) | Not done | LCD driver for the ILI9341 module is specified (DESIGN 9a.1, PLAN 10b), not written |
 | 9 | Soak | Not done | |
 
@@ -80,6 +80,35 @@ because that is the Python with pyserial on this Mac. No unit names were set, so
 in the secure flavor); it has to be sent again after `erase_flash`. Not checked: that a board with a
 different key is refused (a third board is available for that).
 
+### Serial UI and calls (steps 6 and 7)
+
+Driven with `scripts/verify-calls.py` (which resets both boards, opens `phone_ui.py --plain` on each, sends
+the key presses at fixed times, and records a transcript plus each board's raw serial log). Build
+`0.1.0-plain.51+1ae3a99.dirty`, pair key set, defaults (channel 6), no audio parts, no LCD, no battery.
+The same four scenarios were run three times (the first through a throwaway copy of the same driver) with
+the same result each time; `05-calls-transcript.log` and the two `05-calls-*.raw.log` files are the third
+run, `05-calls-transcript-first-run.log` the first.
+
+| Scenario | Caller screen / event | Callee screen / event | Result |
+|---|---|---|---|
+| 1. B1 calls, B2 answers after 3 s, B1 hangs up after 6 s | `Calling`, then `In call 0:00 ... 0:05`, then `Ended / finished`, then `Ready` | `Ringing / phone-5a0d94`, then `In call / phone-5a0d94 0:00 ...`, then `Ended / peer hung up`, then `Ready` | Pass |
+| 2. B1 calls, cancels after 2.5 s | `Calling`, `Ended / finished` | `Ringing`, then `Ended / cancelled` | Pass |
+| 3. B1 calls, B2 declines after 2.5 s | `Calling`, `Ended / declined` | `Ringing`, `Ended / finished` | Pass |
+| 4. B2 calls, B1 answers, B2 hangs up (the other direction) | as scenario 1, roles swapped | as scenario 1, roles swapped | Pass |
+
+Both screens return to `Ready / Press CALL` about 3 s after every call. The call set-up worked with no
+microphone or speaker wired, so BUILD.md section 6 step 7's "wire the audio first" caveat did not apply here.
+
+Observations (not failures, not investigated):
+- The firmware does not log SIP messages: the raw logs hold the boot log, Wi-Fi scan lines and the `UI-EVT`
+  / `UI-SCREEN` lines only. A SIP trace would need extra logging in the firmware.
+- While `Calling` the caller's third row is empty, and during `In call` it shows only the timer; the
+  callee's rows show the caller's name. Decide whether the caller should show the callee's name too.
+- One earlier run of the driver (no reset at port open) began with about 5,800 repeated, truncated
+  `... result(s) in 303 ms` fragments within 0.5 s, faster than a 115200 baud line can carry, so a reading
+  artifact of that run and not board output. It was not reproduced in three later runs with an explicit
+  reset first, and that capture was discarded; the cause is unknown.
+
 ### Build and test evidence for these runs
 
 Podman firmware build green (`0.1.0-plain.51+1ae3a99.dirty` for the runs above; the working tree held the
@@ -95,7 +124,7 @@ tests on the fake Wi-Fi (stale-result and stop-handshake cases in `test/role_con
   at most 500 ms either way. No scan overran in these runs, so this path did not run on hardware.
 - A follower whose `network.channel` differs from the leader's: its scan finds nothing and it becomes a
   second leader. Both units need the same value (see DESIGN 5 and 6).
-- Unit names, a negative key test (a board with another key must not join), the UI and calls (steps 6, 7), the LCD, audio, battery, and the soak.
+- Unit names, a negative key test (a board with another key must not join), a call to a unit already in a call (busy, needs a third unit), volume holds, the LCD, audio, battery, and the soak.
 
 ### How to add the next entry
 
