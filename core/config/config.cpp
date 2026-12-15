@@ -203,7 +203,7 @@ ParseResult parseConfig(const Value& root) {
     addError(errors, "", "must be a table");
     return result;
   }
-  static const std::set<std::string> kSections{"network", "sip", "call", "audio", "ui", "power", "log"};
+  static const std::set<std::string> kSections{"network", "sip", "call", "audio", "ui", "power", "log", "display"};
   for (const auto& key : root.keys()) {
     if (kSections.count(key) == 0) addError(errors, key, "unknown section");
   }
@@ -294,6 +294,12 @@ ParseResult parseConfig(const Value& root) {
     r.rejectUnknown();
   }
   {
+    Reader r(root.find("display"), "display", errors);
+    const std::size_t drv = r.choice("driver", {"st7789", "ili9341", "none"}, 0);
+    c.display.driver = drv == 1 ? DisplayDriver::Ili9341 : (drv == 2 ? DisplayDriver::None : DisplayDriver::St7789);
+    r.rejectUnknown();
+  }
+  {
     Reader r(root.find("log"), "log", errors);
     c.log.sipTrace = r.boolean("sip_trace", c.log.sipTrace);
     c.log.sipHex = r.boolean("sip_hex", c.log.sipHex);
@@ -314,7 +320,7 @@ ParseResult parseConfig(const Value& root) {
 bool requiresRestart(std::string_view path) {
   static constexpr std::string_view kKeys[] = {"network.ssid",  "network.psk",           "network.hidden",
                                                "network.role",  "network.max_followers", "network.country",
-                                               "network.channel", "sip.port", "log.sip_trace", "log.sip_hex"};
+                                               "network.channel", "sip.port", "log.sip_trace", "log.sip_hex", "display.driver"};
   for (auto k : kKeys) {
     if (path == k) return true;
   }
@@ -348,6 +354,8 @@ std::string describe(const Config& c) {
          " press_ignore_ms=" + std::to_string(c.ui.pressIgnore.count()) +
          " hold_ms=" + std::to_string(c.ui.holdTime.count()) +
          " hold_repeat_ms=" + std::to_string(c.ui.holdRepeat.count()) + "\n";
+  out += std::string("display.driver=") + (c.display.driver == DisplayDriver::Ili9341 ? "ili9341" : (c.display.driver == DisplayDriver::None ? "none" : "st7789")) + "\n";
+  out += std::string("log.sip_trace=") + (c.log.sipTrace ? "true" : "false") + " sip_hex=" + (c.log.sipHex ? "true" : "false") + "\n";
   out += "power.warn_pct=" + std::to_string(c.power.warnPct) + " shutdown_pct=" + std::to_string(c.power.shutdownPct) + "\n";
   return out;
 }

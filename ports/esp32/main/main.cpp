@@ -73,6 +73,7 @@ phone::hal::ThreadLinePair gLines;
 // UI-side settings, written by the core task when the config changes and read by the UI task.
 std::mutex gUiMutex;
 phone::config::UiConfig gUiConfig;
+phone::config::DisplayConfig gDisplayConfig;
 phone::config::PowerConfig gPowerConfig;
 std::atomic<unsigned> gUiVersion{0};
 std::atomic<bool> gConfigReady{false};
@@ -245,6 +246,7 @@ void coreTask(void*) {
   {
     std::lock_guard<std::mutex> lock(gUiMutex);
     gUiConfig = cfg.ui;
+    gDisplayConfig = cfg.display;
     gPowerConfig = cfg.power;
   }
   gConfigReady = true;
@@ -388,8 +390,13 @@ void uiTask(void*) {
   esp::EspInput input(gClock);
   input.init();
   esp::EspDisplay display;
-  const bool lcdOk = display.init();
-  if (!lcdOk) ESP_LOGW(TAG, "no LCD (display init failed): the screen is mirrored to the serial UI only");
+  config::DisplayConfig displayCfg;
+  {
+    std::lock_guard<std::mutex> lock(gUiMutex);
+    displayCfg = gDisplayConfig;
+  }
+  const bool lcdOk = display.init(displayCfg.driver);
+  if (!lcdOk) ESP_LOGW(TAG, "no LCD (display.driver none or init failed): the screen is mirrored to the serial UI only");
   esp::EspPower power;
   if (!power.init()) ESP_LOGE(TAG, "battery ADC init failed");
   config::UiConfig uiCfg;

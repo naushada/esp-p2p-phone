@@ -76,6 +76,14 @@ struct PowerConfig {
   bool operator==(const PowerConfig&) const = default;
 };
 
+// Which LCD panel is fitted (DESIGN 9a.1). The panel is created once at boot, so the key is restart-only.
+enum class DisplayDriver { St7789, Ili9341, None };
+
+struct DisplayConfig {
+  DisplayDriver driver{DisplayDriver::St7789};
+  bool operator==(const DisplayConfig&) const = default;
+};
+
 struct LogConfig {
   bool sipTrace{false};  // one log line per SIP message sent or received (text, one line)
   bool sipHex{false};    // add the exact bytes as hex (unmasked), so a call can be replayed
@@ -89,6 +97,7 @@ struct Config {
   AudioConfig audio;
   UiConfig ui;
   PowerConfig power;
+  DisplayConfig display;
   LogConfig log;
   bool operator==(const Config&) const = default;
 };

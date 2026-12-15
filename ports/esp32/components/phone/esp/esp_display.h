@@ -1,25 +1,30 @@
 // ---------------------------------------------------------------------------
 // File:        ports/esp32/components/phone/esp/esp_display.h
 // Created:     2026-12-14
-// Description: hal::Display on a 240x240 ST7789 SPI LCD (esp_lcd). Each status
-//              row is rendered with the 5x7 font at 2x into a one-row RGB565
-//              band and pushed to the panel; the backlight is a plain GPIO.
+// Description: hal::Display on the SPI LCD chosen by the Lua key display.driver (DESIGN 9a.1).
+//              Owns the panel (St7789Panel or Ili9341Panel), the text renderer on top of it and
+//              the backlight GPIO. init() returns false for driver "none" and when the panel
+//              fails, and the screen is then mirrored to the serial UI only.
 // ---------------------------------------------------------------------------
 #pragma once
-#include "esp_lcd_panel_io.h"
-#include "esp_lcd_panel_ops.h"
+#include <memory>
+
+#include "config/config.h"
 #include "hal/ui.h"
+#include "panel.h"
+#include "text_screen.h"
 
 namespace phone::esp {
 
 class EspDisplay final : public hal::Display {
  public:
-  bool init();
+  bool init(config::DisplayDriver driver);
   void show(const std::vector<std::string>& rows) override;
   void setBacklight(bool on) override;
 
  private:
-  esp_lcd_panel_handle_t panel_{nullptr};
+  std::unique_ptr<Panel> panel_;
+  std::unique_ptr<TextScreen> screen_;
 };
 
 }  // namespace phone::esp

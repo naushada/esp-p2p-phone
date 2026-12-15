@@ -5,6 +5,8 @@ add_executable(phone_tests
   hal_wifi_test.cpp
   wifi_channels_test.cpp
   sip_trace_test.cpp
+  text_screen_test.cpp
+  ../ports/esp32/components/phone/esp/text_screen.cpp
   hal_misc_test.cpp
   config_value_test.cpp
   config_lua_test.cpp

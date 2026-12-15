@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "config/config.h"
+#include "config/config_diff.h"
 #include "config/lua_loader.h"
 
 using namespace phone::config;
@@ -96,6 +97,29 @@ TEST(ConfigParse, ChannelRangeAndCountryFormatAreChecked) {
   EXPECT_TRUE(hasError(parse(R"(return { network = { country = "in" } })"), "network.country", "two-letter"));
   EXPECT_TRUE(hasError(parse(R"(return { network = { country = "IND" } })"), "network.country", "length"));
   EXPECT_TRUE(hasError(parse(R"(return { network = { channel = "6" } })"), "network.channel", "integer"));
+}
+
+TEST(ConfigParse, DisplayDriverDefaultsToSt7789AndAcceptsTheThreeNames) {
+  EXPECT_EQ(parse("return {}").config.display.driver, DisplayDriver::St7789);
+  EXPECT_EQ(parse("return { display = { driver = \"st7789\" } }").config.display.driver, DisplayDriver::St7789);
+  EXPECT_EQ(parse("return { display = { driver = \"ili9341\" } }").config.display.driver, DisplayDriver::Ili9341);
+  EXPECT_EQ(parse("return { display = { driver = \"none\" } }").config.display.driver, DisplayDriver::None);
+}
+
+TEST(ConfigParse, UnknownDisplayDriverRejectsTheWholeFile) {
+  const auto r = parse("return { display = { driver = \"ili9342\" }, ui = { backlight_s = 5 } }");
+  EXPECT_FALSE(r.ok());
+  EXPECT_TRUE(hasError(r, "display.driver", "must be one of"));
+  EXPECT_FALSE(hasError(parse("return { display = { driver = \"none\" } }"), "display", ""));
+  EXPECT_TRUE(hasError(parse("return { display = { width = 240 } }"), "display.width", "unknown key"));
+}
+
+TEST(ConfigParse, DisplayDriverNeedsARestartAndIsKept) {
+  EXPECT_TRUE(requiresRestart("display.driver"));
+  Config running, wanted;
+  wanted.display.driver = DisplayDriver::Ili9341;
+  EXPECT_EQ(changedPaths(running, wanted), std::vector<std::string>{"display.driver"});
+  EXPECT_EQ(applyKeepingRestartKeys(running, wanted).display.driver, DisplayDriver::St7789);
 }
 
 TEST(ConfigParse, LogSectionDefaultsOffAndIsRead) {
