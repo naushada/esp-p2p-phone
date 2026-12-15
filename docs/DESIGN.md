@@ -149,7 +149,7 @@ Watching `/runtime/config`:
 
 - RTP over UDP, 20 ms frames, 8 kHz G.711; adaptive jitter buffer (min 40 ms, max 200 ms); PLC by repeating last frame.
 - `AudioIo` HAL: capture/playback callbacks at 8 kHz mono 16-bit; fakes: tone generator, file recorder, loopback.
-- ESP32: I2S, DMA ring, a task pinned to the core that does not run Wi-Fi where possible; QoS: DSCP EF set on RTP, WMM voice AC on the AP.
+- ESP32: I2S with a DMA ring (4 buffers of 20 ms per direction); QoS: DSCP EF set on RTP, WMM voice AC on the AP. The intended dedicated audio task pinned to the core that does not run Wi-Fi is **not built yet**: see the known risk below.
 - Metrics (loss, jitter, late frames) are exported on the bus and used by the container tests as pass/fail thresholds.
 
 ## 9a. User interface and power
@@ -301,6 +301,15 @@ follower so it survives a leader change; it needs mDNS name-conflict handling fi
 | Integration (container) | compose: leader, follower, follower2 | election, IP plan, mDNS, call, tone with loss/latency thresholds, reload of config while running, leader kill and re-election |
 | Interop | `stun` softphone container | call both directions |
 | Hardware | checklist script | Wi-Fi join time, call quality, 24 h soak |
+
+### Known risk: audio shares the core task
+
+Today the ESP32 build has three tasks (`core`, `ui`, `provision`), all created with `xTaskCreate`, so none is pinned to a CPU. There is **no separate audio task**: `MediaSession::tick()` (capture, RTP send, playout) and the ring tone run inside `coreTask`, in the same loop as SIP, mDNS, the role controller and config reloads.
+
+- **What protects audio now.** The loop sleeps at most 20 ms and wakes earlier for the next 20 ms frame. The I2S DMA ring holds about 80 ms per direction (4 x 160 samples), and a stall of more than ten frame times resets the media timer instead of sending a burst.
+- **The risk.** Anything in the loop that takes longer than the DMA ring can cover (roughly 80 ms) makes a gap in the call: a Lua config reload, NVS or flash writes, or a burst of SIP or mDNS work. Wi-Fi events run on the driver's own task and may compete for the same core, because the core task has no affinity.
+- **Not measured.** Loop iteration time on the real chip is unknown; nothing here has run on hardware.
+- **Mitigation if needed (Phase 11, after step 8 of BUILD.md section 6 and the soak test).** First measure the worst loop time and count audio gaps. Then, in order: shorten or defer the slow work in the loop; pin `coreTask` to the non-Wi-Fi core with `xTaskCreatePinnedToCore`; or move `MediaSession` into its own task on that core. The last one is a real design change: the call manager, UA and audio task would exchange events through queues (as the Wi-Fi event queue does), and the portable core must stay free of thread code.
 
 Build/test always through the container (Podman first, then Docker), never on the macOS host.
 
