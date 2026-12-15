@@ -68,6 +68,97 @@ Selected with Lua `display.driver = "ili9341"` (DESIGN 9a.1). The firmware draws
 
 The microSD slot on the back (`SD_SCK`, `SD_MISO`, `SD_MOSI`, `SD_CS` pads) is unused. Backlight current is higher than the 20-60 mA assumed for the 1.3" panel in DESIGN 9a: measure it before sizing the battery.
 
+## Complete wiring sheet (one unit; build both units the same)
+
+Everything on one page, for the breadboard. Unplug USB before moving a wire. All parts run from the devkit's **3V3** pin and share one **GND**. "Used by firmware" means the GPIO is in `ports/esp32/components/phone/esp/pins.h` today; the touch pins are **planned** (not read by the firmware yet; see DESIGN 9a.1 and PLAN Phase 12).
+
+### By ESP32 GPIO (sorted)
+
+| GPIO | Goes to | Part pin | Used by firmware |
+|---|---|---|---|
+| 3V3 | LCD VCC, mic VDD, amp VIN | power | n/a |
+| GND | LCD GND, mic GND and L/R, amp GND, both buttons, battery divider | ground | n/a |
+| 4 | green CALL button (other leg to GND) | switch | yes, active low, internal pull-up |
+| 5 | LCD | CS | yes |
+| 13 | MAX98357A | DIN | yes (I2S1 data out) |
+| 14 | MAX98357A | LRC | yes (I2S1 word select) |
+| 16 | red END button (other leg to GND) | switch | yes, active low, internal pull-up |
+| 17 | LCD touch | T_CS | planned |
+| 18 | LCD **and** touch | SCK and T_CLK (same wire) | yes (shared SPI clock) |
+| 19 | LCD | RESET | yes |
+| 21 | LCD | DC | yes |
+| 22 | LCD | LED (backlight) | yes |
+| 23 | LCD **and** touch | SDI (MOSI) and T_DIN (same wire) | yes (shared SPI data) |
+| 25 | INMP441 | WS | yes (I2S0 word select) |
+| 26 | INMP441 | SCK | yes (I2S0 bit clock) |
+| 27 | MAX98357A | BCLK | yes (I2S1 bit clock) |
+| 32 | LCD touch | T_IRQ | planned |
+| 33 | INMP441 | SD | yes (I2S0 data in) |
+| 34 | battery divider midpoint | ADC1 | yes (input only) |
+| 35 | LCD touch | T_DO | planned (input only, which a data-out line needs) |
+
+Not used, on purpose: 0, 2, 12, 15 (strapping pins), 6-11 (flash), 1 and 3 (USB serial), 36 and 39 (spare inputs).
+
+### LCD, 2.8" ILI9341 module (14-pin header; touch pins are on the same header)
+
+| LCD pin | Connect to | Notes |
+|---|---|---|
+| VCC | 3V3 | |
+| GND | GND | |
+| CS | GPIO 5 | |
+| RESET | GPIO 19 | |
+| DC | GPIO 21 | |
+| SDI (MOSI) | GPIO 23 | shared with T_DIN |
+| SCK | GPIO 18 | shared with T_CLK |
+| LED | GPIO 22 | backlight; drive it through a transistor if the GPIO sags |
+| SDO (MISO) | not connected | display read-back is not used |
+| T_CLK | GPIO 18 | planned: same wire as SCK |
+| T_CS | GPIO 17 | planned |
+| T_DIN | GPIO 23 | planned: same wire as SDI |
+| T_DO | GPIO 35 | planned |
+| T_IRQ | GPIO 32 | planned: goes low while the stylus touches |
+
+Today (touch not read), the five `T_*` pins stay unconnected. The stylus is just a pen for the resistive layer: it has no wire.
+
+### Microphone, INMP441
+
+| INMP441 pin | Connect to |
+|---|---|
+| VDD | 3V3 |
+| GND | GND |
+| L/R | GND (selects the left channel) |
+| WS | GPIO 25 |
+| SCK | GPIO 26 |
+| SD | GPIO 33 |
+
+### Amplifier, MAX98357A (to the speaker)
+
+| MAX98357A pin | Connect to | Notes |
+|---|---|---|
+| VIN | 3V3 | quieter than at 5 V; revisit if too quiet |
+| GND | GND | |
+| DIN | GPIO 13 | |
+| BCLK | GPIO 27 | |
+| LRC | GPIO 14 | |
+| GAIN | not connected | 9 dB default |
+| SD | not connected | amplifier stays on |
+| OUT+ / OUT- | speaker, 4 to 8 ohm | |
+
+### Buttons and battery
+
+| Part | Wiring |
+|---|---|
+| CALL (green) | one leg to GPIO 4, the other to GND |
+| END (red) | one leg to GPIO 16, the other to GND |
+| Battery divider | pack plus, then 120 k, then the midpoint (to GPIO 34), then 100 k, then GND; add a 100 nF capacitor from the midpoint to GND. Not needed on USB-only bench power |
+
+### Checks before power-up
+
+1. Only one 3V3 source: the devkit's own pin, with USB the only supply.
+2. GPIO 18 and 23 each carry two wires (LCD and touch) and nothing else.
+3. No wire on 0, 2, 12, 15 or 6-11.
+4. Backlight off or dim while you probe, if anything gets warm: the backlight is the biggest load on the LCD.
+
 ## Wiring notes
 
 - Common ground for everything. The 3.3 V buck feeds the devkit's 3V3 pin (not 5V/VIN while USB is also connected: use one source at a time).
