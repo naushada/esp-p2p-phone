@@ -114,6 +114,21 @@ Each phase ends green in the container before the next starts.
 ### Phase 11: Hardening
 - Secrets (see DESIGN section 11), watchdog, brown-out, soak test (24 h), Wi-Fi channel/coexistence tuning, power.
 
+### Phase 12: GUI on a larger screen (later; evaluate first)
+Not started and not committed to. The text UI of phases 6 and 10 stays the baseline. This phase starts with an evaluation, and only builds if the numbers justify it.
+
+**Step 1: evaluation (decision gate)**
+- **Cost.** Per unit and for two units: the larger panel (3.2" or 3.5" SPI, ILI9341 or ST7796, 320x480), a chip with PSRAM if needed (ESP32-S3 N16R8 board, or a WROVER, which costs GPIO16/17 and so the END button pin), a bigger enclosure and cut-outs, and the extra battery or charger parts below. Compare with the current text-UI bill of materials in HARDWARE.md.
+- **Battery life.** Measure, do not guess (Phase 11 power measurements come first): backlight current at the brightness a graphical UI needs (a 3.5" panel is often 100 to 200 mA, against 20 to 60 mA for the 1.3" panel in DESIGN 9a); the idle, ring and in-call current with the panel on, dimmed and off; hours on 4xAA and on a Li-ion cell. Target: a stated number of hours of standby plus talk time, agreed before building.
+- **Memory and chip.** Heap left on the classic ESP32 after Wi-Fi AP+STA, SIP and audio (about 300 KB, no PSRAM). Whether the planned GUI needs a framebuffer (320x480 at 16 bits is about 307 KB: it does not fit without PSRAM) or whether row or band drawing, as the text UI does today, is enough.
+- **Decision.** One of: (a) stay with the text UI on a larger panel (bigger glyphs only, same chip, small driver change); (b) a graphical UI on the same chip with partial redraws; (c) an ESP32-S3 with PSRAM and a graphics library such as LVGL.
+
+**Step 2: build, only if the gate says go**
+- A new UI module behind the existing `hal::Display` and `hal::Input` ports and the same line protocol (DESIGN 9b), so the core does not change. Host build first (SDL or a fake display) with tests, then the board.
+- If the chip changes (option c): a new `ports/esp32s3` HAL and build flavor; the portable core, the protocol and the UI logic carry over. It needs its own bring-up on a board.
+- Candidate screens: status, a picker with names (the picker of DESIGN 9c exists as text), call history, a battery and signal readout, volume.
+- Exit: the same call scenarios as the text UI pass on the host; on hardware, the battery-life target from step 1 is met.
+
 ## Risks
 
 | Risk | Mitigation |

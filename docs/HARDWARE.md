@@ -25,6 +25,10 @@ two I2S ports, Wi-Fi AP+STA). Build **two** units, one leader and one follower.
 | 12 | Breadboard, jumper wires, micro-USB cables | | any | Use USB power for the first bench tests, batteries later |
 | 13 | USB power meter (optional, recommended) | any USB-A inline meter | any | Measures real leader and follower current for DESIGN 9a battery sizing |
 
+## Larger screens (later)
+
+The text UI works on any SPI panel; a 2.4" to 2.8" 240x320 panel gives bigger characters with the same pins. A 3.2" or 3.5" 320x480 panel, or a graphical UI, is Phase 12 in [PLAN.md](PLAN.md): it starts with a cost and battery-life evaluation (a large backlight can take 100 to 200 mA) and may need an ESP32-S3 with PSRAM, because the classic WROOM-32 has no PSRAM for a full framebuffer. Do not buy for it yet.
+
 ## Stand / enclosure
 
 - **First tests (recommended):** no case. Breadboard on the desk, speaker on a small tablet or phone stand (any) or propped on a book so the sound goes upwards, with the mic **at least 15 cm** from the speaker (see the echo risk below).
