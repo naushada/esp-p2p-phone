@@ -111,6 +111,15 @@ Each phase ends green in the container before the next starts.
 - Bring-up order: serial log -> Wi-Fi AP -> STA join -> mDNS -> call with tone -> real audio.
 - Exit: two boards call each other.
 
+### Phase 10b: Selectable LCD panel (ST7789 and ILI9341) (1-2 days)
+Spec: DESIGN 9a.1. The existing ST7789 path must not change behaviour.
+- **Gate (do first):** board bring-up per BUILD.md section 6, steps 1 to 7 (boot, provisioning, leader, follower, mDNS, UI over serial, a signalling call) pass on the real ESP32 boards, with the serial log of each step kept. Only then wire and try the LCD (step 8), and only then change the display code. Parts on the bench: 3 x ESP32-WROOM-32 devkit (USB-C, CP2102), 2.8" ILI9341 module, INMP441 microphone, MAX98357A amplifier.
+- Add the port-internal `esp::Panel` interface and `PanelInfo`; move the ST7789 code behind `St7789Panel`; make `EspDisplay` a panel-independent text renderer that derives its layout from `PanelInfo` (the 240x240 constants go away).
+- Add `Ili9341Panel` (240x320). Decide the driver source first (DESIGN 13, question 6) and prove it builds in `Dockerfile.idf`.
+- Lua: `display.driver` enum (default `"st7789"`, plus `"ili9341"` and `"none"`), optional geometry overrides, `pending_restart`; update `phone-config-check` and the config tests.
+- Host tests with a fake `Panel` for both geometries (DESIGN 9a.1, Tests).
+- Exit: the host tests pass for both panels; the ST7789 board shows the same screen as before; the 2.8" ILI9341 board shows the three status rows with correct colours. Container build (`scripts/build-esp32.sh`) is green first; commit and push once it is.
+
 ### Phase 11: Hardening
 - Secrets (see DESIGN section 11), watchdog, brown-out, soak test (24 h), Wi-Fi channel/coexistence tuning, power.
 

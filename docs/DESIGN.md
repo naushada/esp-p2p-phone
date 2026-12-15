@@ -174,6 +174,49 @@ Screen content comes from a pure `StatusModel` (role, link state, peer count, ca
 
 Battery sizing (estimates, to be measured in Phase 10): follower idle 30-80 mA, leader idle 100-150 mA, in call 200-300 mA, Wi-Fi TX peaks 400-500 mA, LCD backlight 20-60 mA. A 5V supply is sufficient if it can deliver 1 A peaks and is regulated to 3.3V (buck for 4xAA, not an LDO; power banks may auto-off below about 50-100 mA idle draw; Li-ion needs charge/protection). Percent readout is only reliable for Li-ion; for alkaline/NiMH show a coarse level.
 
+### 9a.1 Display drivers (selectable panel)
+
+Two SPI panels are supported, and more can follow: the 1.3" 240x240 ST7789 IPS of [HARDWARE.md](HARDWARE.md) item 5, and a generic 2.8" 240x320 ILI9341 module with an XPT2046 resistive touch chip (red board marked "2.8" TFT 240xRGBx320 V1.1"). Nothing above the ESP port changes between them.
+
+**Layers.** `hal::Display` (section 9a) stays exactly as it is: `show(rows)` and `setBacklight(on)`. The core, `UiController`, `StatusModel` and `MirrorDisplay` never learn which panel is fitted. The new seam is inside the ESP port, below `hal::Display`:
+
+| Layer | Owns | Knows the panel? |
+|---|---|---|
+| `hal::Display` (unchanged) | text rows, backlight | no |
+| `esp::EspDisplay` (text renderer) | 5x7 font, scale, row layout computed from the panel geometry, band buffer | only through `PanelInfo` |
+| `esp::Panel` (new, port-internal interface) | `init()`, `info()`, `drawBand(x, y, w, h, rgb565)` | yes |
+| `St7789Panel`, `Ili9341Panel` (new) | controller init, orientation, colour inversion | yes |
+
+`PanelInfo` is `{ width, height, invert, swapXy, mirrorX, mirrorY }` (pixels and flags, no behaviour). The renderer takes its row pitch, top margin and characters per row from `width` and `height`, so the 240x240 numbers that are constants in `esp_display.cpp` today become derived values. The ST7789 path must draw the same pixels as before; that is the regression check.
+
+**Selection by Lua**, in `/etc/phone/ui.lua`:
+
+```lua
+return {
+  ui = { backlight_s = 10, press_ignore_ms = 1000, hold_ms = 600, hold_repeat_ms = 300 },
+  display = {
+    driver   = "st7789",   -- "st7789" | "ili9341" | "none"
+    -- Optional overrides of the driver's defaults (240x240 / 240x320, per-driver invert):
+    -- width = 240, height = 320, rotation = 0, invert = false, spi_mhz = 40,
+  },
+}
+```
+
+Rules:
+- `driver` is an enum with a default of `"st7789"`, so an existing `ui.lua` without a `display` table behaves as today. `"none"` runs without an LCD (the screen is still mirrored to the serial UI, as when init fails).
+- All `display.*` keys are **not hot-reloadable**: they are accepted, stored and reported as `pending_restart` (section 6). The panel is created once at boot.
+- An unknown `driver` string rejects the file whole (section 6), so a typo cannot blank the screen.
+- If the chosen panel fails to initialise, log the error and continue without an LCD; do not fall back to another driver, because sending the wrong init sequence to a panel can leave it garbled.
+- Pins stay compile-time in `pins.h`. Both panels use the same VSPI pins (HARDWARE.md); a different board needs a different `pins.h`, not a Lua key. Revisit if a second board layout appears.
+
+**Hardware detection is not the default.** Reading the controller ID (ILI9341 command `0x04` / `0xD3`) needs the panel's MISO line, which is not wired in the pin map and which the 1.3" ST7789 modules do not even expose; the ST7789 ID reads are also unreliable on clones. So the Lua `driver` key is the source of truth. A probe (`driver = "auto"`) is a later option for boards that wire MISO; it must fall back to the configured default when the ID is unknown.
+
+**Touch is out of scope here.** The ILI9341 module's XPT2046 (`T_CS`, `T_IRQ`, `T_CLK`, `T_DIN`, `T_DO`) stays unconnected in v1; the two buttons remain the only input. If touch is wanted, it gets its own `hal::Touch` port next to `hal::Input` (Phase 12), sharing the VSPI bus with its own chip-select; it is not part of `hal::Display`.
+
+**Driver source.** ESP-IDF 5.4 (the `Dockerfile.idf` base) ships the ST7789 panel in `esp_lcd` but not the ILI9341; the choice between the registry component `espressif/esp_lcd_ili9341` and a small in-tree panel with its own init table is Open question 6. Whichever is picked must build inside the container (`scripts/build-esp32.sh`), where fetching a managed component needs network access.
+
+**Tests.** `Panel` has a fake that records `drawBand` calls, so the renderer is tested on the host for both geometries (240x240 and 240x320): the same status rows give the expected band positions, nothing is drawn past `width` or `height`, and text longer than the row is cut, not wrapped. The Lua schema test covers the default, each valid driver, an unknown driver and `pending_restart`. On hardware, each panel is checked by eye: all three status rows readable, colours right (no inverted white-on-black), backlight on and off.
+
 ## 9b. UI-to-core boundary (same model as soft-fone)
 
 The UI never touches SIP, audio or Wi-Fi; the core never draws or reads buttons. They are two components joined by a text line protocol, as in `stun/softphone/SPEC.md` sections 2-4 and `stun/docs/hal.md` rule 2.
@@ -320,3 +363,4 @@ Build/test always through the container (Podman first, then Docker), never on th
 3. Reuse `stun` SIP code on the chip, or keep sip-lite? (Plan decision B.)
 4. (Decided) v1 has a green CALL button, a red END button, a ringer, a small status screen and a 5V toy battery (section 9a). Screen: SPI LCD (decided; `Display` port uses an SPI driver, backlight dimmed/off after `backlight_s`). Battery: 4xAA (decided): 3.3V buck regulator (not an LDO), coarse battery level from voltage (flat discharge curve), see 9a sizing; pins are board-specific.
 5. (Decided) Conference mixing is later.
+6. (Decided, 2026-12-15) The LCD is selectable: a port-internal `Panel` interface below the unchanged `hal::Display`, chosen by Lua `display.driver` (section 9a.1); no hardware auto-detection in v1. Still open: ILI9341 driver source, the registry component `espressif/esp_lcd_ili9341` or an in-tree panel with its own init table (decide when the container build is tried), and whether `display.*` keys for `width`/`height`/`rotation` are needed at all or the per-driver defaults are enough.

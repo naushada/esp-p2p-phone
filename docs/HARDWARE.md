@@ -49,6 +49,25 @@ Avoids flash pins (6-11), strapping pins (0, 2, 12, 15) and uses ADC1 only (ADC2
 
 Mic and speaker use separate I2S ports, so full-duplex audio needs no codec chip.
 
+### Alternative LCD: 2.8" 240x320 ILI9341 module (red board, "2.8" TFT 240xRGBx320 V1.1")
+
+Selected with Lua `display.driver = "ili9341"` (DESIGN 9a.1). Same GPIOs as the table above; the module has a 14-pin header, printed on the back:
+
+| Module pin | Connect to | Notes |
+|---|---|---|
+| VCC | 3V3 | The module has an on-board regulator, but drive it from 3.3 V so the logic levels match the ESP32 |
+| GND | GND | |
+| CS | GPIO 5 | |
+| RESET | GPIO 19 | |
+| DC | GPIO 21 | |
+| SDI (MOSI) | GPIO 23 | |
+| SCK | GPIO 18 | |
+| LED | GPIO 22 | Backlight; the full-size panel draws more than the 1.3" one, so check the current and use a transistor if the GPIO sags |
+| SDO (MISO) | not connected | Not needed to draw; reading it would be for controller ID only |
+| T_CLK, T_CS, T_DIN, T_DO, T_IRQ | not connected | XPT2046 touch, not used in v1 (DESIGN 9a.1) |
+
+The microSD slot on the back (`SD_SCK`, `SD_MISO`, `SD_MOSI`, `SD_CS` pads) is unused. Backlight current is higher than the 20-60 mA assumed for the 1.3" panel in DESIGN 9a: measure it before sizing the battery.
+
 ## Wiring notes
 
 - Common ground for everything. The 3.3 V buck feeds the devkit's 3V3 pin (not 5V/VIN while USB is also connected: use one source at a time).
