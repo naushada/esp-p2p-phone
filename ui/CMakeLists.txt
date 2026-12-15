@@ -3,6 +3,7 @@
 add_library(phone_ui STATIC
   remote_ui.cpp
   status_model.cpp
+  touch_input.cpp
   ui_controller.cpp)
 target_include_directories(phone_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(phone_ui PUBLIC phone_core phone_hal)

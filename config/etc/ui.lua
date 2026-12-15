@@ -3,5 +3,8 @@ return {
   -- Which LCD is fitted: "st7789" (1.3" 240x240, default), "ili9341" (2.8" 240x320) or "none".
   -- Restart-only; an unknown name rejects the file. Geometry and colour inversion are per-driver defaults.
   display = { driver = "st7789" },
+  -- The stylus on the LCD's resistive touch layer acts as the CALL (top half) and END (bottom half)
+  -- buttons. Needs the T_* wires (docs/HARDWARE.md). Restart-only.
+  touch = { enabled = false },
   power = { warn_pct = 20, shutdown_pct = 5 },
 }

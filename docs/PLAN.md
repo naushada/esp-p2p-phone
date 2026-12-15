@@ -119,6 +119,7 @@ Spec: DESIGN 9a.1. The existing ST7789 path must not change behaviour.
 - Lua: `display.driver` enum (default `"st7789"`, plus `"ili9341"` and `"none"`), optional geometry overrides, `pending_restart`; update `phone-config-check` and the config tests.
 - Host tests with a fake `Panel` for both geometries (DESIGN 9a.1, Tests).
 - Status 2026-12-15: code done (Panel, TextScreen, both panels, `display.driver`, 11 new host tests, container build green). The 2.8" ILI9341 is checked on a real board (VERIFICATION.md, LCD section). Pending: the unchanged-screen check on an ST7789 board, if one is built. Geometry overrides were dropped (DESIGN 13, question 6).
+- Touch (stylus on the XPT2046): code done 2026-12-15, off by default (`touch.enabled`). `ui/touch_input` turns taps into CALL (top half) and END (bottom half) edges, hold gives volume; `xpt2046` reads the chip on the shared SPI bus. 10 host tests. Pending: wiring and calibration on the board (the default calibration is a guess; the first sample of each touch logs the raw values).
 - Exit: the host tests pass for both panels; the ST7789 board shows the same screen as before; the 2.8" ILI9341 board shows the three status rows with correct colours. Container build (`scripts/build-esp32.sh`) is green first; commit and push once it is.
 
 ### Phase 11: Hardening

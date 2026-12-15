@@ -66,6 +66,7 @@ std::vector<std::string> changedPaths(const Config& a, const Config& b) {
   compare(out, "ui.hold_repeat_ms", a.ui.holdRepeat, b.ui.holdRepeat);
 
   compare(out, "display.driver", static_cast<int>(a.display.driver), static_cast<int>(b.display.driver));
+  compare(out, "touch.enabled", a.touch.enabled, b.touch.enabled);
   compare(out, "log.sip_trace", a.log.sipTrace, b.log.sipTrace);
   compare(out, "log.sip_hex", a.log.sipHex, b.log.sipHex);
 
@@ -85,6 +86,7 @@ Config applyKeepingRestartKeys(const Config& running, const Config& loaded) {
   out.network.maxFollowers = running.network.maxFollowers;
   out.sip.port = running.sip.port;
   out.display.driver = running.display.driver;
+  out.touch.enabled = running.touch.enabled;
   out.log.sipTrace = running.log.sipTrace;
   out.log.sipHex = running.log.sipHex;
   return out;

@@ -28,6 +28,8 @@
 #include "control/control_server.h"
 #include "esp_audio.h"
 #include "esp_display.h"
+#include "xpt2046.h"
+#include "ui/touch_input.h"
 #include "esp_event.h"
 #include "esp_input.h"
 #include "esp_app_desc.h"
@@ -74,6 +76,7 @@ phone::hal::ThreadLinePair gLines;
 std::mutex gUiMutex;
 phone::config::UiConfig gUiConfig;
 phone::config::DisplayConfig gDisplayConfig;
+phone::config::TouchConfig gTouchConfig;
 phone::config::PowerConfig gPowerConfig;
 std::atomic<unsigned> gUiVersion{0};
 std::atomic<bool> gConfigReady{false};
@@ -247,6 +250,7 @@ void coreTask(void*) {
     std::lock_guard<std::mutex> lock(gUiMutex);
     gUiConfig = cfg.ui;
     gDisplayConfig = cfg.display;
+    gTouchConfig = cfg.touch;
     gPowerConfig = cfg.power;
   }
   gConfigReady = true;
@@ -391,9 +395,11 @@ void uiTask(void*) {
   input.init();
   esp::EspDisplay display;
   config::DisplayConfig displayCfg;
+  config::TouchConfig touchCfg;
   {
     std::lock_guard<std::mutex> lock(gUiMutex);
     displayCfg = gDisplayConfig;
+    touchCfg = gTouchConfig;
   }
   const bool lcdOk = display.init(displayCfg.driver);
   if (!lcdOk) ESP_LOGW(TAG, "no LCD (display.driver none or init failed): the screen is mirrored to the serial UI only");
@@ -414,7 +420,16 @@ void uiTask(void*) {
     std::printf("\n%s\n", l.c_str());
     std::fflush(stdout);
   };
-  ui::RemoteInput remoteInput(&input);
+  // The stylus is two more virtual buttons: top half CALL, bottom half END (ui/touch_input.h).
+  ui::TouchInput touchInput(&input);
+  esp::Xpt2046 touchChip;
+  const bool touchOk = touchCfg.enabled && touchChip.init();
+  if (touchCfg.enabled && !touchOk) ESP_LOGW(TAG, "touch enabled but the XPT2046 did not start");
+  const ui::TouchCalibration touchCal;  // measured values go here (docs/VERIFICATION.md)
+  const int screenW = lcdOk ? display.panelInfo().width : 320;
+  const int screenH = lcdOk ? display.panelInfo().height : 240;
+  bool touchLogged = false;
+  ui::RemoteInput remoteInput(&touchInput);
   ui::MirrorDisplay mirror(lcdOk ? &display : nullptr, sink);
   ui::TeeLineChannel tee(gLines.ui(), sink);
   ui::UiController ui(tee, remoteInput, mirror, power, gClock, uiCfg, powerCfg);
@@ -428,6 +443,17 @@ void uiTask(void*) {
       ui.setConfig(gUiConfig, gPowerConfig);
     }
     input.poll();
+    if (touchOk) {
+      const auto raw = touchChip.read();
+      if (raw) {
+        if (!touchLogged) ESP_LOGI(TAG, "touch raw x=%d y=%d", raw->x, raw->y);  // first sample of each touch, for calibration
+        touchLogged = true;
+        touchInput.feed(ui::mapTouch(raw->x, raw->y, touchCal, screenW, screenH), screenH);
+      } else {
+        touchLogged = false;
+        touchInput.feed(std::nullopt, screenH);
+      }
+    }
     remoteInput.poll();
     if (gUiResync.exchange(false)) mirror.resend();
     gLines.ui().dispatch();

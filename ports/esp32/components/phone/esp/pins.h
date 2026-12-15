@@ -12,6 +12,7 @@ namespace phone::esp {
 constexpr int kMicBclk = 26, kMicWs = 25, kMicDin = 33;       // I2S0 RX (INMP441)
 constexpr int kAmpBclk = 27, kAmpLrc = 14, kAmpDout = 13;     // I2S1 TX (MAX98357A)
 constexpr int kLcdSclk = 18, kLcdMosi = 23, kLcdCs = 5, kLcdDc = 21, kLcdRst = 19, kLcdBacklight = 22;
+constexpr int kTouchCs = 17, kTouchDo = 35, kTouchIrq = 32;       // XPT2046 on the LCD module; clock and data shared with the LCD
 constexpr int kButtonCall = 4, kButtonEnd = 16;               // active low, internal pull-up
 constexpr int kBatteryAdc = 34;                               // ADC1, 120k/100k divider
 constexpr int kBatteryDividerNum = 220, kBatteryDividerDen = 100;  // pack mV = pin mV * 2.2

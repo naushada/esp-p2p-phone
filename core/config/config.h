@@ -84,6 +84,12 @@ struct DisplayConfig {
   bool operator==(const DisplayConfig&) const = default;
 };
 
+// The stylus touch layer (DESIGN 9a.1). Off by default: it needs the T_* wires of the LCD module.
+struct TouchConfig {
+  bool enabled{false};
+  bool operator==(const TouchConfig&) const = default;
+};
+
 struct LogConfig {
   bool sipTrace{false};  // one log line per SIP message sent or received (text, one line)
   bool sipHex{false};    // add the exact bytes as hex (unmasked), so a call can be replayed
@@ -98,6 +104,7 @@ struct Config {
   UiConfig ui;
   PowerConfig power;
   DisplayConfig display;
+  TouchConfig touch;
   LogConfig log;
   bool operator==(const Config&) const = default;
 };

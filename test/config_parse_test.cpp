@@ -122,6 +122,18 @@ TEST(ConfigParse, DisplayDriverNeedsARestartAndIsKept) {
   EXPECT_EQ(applyKeepingRestartKeys(running, wanted).display.driver, DisplayDriver::St7789);
 }
 
+TEST(ConfigParse, TouchIsOffByDefaultNeedsARestartAndRejectsUnknownKeys) {
+  EXPECT_FALSE(parse("return {}").config.touch.enabled);
+  EXPECT_TRUE(parse("return { touch = { enabled = true } }").config.touch.enabled);
+  EXPECT_TRUE(hasError(parse("return { touch = { enabled = 1 } }"), "touch.enabled", "true or false"));
+  EXPECT_TRUE(hasError(parse("return { touch = { swap = true } }"), "touch.swap", "unknown key"));
+  EXPECT_TRUE(requiresRestart("touch.enabled"));
+  Config running, wanted;
+  wanted.touch.enabled = true;
+  EXPECT_EQ(changedPaths(running, wanted), std::vector<std::string>{"touch.enabled"});
+  EXPECT_FALSE(applyKeepingRestartKeys(running, wanted).touch.enabled);
+}
+
 TEST(ConfigParse, LogSectionDefaultsOffAndIsRead) {
   EXPECT_FALSE(parse("return {}").config.log.sipTrace);
   EXPECT_FALSE(parse("return {}").config.log.sipHex);

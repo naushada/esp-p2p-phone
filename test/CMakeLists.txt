@@ -6,6 +6,7 @@ add_executable(phone_tests
   wifi_channels_test.cpp
   sip_trace_test.cpp
   text_screen_test.cpp
+  touch_input_test.cpp
   ../ports/esp32/components/phone/esp/text_screen.cpp
   hal_misc_test.cpp
   config_value_test.cpp

@@ -14,13 +14,15 @@ namespace {
 const char* TAG = "lcd";
 constexpr int kMaxBandPixels = 320 * 16;  // widest panel x one text band
 
-bool initBus() {
+}  // namespace
+
+bool initLcdBus() {
   static bool done = false;
   if (done) return true;
   spi_bus_config_t bus{};
   bus.sclk_io_num = kLcdSclk;
   bus.mosi_io_num = kLcdMosi;
-  bus.miso_io_num = -1;
+  bus.miso_io_num = kTouchDo;  // only the touch chip talks back; floating and unused without it
   bus.quadwp_io_num = -1;
   bus.quadhd_io_num = -1;
   bus.max_transfer_sz = kMaxBandPixels * 2;
@@ -29,6 +31,7 @@ bool initBus() {
   return true;
 }
 
+namespace {
 bool newIo(esp_lcd_panel_io_handle_t* io, int mhz) {
   esp_lcd_panel_io_spi_config_t ioc{};
   ioc.dc_gpio_num = kLcdDc;
@@ -71,7 +74,7 @@ constexpr InitStep kIli9341Init[] = {
 }  // namespace
 
 bool St7789Panel::init() {
-  if (!initBus()) return false;
+  if (!initLcdBus()) return false;
   esp_lcd_panel_io_handle_t io = nullptr;
   if (!newIo(&io, 20)) return false;
   esp_lcd_panel_dev_config_t pc{};
@@ -92,7 +95,7 @@ bool St7789Panel::drawBand(int x, int y, int w, int h, const std::uint16_t* rgb5
 }
 
 bool Ili9341Panel::init() {
-  if (!initBus()) return false;
+  if (!initLcdBus()) return false;
   gpio_config_t rst{};
   rst.pin_bit_mask = 1ULL << kLcdRst;
   rst.mode = GPIO_MODE_OUTPUT;

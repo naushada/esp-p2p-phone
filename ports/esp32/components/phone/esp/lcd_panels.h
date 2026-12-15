@@ -13,6 +13,9 @@
 
 namespace phone::esp {
 
+// Brings up the SPI3 bus shared by the LCD and the touch chip (safe to call twice).
+bool initLcdBus();
+
 class St7789Panel final : public Panel {
  public:
   bool init() override;

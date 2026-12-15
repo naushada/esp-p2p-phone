@@ -21,6 +21,7 @@ class EspDisplay final : public hal::Display {
   bool init(config::DisplayDriver driver);
   void show(const std::vector<std::string>& rows) override;
   void setBacklight(bool on) override;
+  PanelInfo panelInfo() const { return panel_ ? panel_->info() : PanelInfo{}; }
 
  private:
   std::unique_ptr<Panel> panel_;
