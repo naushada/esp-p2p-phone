@@ -54,7 +54,9 @@ std::unique_ptr<MulticastSocket> MulticastSocket::create(const std::string& grou
   };
   const int on = 1;
   if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &on, sizeof on) < 0) return bad("SO_REUSEADDR");
-#ifdef SO_REUSEPORT
+// lwIP (ESP-IDF) defines SO_REUSEPORT but does not implement it: the call fails with ENOPROTOOPT.
+// SO_REUSEADDR above (CONFIG_LWIP_SO_REUSE) is what lets several sockets share the mDNS port there.
+#if defined(SO_REUSEPORT) && !defined(ESP_PLATFORM)
   if (setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, &on, sizeof on) < 0) return bad("SO_REUSEPORT");
 #endif
   sockaddr_in addr{};

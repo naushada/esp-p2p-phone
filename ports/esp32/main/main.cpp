@@ -273,6 +273,7 @@ void coreTask(void*) {
   installNoLinkHandler();
   gLines.core().send(control::formatHello());  // the UI task waits for this before it sends anything
 
+  auto nextInitTry = gClock.now();  // after a failed CallStack init, wait before the next try
   auto syncCalls = [&]() {
     const auto addr = net.address();
     const std::string ip = addr ? addr->address.toString() : std::string();
@@ -281,8 +282,10 @@ void coreTask(void*) {
     calls.reset();
     installNoLinkHandler();
     if (!addr) return;
+    if (gClock.now() < nextInitTry) return;
     auto fresh = std::make_unique<CallStack>();
     if (fresh->init(*addr, hostLabel, cfg, controller)) calls = std::move(fresh);
+    else nextInitTry = gClock.now() + 2s;  // do not retry (and log) on every pass of the loop
   };
 
   controller.start();

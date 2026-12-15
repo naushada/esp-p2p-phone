@@ -5,7 +5,8 @@
 # Description: Flashes a plain or a secure (flash-encrypted) firmware onto a board that is
 #              in any state: blank/plain, or with flash encryption already active. It reads the
 #              board's eFuses, picks the matching procedure, and refuses to burn a fuse unless
-#              you pass --allow-efuse-burn. Runs esptool/espefuse on the host (no compiler).
+#              you pass --allow-efuse-burn. Runs esptool/espefuse on the host (no compiler): the
+#              `esptool`/`espefuse` commands if installed (Homebrew), else `python3 -m`.
 #              Use --dry-run first: it prints what it would run and changes nothing.
 #
 #   scripts/flash-esp32.sh <port> <plain|secure> [--allow-efuse-burn] [--disable-encryption]
@@ -50,13 +51,16 @@ if [[ $FLAVOR == secure ]]; then DIR=${DIR}-secure; SECURE_HINT=" --secure"; fi
 [[ -f $DIR/flash_args ]] || { echo "no $DIR/flash_args: run scripts/build-esp32.sh$SECURE_HINT and scripts/extract-esp32.sh$SECURE_HINT first"; exit 1; }
 
 run() { echo "+ $*"; if (( DRY == 0 )); then "$@"; fi; }
-ESPTOOL=(python3 -m esptool --chip esp32 -p "$PORT" -b 460800)
+# Use the esptool/espefuse commands when installed (Homebrew, pipx), else the pip modules.
+if command -v esptool >/dev/null 2>&1; then ESPTOOL_CMD=(esptool); else ESPTOOL_CMD=(python3 -m esptool); fi
+if command -v espefuse >/dev/null 2>&1; then ESPEFUSE_CMD=(espefuse); else ESPEFUSE_CMD=(python3 -m espefuse); fi
+ESPTOOL=("${ESPTOOL_CMD[@]}" --chip esp32 -p "$PORT" -b 460800)
 
 # --- what state is the board in? -------------------------------------------------------------
 STATE=$ASSUME
 if [[ -z $STATE ]]; then
-  SUMMARY=$(python3 -m espefuse --chip esp32 -p "$PORT" summary 2>&1) || { echo "could not read the eFuses:"; echo "$SUMMARY" | tail -5; exit 1; }
-  CNT=$(sed -n 's/^\(FLASH_CRYPT_CNT\|SPI_BOOT_CRYPT_CNT\)[^=]*= *\([0-9]*\).*/\2/p' <<<"$SUMMARY" | head -1)
+  SUMMARY=$("${ESPEFUSE_CMD[@]}" --chip esp32 -p "$PORT" summary 2>&1) || { echo "could not read the eFuses:"; echo "$SUMMARY" | tail -5; exit 1; }
+  CNT=$(sed -En 's/^(FLASH_CRYPT_CNT|SPI_BOOT_CRYPT_CNT)[^=]*= *([0-9]*).*/\2/p' <<<"$SUMMARY" | head -1)
   [[ -n $CNT ]] || { echo "could not find the flash encryption counter in the eFuse summary"; exit 1; }
   # a 7-bit field: flash encryption is active when an odd number of its bits is set
   ONES=$(python3 -c "print(bin($CNT).count('1'))")
@@ -106,7 +110,7 @@ case "$STATE/$FLAVOR" in
     if (( DISABLE )); then
       echo "burning the encryption counter to switch flash encryption off (development mode allows this only a few times)"
       need_burn
-      run python3 -m espefuse --chip esp32 -p "$PORT" burn_efuse FLASH_CRYPT_CNT
+      run "${ESPEFUSE_CMD[@]}" --chip esp32 -p "$PORT" burn_efuse FLASH_CRYPT_CNT
       plain_write
     else
       echo "the chip has flash encryption active, so the plain image is written encrypted (no fuse burned);"

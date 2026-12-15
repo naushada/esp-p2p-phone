@@ -6,7 +6,7 @@ host. Commands are run from the repository root.
 ## 0. What you need
 
 - Podman (`brew install podman`, then `podman machine init && podman machine start`) or Docker.
-- For flashing only: Python 3 on the host with `esptool` (`python3 -m pip install esptool`).
+- For flashing only: `esptool` on the host (`brew install esptool`, which includes pyserial, or `python3 -m pip install esptool`). The flash script uses the `esptool` and `espefuse` commands if they exist, else `python3 -m`.
   That is a flashing tool, not a compiler.
 
 ## 1. Unit tests (host code, GoogleTest)
@@ -142,9 +142,9 @@ yet; if it hangs or resets, keep the serial log and look at 5.8).
 ### Quick start: the first board
 
 1. Get a data cable (5.0), plug in, find `PORT` (`ls /dev/cu.usb*`).
-2. `python3 -m pip install esptool pyserial` (5.1).
+2. Install esptool: `brew install esptool` (5.1). `phone_ui.py` and the provisioning scripts need pyserial for `python3`, or run them with brew's Python: `/opt/homebrew/opt/esptool/libexec/bin/python scripts/phone_ui.py $PORT`.
 3. `scripts/extract-esp32.sh` so `dist/esp32/` matches the latest build (step 4).
-4. `python3 -m esptool --chip esp32 -p $PORT chip_id`: note the chip revision (it decides whether
+4. `esptool --chip esp32 -p $PORT chip-id`: note the chip revision (it decides whether
    Secure Boot V2 is possible later, docs/SECURITY.md).
 5. `scripts/flash-esp32.sh $PORT plain --dry-run`, then without `--dry-run` (5.4b). Use the **plain**
    flavor first; do not burn any eFuse until the board has booted our firmware once.
@@ -175,7 +175,7 @@ and CH340; if `ls /dev/cu.usb*` shows nothing with the board plugged in, install
 ### 5.3 Check the chip answers
 
 ```sh
-python3 -m esptool --chip esp32 -p $PORT chip_id
+esptool --chip esp32 -p $PORT chip-id
 ```
 
 It should print `Chip is ESP32-D0WD...` and the MAC address. If it times out, put the board in
@@ -185,8 +185,8 @@ download mode by hand: hold **BOOT**, tap **EN/RST**, release **BOOT**, then run
 
 ```sh
 cd dist/esp32
-python3 -m esptool --chip esp32 -p $PORT erase_flash
-python3 -m esptool --chip esp32 -p $PORT -b 460800 write_flash @flash_args
+esptool --chip esp32 -p $PORT erase_flash
+esptool --chip esp32 -p $PORT -b 460800 write_flash @flash_args
 ```
 
 `flash_args` lists the offsets, so you do not type them:
@@ -220,7 +220,7 @@ release-mode board, is in docs/SECURITY.md. Using it needs the flavor extracted 
 Skip `erase_flash` and run only the `write_flash` command. To change only the default config:
 
 ```sh
-python3 -m esptool --chip esp32 -p $PORT write_flash 0x190000 rofs.bin
+esptool --chip esp32 -p $PORT write_flash 0x190000 rofs.bin
 ```
 
 To change only the application: `write_flash 0x10000 esp_p2p_phone.bin`.
