@@ -308,6 +308,43 @@ A hold never also fires its short-press action. The UI shows the level on the LC
 
 Power note: the amplifier adds load at call and ring peaks on the 4xAA supply; include it in the Phase 10 current measurements.
 
+## 9d. SIP trace log (config controlled, replayable)
+
+Every SIP datagram the unit sends or receives can be logged as **one line**, in the record format of the `stun` project, so a call can be read, shipped to Elasticsearch, and replayed later.
+
+```lua
+-- /etc/phone/log.lua (or a /runtime overlay); both keys are restart-only and default to false
+return { log = { sip_trace = true, sip_hex = true } }
+```
+
+| Key | Effect |
+|---|---|
+| `log.sip_trace` | One log line per SIP message: `SIP OUT text=...` or `SIP IN text=...`. The text is the datagram with CR LF escaped (so it stays one line) and any digest `response="..."` masked. Retransmissions are logged each time they are sent; a datagram we drop as garbage is logged on arrival. |
+| `log.sip_hex` | Adds ` hex=<lower-case hex of the exact bytes>` to the same line. The hex is **not masked** (it exposes a digest response, if one is ever used), so keep it for the bench. It is what makes the call replayable. |
+
+Line, as written on the console (`I (ms) sip: ` prefix from the ESP log, then the record):
+
+```json
+{"uptime_ms":22123,"level":"debug","module":"sip","unit":"phone-5a0d94","peer":"10.190.155.10:5060","message":"SIP OUT text=INVITE sip:phone-58732c@10.190.155.10:5060 SIP/2.0\r\nVia: ... hex=494e56495445..."}
+```
+
+- Same keys and the same `message` shape as stun (`SIP IN text=... hex=...`), so its replay one-liner works: `jq -r 'select(.message|startswith("SIP IN text="))|.message' t.ndjson | head -1 | sed 's/.* hex=//' | xxd -r -p`.
+- Extra fields: `unit` (our SIP user), `peer` (`host:port` of the other end), `uptime_ms` (the unit's monotonic clock). The units have no real-time clock, so **there is no `timestamp` on the unit**: `scripts/sip-trace.py extract` adds one from the wall-clock start that `scripts/phone_ui.py --log` writes at the top of its log (`# started ...Z`), plus `source` (the file).
+- Core: `core/sip/sip_trace.{h,cpp}` are pure functions (format, mask, escape, hex); the `UserAgent` has one hook, `setTraceSink`, called for every datagram in and out; the ESP port writes the line with `ESP_LOGI("sip", ...)`, the Linux node to stdout.
+- **Cost:** the console is 115200 baud (about 11 KB/s). A message with hex is 1 to 3 KB, so a call of about ten messages takes a few hundred milliseconds of console time on the core task, which also carries audio (section 12, known risk). Keep it off in normal use; switch it on to capture a session.
+
+Host tool `scripts/sip-trace.py` (standard library only; tests in `scripts/test_sip_trace.py`):
+
+| Command | Does |
+|---|---|
+| `extract <serial.log>... -o t.ndjson` | the trace records as NDJSON with `timestamp` and `source` |
+| `list <file>` | one line per message: time, unit, IN/OUT, peer, request or status line |
+| `check <file>` | every record has hex, text equals the masked hex, `uptime_ms` never goes backwards (a reset in the capture) |
+| `save <file> <dir> [--unit U] [--dir in\|out]` | each message's exact bytes as `NNN-<dir>-<unit>.sip` |
+| `replay <file> --to host:port [--unit U] [--dir in\|out] [--speed X] [--dry-run]` | sends the recorded datagrams as UDP with the original spacing (default: the messages the unit received) |
+
+Replay sends exactly what was recorded and rewrites nothing: the addresses inside the messages (Via, Contact, SDP) are the originals. It re-creates a call faithfully against the unit that received it, or a stand-in on the same addresses; delivering to a different address needs a stand-in that accepts those addresses. It replays signalling only, not RTP.
+
 ## 10. Discovery and multi-follower
 
 mDNS (idea item 11):

@@ -85,6 +85,9 @@ class Link:
         self.on_change = lambda: None
         self.rawlog = open(log_path, "w", encoding="ascii", errors="replace") if log_path else None
         self.t0 = time.time()
+        if self.rawlog:  # the wall-clock start, so scripts/sip-trace.py can give each line a real timestamp
+            self.rawlog.write("# started %s.%03dZ\n" % (time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(self.t0)), int((self.t0 % 1) * 1000)))
+            self.rawlog.flush()
 
     def start(self):
         threading.Thread(target=self._read, daemon=True).start()

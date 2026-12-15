@@ -120,6 +120,47 @@ void establish(Wire& w) {
 
 }  // namespace
 
+TEST(SipUa, TraceSinkSeesEveryDatagramSentAndReceivedInOrder) {
+  Wire w;
+  struct Seen { bool out; std::string peer; std::string text; };
+  std::vector<Seen> seenA, seenB;
+  w.a.ua->setTraceSink([&](bool out, const Endpoint& p, std::string_view t) { seenA.push_back({out, p.host, std::string(t)}); });
+  w.b.ua->setTraceSink([&](bool out, const Endpoint& p, std::string_view t) { seenB.push_back({out, p.host, std::string(t)}); });
+  ASSERT_TRUE(w.a.ua->call(bobUri()));
+  w.pump();
+  ASSERT_TRUE(w.b.ua->answer());
+  w.pump();
+  ASSERT_TRUE(w.a.ua->hangup());
+  w.pump();
+  // Everything the transport carried was traced, byte for byte, on both ends
+  ASSERT_FALSE(seenA.empty());
+  std::size_t outA = 0, inA = 0;
+  for (const auto& s : seenA) (s.out ? outA : inA)++;
+  EXPECT_EQ(outA, w.a.sentLog.size());
+  std::size_t k = 0;
+  for (const auto& s : seenA) {
+    if (s.out) {
+      EXPECT_EQ(s.text, w.a.sentLog[k++]);
+    }
+  }
+  EXPECT_EQ(inA, w.b.sentLog.size()) << "what B sent is what A received";
+  EXPECT_EQ(seenA.front().out, true);
+  EXPECT_EQ(seenA.front().text.rfind("INVITE ", 0), 0U);
+  EXPECT_EQ(seenA.front().peer, "10.0.0.2");
+  EXPECT_EQ(seenB.front().out, false) << "B's first datagram is the INVITE it received";
+  EXPECT_EQ(seenB.front().text, seenA.front().text);
+}
+
+TEST(SipUa, GarbageIsTracedThenDropped) {
+  Wire w;
+  std::vector<std::string> seen;
+  w.a.ua->setTraceSink([&](bool, const Endpoint&, std::string_view t) { seen.emplace_back(t); });
+  w.a.ua->onDatagram(Endpoint{"10.0.0.9", 5060}, "not sip at all");
+  ASSERT_EQ(seen.size(), 1U);
+  EXPECT_EQ(seen[0], "not sip at all");
+  EXPECT_EQ(w.a.sentLog.size(), 0U);
+}
+
 TEST(SipUa, OutgoingCallRingsIsAnsweredAndEndsWithBye) {
   Wire w;
   ASSERT_TRUE(w.a.ua->call(bobUri()));

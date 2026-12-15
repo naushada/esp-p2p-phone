@@ -265,6 +265,7 @@ bool UserAgent::hangup() {
 // ---- incoming -------------------------------------------------------------------
 
 void UserAgent::onDatagram(const Endpoint& from, std::string_view datagram) {
+  if (trace_) trace_(false, from, datagram);  // before parsing: a message we drop is worth seeing too
   const auto m = SipMessage::parse(datagram);
   if (!m) return;  // garbage is dropped silently
   if (m->isRequest) onRequest(from, *m);

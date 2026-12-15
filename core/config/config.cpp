@@ -203,7 +203,7 @@ ParseResult parseConfig(const Value& root) {
     addError(errors, "", "must be a table");
     return result;
   }
-  static const std::set<std::string> kSections{"network", "sip", "call", "audio", "ui", "power"};
+  static const std::set<std::string> kSections{"network", "sip", "call", "audio", "ui", "power", "log"};
   for (const auto& key : root.keys()) {
     if (kSections.count(key) == 0) addError(errors, key, "unknown section");
   }
@@ -294,6 +294,12 @@ ParseResult parseConfig(const Value& root) {
     r.rejectUnknown();
   }
   {
+    Reader r(root.find("log"), "log", errors);
+    c.log.sipTrace = r.boolean("sip_trace", c.log.sipTrace);
+    c.log.sipHex = r.boolean("sip_hex", c.log.sipHex);
+    r.rejectUnknown();
+  }
+  {
     Reader r(root.find("power"), "power", errors);
     c.power.warnPct = static_cast<int>(r.integer("warn_pct", c.power.warnPct, 0, 100));
     c.power.shutdownPct = static_cast<int>(r.integer("shutdown_pct", c.power.shutdownPct, 0, 100));
@@ -308,7 +314,7 @@ ParseResult parseConfig(const Value& root) {
 bool requiresRestart(std::string_view path) {
   static constexpr std::string_view kKeys[] = {"network.ssid",  "network.psk",           "network.hidden",
                                                "network.role",  "network.max_followers", "network.country",
-                                               "network.channel", "sip.port"};
+                                               "network.channel", "sip.port", "log.sip_trace", "log.sip_hex"};
   for (auto k : kKeys) {
     if (path == k) return true;
   }

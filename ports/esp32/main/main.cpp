@@ -24,6 +24,7 @@
 #include "config/config_manager.h"
 #include "config/polling_file_watcher.h"
 #include "net/wifi_channels.h"
+#include "sip/sip_trace.h"
 #include "control/control_server.h"
 #include "esp_audio.h"
 #include "esp_display.h"
@@ -143,6 +144,19 @@ struct CallStack final : phone::sip::UaListener {
     o.ptimeMs = static_cast<int>(cfg.audio.ptime.count());
     for (auto c : cfg.sip.codecs) o.codecs.push_back(c == config::Codec::Pcmu ? sip::AudioCodec::Pcmu : sip::AudioCodec::Pcma);
     ua = std::make_unique<sip::UserAgent>(o, tx, gClock);
+    if (cfg.log.sipTrace) {  // one log line per SIP message (log.sip_trace / log.sip_hex, restart-only)
+      ua->setTraceSink([unit = cfg.sip.user, hex = cfg.log.sipHex](bool outgoing, const sip::Endpoint& peer,
+                                                                    std::string_view text) {
+        sip::TraceRecord r;
+        r.outgoing = outgoing;
+        r.uptimeMs = std::chrono::duration_cast<std::chrono::milliseconds>(gClock.now().time_since_epoch()).count();
+        r.unit = unit;
+        r.peer = peer.host + ":" + std::to_string(peer.port);
+        r.bytes = text;
+        r.withHex = hex;
+        ESP_LOGI("sip", "%s", sip::formatTraceLine(r).c_str());
+      });
+    }
     call::CallManagerOptions m;
     m.ptime = cfg.audio.ptime;
     m.jitter.minDelay = cfg.audio.jitterMin;

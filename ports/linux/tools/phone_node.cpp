@@ -57,6 +57,7 @@
 #include "config/config_manager.h"
 #include "hal/fakes/fake_audio.h"
 #include "role/role_controller.h"
+#include "sip/sip_trace.h"
 
 using namespace phone;
 using namespace std::chrono_literals;
@@ -143,6 +144,19 @@ struct CallStack final : sip::UaListener {
     o.ptimeMs = static_cast<int>(cfg.audio.ptime.count());
     for (auto c : cfg.sip.codecs) o.codecs.push_back(c == config::Codec::Pcmu ? sip::AudioCodec::Pcmu : sip::AudioCodec::Pcma);
     ua = std::make_unique<sip::UserAgent>(o, tx, clock);
+    if (cfg.log.sipTrace) {  // one line per SIP message on stdout (log.sip_trace / log.sip_hex)
+      ua->setTraceSink([unit = cfg.sip.user, hex = cfg.log.sipHex, &clock](bool outgoing, const sip::Endpoint& peer,
+                                                                           std::string_view text) {
+        sip::TraceRecord r;
+        r.outgoing = outgoing;
+        r.uptimeMs = std::chrono::duration_cast<std::chrono::milliseconds>(clock.now().time_since_epoch()).count();
+        r.unit = unit;
+        r.peer = peer.host + ":" + std::to_string(peer.port);
+        r.bytes = text;
+        r.withHex = hex;
+        std::cout << sip::formatTraceLine(r) << std::endl;
+      });
+    }
     call::CallManagerOptions m;
     m.ptime = cfg.audio.ptime;
     m.jitter.minDelay = cfg.audio.jitterMin;

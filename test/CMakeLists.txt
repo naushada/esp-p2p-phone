@@ -4,6 +4,7 @@ add_executable(phone_tests
   hal_storage_test.cpp
   hal_wifi_test.cpp
   wifi_channels_test.cpp
+  sip_trace_test.cpp
   hal_misc_test.cpp
   config_value_test.cpp
   config_lua_test.cpp

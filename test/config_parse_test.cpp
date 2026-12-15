@@ -98,6 +98,19 @@ TEST(ConfigParse, ChannelRangeAndCountryFormatAreChecked) {
   EXPECT_TRUE(hasError(parse(R"(return { network = { channel = "6" } })"), "network.channel", "integer"));
 }
 
+TEST(ConfigParse, LogSectionDefaultsOffAndIsRead) {
+  EXPECT_FALSE(parse("return {}").config.log.sipTrace);
+  EXPECT_FALSE(parse("return {}").config.log.sipHex);
+  const auto r = parse("return { log = { sip_trace = true, sip_hex = true } }");
+  ASSERT_TRUE(r.ok()) << r.errors[0].toString();
+  EXPECT_TRUE(r.config.log.sipTrace);
+  EXPECT_TRUE(r.config.log.sipHex);
+  EXPECT_TRUE(hasError(parse("return { log = { sip_trace = 1 } }"), "log.sip_trace", "true or false"));
+  EXPECT_TRUE(hasError(parse("return { log = { sip = true } }"), "log.sip", "unknown key"));
+  EXPECT_TRUE(requiresRestart("log.sip_trace"));
+  EXPECT_TRUE(requiresRestart("log.sip_hex"));
+}
+
 TEST(ConfigParse, RoleVariants) {
   EXPECT_EQ(parse(R"(return { network = { role = "follower" } })").config.network.role, Role::Follower);
   EXPECT_EQ(parse(R"(return { network = { role = "auto" } })").config.network.role, Role::Auto);

@@ -109,10 +109,43 @@ Observations (not failures, not investigated):
   artifact of that run and not board output. It was not reproduced in three later runs with an explicit
   reset first, and that capture was discarded; the cause is unknown.
 
+### SIP trace log (DESIGN 9d)
+
+Added `log.sip_trace` / `log.sip_hex` (one JSON line per SIP datagram, text plus optional exact hex, the
+stun record format) and `scripts/sip-trace.py` (extract, list, check, save, replay). For this run the two
+keys were baked in as `true` (a temporary change of `config/etc/log.lua`; the committed defaults are
+`false` and the boards were re-flashed with them afterwards: no `"module":"sip"` lines, pair and mDNS as
+before). Build `0.1.0-plain.54+3297500.dirty`; the four call scenarios of the previous section were
+driven again with `scripts/verify-calls.py`.
+
+| Check | Result |
+|---|---|
+| Calls with the trace on | Same screens and events as without it; no extra failures |
+| Records captured | 22 on each board, 44 in all (`06-sip-trace.ndjson`) |
+| `sip-trace.py check` | `44 record(s), 0 problem(s)`: every record has hex, every text equals its hex with digest responses masked, `uptime_ms` never goes backwards |
+| Call flows seen | Answered: `INVITE`, `180 Ringing`, `200 OK`, `ACK`, `BYE`, `200 OK`. Cancel: `INVITE`, `180`, `CANCEL`, `200 OK`, `487 Request Terminated`, `ACK`. Decline: `INVITE`, `180`, `603 Decline`, `ACK`. Reverse direction as the answered call. Each message appears once on the sender and once on the receiver |
+| Replay | The 11 messages board 2 received, replayed with `sip-trace.py replay --unit phone-58732c --dir in` to a UDP socket on loopback: 11 datagrams, byte-identical to the recorded hex |
+
+Captures: `06-sip-trace-board{1,2}-*.raw.log` (serial logs, each with a `# started` wall-clock line),
+`06-sip-trace-transcript.log` (key presses, screens, events), `06-sip-trace.ndjson` (the 44 records with
+`timestamp` and `source`).
+
+Things to know when reading them:
+- The `timestamp` is when the Mac read the line from the serial port, not when the unit sent or received the
+  message, so the two boards' stamps for the same message differ by up to about 0.2 s (serial buffering).
+  Use `uptime_ms` for the spacing inside one unit; the boards' uptime clocks are not synchronised with each
+  other.
+- The hex is unmasked by design (no digest authentication is used today, so nothing secret appears).
+- Cost: the console is 115200 baud; with hex the 22 messages of four calls made about 38 KB per board.
+  Not measured: whether the console time delays audio on the core task once audio is wired.
+- Not done: replaying a call into a board over Wi-Fi (the Mac is not on the boards' hidden network), and
+  shipping the NDJSON into Elasticsearch. The replay was checked on loopback and byte for byte only.
+
 ### Build and test evidence for these runs
 
 Podman firmware build green (`0.1.0-plain.51+1ae3a99.dirty` for the runs above; the working tree held the
-channel/country change, committed afterwards); 506 host tests passing; two-container rig passing
+channel/country change, committed afterwards); 506 host tests passing (516 after the SIP trace work, plus 10
+Python tests in `scripts/test_sip_trace.py`); two-container rig passing
 (`RIG PASS`, calls in both directions with 160/160 packets). The log lines of F2 are checked by unit
 tests on the fake Wi-Fi (stale-result and stop-handshake cases in `test/role_controller_test.cpp`).
 

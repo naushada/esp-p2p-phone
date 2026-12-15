@@ -76,6 +76,12 @@ struct PowerConfig {
   bool operator==(const PowerConfig&) const = default;
 };
 
+struct LogConfig {
+  bool sipTrace{false};  // one log line per SIP message sent or received (text, one line)
+  bool sipHex{false};    // add the exact bytes as hex (unmasked), so a call can be replayed
+  bool operator==(const LogConfig&) const = default;
+};
+
 struct Config {
   NetworkConfig network;
   SipConfig sip;
@@ -83,6 +89,7 @@ struct Config {
   AudioConfig audio;
   UiConfig ui;
   PowerConfig power;
+  LogConfig log;
   bool operator==(const Config&) const = default;
 };
 

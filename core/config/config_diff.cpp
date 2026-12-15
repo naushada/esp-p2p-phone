@@ -65,6 +65,9 @@ std::vector<std::string> changedPaths(const Config& a, const Config& b) {
   compare(out, "ui.hold_ms", a.ui.holdTime, b.ui.holdTime);
   compare(out, "ui.hold_repeat_ms", a.ui.holdRepeat, b.ui.holdRepeat);
 
+  compare(out, "log.sip_trace", a.log.sipTrace, b.log.sipTrace);
+  compare(out, "log.sip_hex", a.log.sipHex, b.log.sipHex);
+
   compare(out, "power.warn_pct", a.power.warnPct, b.power.warnPct);
   compare(out, "power.shutdown_pct", a.power.shutdownPct, b.power.shutdownPct);
   return out;
@@ -80,6 +83,8 @@ Config applyKeepingRestartKeys(const Config& running, const Config& loaded) {
   out.network.role = running.network.role;
   out.network.maxFollowers = running.network.maxFollowers;
   out.sip.port = running.sip.port;
+  out.log.sipTrace = running.log.sipTrace;
+  out.log.sipHex = running.log.sipHex;
   return out;
 }
 

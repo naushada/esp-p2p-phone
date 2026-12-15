@@ -363,6 +363,10 @@ not needed until step 8; wiring and pins are in `docs/HARDWARE.md` and
 | 8 | The real hardware, one part at a time | Buttons: green and red give the same results as `c` and `e`, holding CALL / END changes the volume. LCD: log `ST7789 ready` and the same three rows as `phone_ui.py`. Battery divider: the percent appears (compare the voltage with a meter). Speaker: ring tone on an incoming call. Microphone and call audio in both directions. | 5.8 Boot; docs/HARDWARE.md |
 | 9 | Leave it running | An hour idle and then a call; later the 24 h soak (PLAN, Phase 11): watch `boot: reset reason` for unexpected `watchdog` or `brown-out`, and for lost Wi-Fi | 5.8 Boot |
 
+To capture the SIP messages of a session (one line each, replayable), set `log = { sip_trace = true, sip_hex = true }`
+(DESIGN 9d), run `scripts/phone_ui.py $PORT --plain --log run.log` (or `scripts/verify-calls.py`), then
+`scripts/sip-trace.py extract run.log -o sip.ndjson` and `scripts/sip-trace.py list sip.ndjson`.
+
 Record each bench session in [VERIFICATION.md](VERIFICATION.md) (build id, config, what passed, what was found, raw captures).
 
 **Done when** two boards call each other with real audio and both stay up for the soak (PLAN, Phase 10 exit).

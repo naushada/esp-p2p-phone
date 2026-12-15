@@ -10,6 +10,7 @@
 #pragma once
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -77,6 +78,11 @@ class UserAgent {
 
   void setListener(UaListener* listener) { listener_ = listener; }
 
+  // Called for every datagram that arrives and every one that is sent (retransmissions included),
+  // with the exact text. Used for the SIP trace log; empty (the default) costs nothing.
+  using TraceSink = std::function<void(bool outgoing, const Endpoint& peer, std::string_view text)>;
+  void setTraceSink(TraceSink sink) { trace_ = std::move(sink); }
+
   // Commands. Each returns false when it does not apply in the current state.
   bool call(const SipUri& target);
   bool answer();
@@ -131,7 +137,10 @@ class UserAgent {
                         std::uint32_t cseq) const;
   void sendClientRequest(const std::string& method, const std::string& uri, const Endpoint& to, std::uint32_t cseq);
   void sendAck2xx();
-  void send(const Endpoint& to, const std::string& text) { transport_.send(to, text); }
+  void send(const Endpoint& to, const std::string& text) {
+    if (trace_) trace_(true, to, text);
+    transport_.send(to, text);
+  }
   void arm(Retransmit& r, const Endpoint& to, std::string text, Ms cap);
 
   void endCall(EndReason reason, int status);
@@ -149,6 +158,7 @@ class UserAgent {
   UaOptions options_;
   SipTransport& transport_;
   const hal::Clock& clock_;
+  TraceSink trace_;
   UaListener* listener_{nullptr};
   std::uint64_t rng_;
 

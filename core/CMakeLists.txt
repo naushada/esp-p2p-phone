@@ -30,6 +30,7 @@ add_library(phone_core STATIC
   system/identity.cpp
   system/secrets.cpp
   sip/sip_message.cpp
+  sip/sip_trace.cpp
   sip/sdp.cpp
   sip/user_agent.cpp)
 target_include_directories(phone_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
