@@ -141,6 +141,24 @@ Things to know when reading them:
 - Not done: replaying a call into a board over Wi-Fi (the Mac is not on the boards' hidden network), and
   shipping the NDJSON into Elasticsearch. The replay was checked on loopback and byte for byte only.
 
+### LCD: 2.8" ILI9341 (Phase 10b, step 8 in part)
+
+One ESP32 board with the module wired as in HARDWARE.md, `display.driver = "ili9341"` baked in for the
+run (a temporary edit of `config/etc/ui.lua`; the committed default stays `st7789`). Photos were taken by
+the user and are not stored in the repo.
+
+| Check | Result |
+|---|---|
+| Boot log | `lcd: ILI9341 ready` (no read-back on this module, so this only says the commands were sent) |
+| First build (assumed 240x320 portrait) | Text readable, upright, white on black, so colour order and inversion are right. A noisy light-blue strip, about a quarter of the width, down the right edge: the screen is 320 across by 240 up, and only 240 columns were ever written |
+| Fix | Panel declared 320x240; 12 text-screen tests cover that geometry (528 host tests pass) |
+| Second build, photographed | No strip; rows "Connected --%", "Ready", "Press CALL" white on black, upright, not mirrored, all on screen |
+| Backlight | Turns off after `ui.backlight_s` (10 s) and on again at a key press (END injected over the serial UI, as the buttons are not wired on this bench) |
+
+Not verified: the ST7789 screen is unchanged (no such panel on the bench); touch (not used); the backlight
+current; the two buttons; looking at the screen for a long time (burn-in is not an issue on LCD, but
+flicker at low brightness was not looked for).
+
 ### Build and test evidence for these runs
 
 Podman firmware build green (`0.1.0-plain.51+1ae3a99.dirty` for the runs above; the working tree held the

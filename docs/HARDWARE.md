@@ -51,7 +51,7 @@ Mic and speaker use separate I2S ports, so full-duplex audio needs no codec chip
 
 ### Alternative LCD: 2.8" 240x320 ILI9341 module (red board, "2.8" TFT 240xRGBx320 V1.1")
 
-Selected with Lua `display.driver = "ili9341"` (DESIGN 9a.1). Same GPIOs as the table above; the module has a 14-pin header, printed on the back:
+Selected with Lua `display.driver = "ili9341"` (DESIGN 9a.1). The firmware draws it in landscape, 320 across by 240 up, with the 14-pin header on the left (measured on this module, 2026-12-15). Same GPIOs as the table above; the module has a 14-pin header, printed on the back:
 
 | Module pin | Connect to | Notes |
 |---|---|---|

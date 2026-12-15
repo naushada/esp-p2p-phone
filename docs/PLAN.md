@@ -118,7 +118,7 @@ Spec: DESIGN 9a.1. The existing ST7789 path must not change behaviour.
 - Add `Ili9341Panel` (240x320). Decide the driver source first (DESIGN 13, question 6) and prove it builds in `Dockerfile.idf`.
 - Lua: `display.driver` enum (default `"st7789"`, plus `"ili9341"` and `"none"`), optional geometry overrides, `pending_restart`; update `phone-config-check` and the config tests.
 - Host tests with a fake `Panel` for both geometries (DESIGN 9a.1, Tests).
-- Status 2026-12-15: code done (Panel, TextScreen, both panels, `display.driver`, 11 new host tests, container build green). Pending: the screen check on the 2.8" ILI9341 (wiring in HARDWARE.md) and the unchanged-screen check on an ST7789 board, if one is built. Geometry overrides were dropped (DESIGN 13, question 6).
+- Status 2026-12-15: code done (Panel, TextScreen, both panels, `display.driver`, 11 new host tests, container build green). The 2.8" ILI9341 is checked on a real board (VERIFICATION.md, LCD section). Pending: the unchanged-screen check on an ST7789 board, if one is built. Geometry overrides were dropped (DESIGN 13, question 6).
 - Exit: the host tests pass for both panels; the ST7789 board shows the same screen as before; the 2.8" ILI9341 board shows the three status rows with correct colours. Container build (`scripts/build-esp32.sh`) is green first; commit and push once it is.
 
 ### Phase 11: Hardening

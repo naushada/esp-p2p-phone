@@ -109,7 +109,7 @@ bool Ili9341Panel::init() {
   esp_lcd_panel_io_tx_param(io_, 0x11, nullptr, 0);  // sleep out
   vTaskDelay(pdMS_TO_TICKS(120));
   esp_lcd_panel_io_tx_param(io_, 0x29, nullptr, 0);  // display on
-  ESP_LOGI(TAG, "ILI9341 ready (240x320)");
+  ESP_LOGI(TAG, "ILI9341 ready (320x240)");
   return true;
 }
 

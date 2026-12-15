@@ -26,7 +26,7 @@ class St7789Panel final : public Panel {
 class Ili9341Panel final : public Panel {
  public:
   bool init() override;
-  PanelInfo info() const override { return PanelInfo{240, 320, false, false, false, false}; }
+  PanelInfo info() const override { return PanelInfo{320, 240, false, false, false, false}; }  // on its side: 320 across, 240 up (seen on the V1.1 module)
   bool drawBand(int x, int y, int w, int h, const std::uint16_t* rgb565) override;
 
  private:

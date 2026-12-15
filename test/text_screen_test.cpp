@@ -29,6 +29,7 @@ struct FakePanel final : Panel {
 
 const PanelInfo k240x240{240, 240, true, false, false, false};
 const PanelInfo k240x320{240, 320, false, false, false, false};
+const PanelInfo k320x240{320, 240, false, false, false, false};
 }  // namespace
 
 TEST(TextScreen, TheSt7789LayoutIsTheOriginalOne) {
@@ -61,8 +62,28 @@ TEST(TextScreen, TheIli9341LayoutFitsTheTallerPanel) {
   for (const auto& c : p.calls) EXPECT_LE(c.y + c.h, 320);
 }
 
+TEST(TextScreen, TheLandscapeIli9341FillsItsWholeWidthAndStaysInsideItsHeight) {
+  EXPECT_EQ(TextScreen::top(k320x240), 40);
+  EXPECT_EQ(TextScreen::rowPitch(k320x240), 70);
+  EXPECT_EQ(TextScreen::charsPerRow(k320x240), 29);
+  FakePanel p(k320x240);
+  TextScreen s(p);
+  s.clear();
+  int cleared = 0;
+  for (const auto& c : p.calls) {
+    EXPECT_EQ(c.w, 320) << "every band spans the full width, no stale strip is left";
+    cleared += c.h;
+  }
+  EXPECT_EQ(cleared, 240);
+  p.calls.clear();
+  s.show({"Leader (waiting)  --%", "No link"});
+  ASSERT_EQ(p.calls.size(), 2U);
+  EXPECT_EQ(p.calls[0].y, 40);
+  EXPECT_EQ(p.calls[1].y, 110);
+}
+
 TEST(TextScreen, NothingIsDrawnPastTheEdgesOnEitherPanel) {
-  for (const PanelInfo& info : {k240x240, k240x320}) {
+  for (const PanelInfo& info : {k240x240, k240x320, k320x240}) {
     FakePanel p(info);
     TextScreen s(p);
     s.clear();
@@ -128,7 +149,7 @@ TEST(TextScreen, UnprintableBytesAreSkippedAndEmptyRowsClearTheirBand) {
 }
 
 TEST(TextScreen, ClearPaintsTheWholePanelBlack) {
-  for (const PanelInfo& info : {k240x240, k240x320}) {
+  for (const PanelInfo& info : {k240x240, k240x320, k320x240}) {
     FakePanel p(info);
     TextScreen s(p);
     s.clear();
