@@ -70,7 +70,7 @@ The microSD slot on the back (`SD_SCK`, `SD_MISO`, `SD_MOSI`, `SD_CS` pads) is u
 
 ## Complete wiring sheet (one unit; build both units the same)
 
-Everything on one page, for the breadboard. Unplug USB before moving a wire. All parts run from the devkit's **3V3** pin and share one **GND**. "Used by firmware" means the GPIO is in `ports/esp32/components/phone/esp/pins.h` today; the touch pins are **planned** (not read by the firmware yet; see DESIGN 9a.1 and PLAN Phase 12).
+Everything on one page, for the breadboard. Unplug USB before moving a wire. All parts run from the devkit's **3V3** pin and share one **GND**. "Used by firmware" means the GPIO is in `ports/esp32/components/phone/esp/pins.h` today; the touch pins are read only when Lua `touch.enabled` is true (default false; DESIGN 9a.1, PLAN Phase 10b).
 
 ### By ESP32 GPIO (sorted)
 
@@ -82,8 +82,8 @@ Everything on one page, for the breadboard. Unplug USB before moving a wire. All
 | 5 | LCD | CS | yes |
 | 13 | MAX98357A | DIN | yes (I2S1 data out) |
 | 14 | MAX98357A | LRC | yes (I2S1 word select) |
-| 16 | red END button (other leg to GND) | switch | yes, active low, internal pull-up |
-| 17 | LCD touch | T_CS | planned |
+| 16 (printed **RX2**) | red END button (other leg to GND) | switch | yes, active low, internal pull-up |
+| 17 (printed **TX2**) | LCD touch | T_CS | yes, once `touch.enabled = true` |
 | 18 | LCD **and** touch | SCK and T_CLK (same wire) | yes (shared SPI clock) |
 | 19 | LCD | RESET | yes |
 | 21 | LCD | DC | yes |
@@ -92,10 +92,10 @@ Everything on one page, for the breadboard. Unplug USB before moving a wire. All
 | 25 | INMP441 | WS | yes (I2S0 word select) |
 | 26 | INMP441 | SCK | yes (I2S0 bit clock) |
 | 27 | MAX98357A | BCLK | yes (I2S1 bit clock) |
-| 32 | LCD touch | T_IRQ | planned |
+| 32 | LCD touch | T_IRQ | yes, once `touch.enabled = true` |
 | 33 | INMP441 | SD | yes (I2S0 data in) |
 | 34 | battery divider midpoint | ADC1 | yes (input only) |
-| 35 | LCD touch | T_DO | planned (input only, which a data-out line needs) |
+| 35 | LCD touch | T_DO | yes, once `touch.enabled = true` (input only, which a data-out line needs) |
 
 Not used, on purpose: 0, 2, 12, 15 (strapping pins), 6-11 (flash), 1 and 3 (USB serial), 36 and 39 (spare inputs).
 
@@ -112,13 +112,15 @@ Not used, on purpose: 0, 2, 12, 15 (strapping pins), 6-11 (flash), 1 and 3 (USB 
 | SCK | GPIO 18 | shared with T_CLK |
 | LED | GPIO 22 | backlight; drive it through a transistor if the GPIO sags |
 | SDO (MISO) | not connected | display read-back is not used |
-| T_CLK | GPIO 18 | planned: same wire as SCK |
-| T_CS | GPIO 17 | planned |
-| T_DIN | GPIO 23 | planned: same wire as SDI |
-| T_DO | GPIO 35 | planned |
-| T_IRQ | GPIO 32 | planned: goes low while the stylus touches |
+| T_CLK | GPIO 18 | touch: same wire as SCK |
+| T_CS | GPIO 17, printed **TX2** on the board | touch |
+| T_DIN | GPIO 23 | touch: same wire as SDI |
+| T_DO | GPIO 35 (`D35`) | touch |
+| T_IRQ | GPIO 32 (`D32`) | touch: goes low while the stylus touches |
 
-Today (touch not read), the five `T_*` pins stay unconnected. The stylus is just a pen for the resistive layer: it has no wire.
+The stylus is just a pen for the resistive layer: it has no wire. With `touch = { enabled = true }` in `ui.lua` (default false) the firmware reads the layer: a touch in the top half of the screen is the CALL button, in the bottom half the END button, and holding it gives the volume gesture. Leave `enabled = false` while the five `T_*` pins are unconnected. The calibration is not measured yet (VERIFICATION.md will record it).
+
+**Silkscreen names:** devkits print some GPIOs by function, not number: GPIO 17 is `TX2`, GPIO 16 is `RX2`. If a label is missing on your board, do not guess a pin: wrong ones (flash 6-11, strapping 0, 2, 12, 15) can stop the board booting.
 
 ### Microphone, INMP441
 
