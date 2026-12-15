@@ -53,7 +53,7 @@ Mic and speaker use separate I2S ports, so full-duplex audio needs no codec chip
 
 Selected with Lua `display.driver = "ili9341"` (DESIGN 9a.1). The firmware draws it in landscape, 320 across by 240 up, with the 14-pin header on the left (measured on this module, 2026-12-15). Same GPIOs as the table above; the module has a 14-pin header, printed on the back:
 
-| Module pin | Connect to | Notes |
+| Module Pin (LCD) | Connect to | Notes |
 |---|---|---|
 | VCC | 3V3 | The module has an on-board regulator, but drive it from 3.3 V so the logic levels match the ESP32 |
 | GND | GND | |
@@ -101,7 +101,7 @@ Not used, on purpose: 0, 2, 12, 15 (strapping pins), 6-11 (flash), 1 and 3 (USB 
 
 ### LCD, 2.8" ILI9341 module (14-pin header; touch pins are on the same header)
 
-| LCD pin | Connect to | Notes |
+| Module Pin (LCD) | Connect to | Notes |
 |---|---|---|
 | VCC | 3V3 | |
 | GND | GND | |
