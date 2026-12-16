@@ -6,7 +6,7 @@ amplifier, headers for the CALL and END buttons, a battery terminal with the 120
 bulk and decoupling capacitors. No ESP32 module is soldered on the board: the devkit plugs in.
 
 Status: **generated and checked by software only** (KiCad ERC: 0 violations; DRC: 0 clearance, short or unconnected
-items, only silkscreen-overlap warnings; schematic, PCB and `design.py` agree on all 21 nets). Not fabricated, not
+items, only silkscreen-overlap warnings; schematic, PCB and `design.py` agree on all 22 nets). Not fabricated, not
 assembled, not tested with the firmware. Do not order boards before the checks in "Before you order" below.
 
 ## Files
@@ -30,8 +30,10 @@ part, edit `carrier/design.py` and rebuild; the firmware pin map is in `pins.h` 
 - **Display and touch share SCK and MOSI.** `SPI_SCK` (GPIO 18) and `SPI_MOSI` (GPIO 23) each go to two LCD pins; `T_CS` (GPIO 17, `TX2`) and `T_DO` (GPIO 35) are their own wires. `T_IRQ` goes to GPIO 32 for later; the firmware does not read it.
 - **Mic and amp share no signal pin.** Mic on 26/25/33, amp on 27/14/13, as in `pins.h`.
 - **Left open on purpose:** `EN`, `VP`, `VN`, `D12`, `D2`, `D15` (strapping), `TX0`/`RX0` (USB serial console), `VIN`.
-- **Power:** from the devkit's USB. `J9` (3V3 in) is for an external buck regulator and must not be used while USB is plugged in. `J8` takes the battery pack for the voltage divider only.
-- **Router:** Manhattan, 0.3 mm tracks, 0.2 mm clearance, 0.8/0.4 mm vias, 2 layers, GND pour front and back. It finds a legal route and checks nothing about signal quality: the fastest signal is SPI at 40 MHz over a few centimetres, which a 2-layer board handles.
+- **Breakout and test points:** `J10` and `J11` (1x12 pin headers) carry every signal and both power nets, each with its own GND pins, for probing or for wiring a module whose pin order differs (jumper wires). `TP1` to `TP4` are test points on `3V3`, `GND`, `BAT_ADC` and `LCD_LED`.
+- **3V3 jumper `JP1`:** joins the devkit's 3V3 pin (net `3V3_DEV`) to the board rail (`3V3`). **Fit a jumper shunt on JP1 for normal use**: without it the modules get no power from the devkit. Remove it only to power the rail from `J9`, so the devkit regulator is never back-fed.
+- **Power:** from the devkit's USB. `J9` (3V3 in) is for an external buck regulator; remove `JP1` first and never use it while USB is plugged in. `J8` takes the battery pack for the voltage divider only.
+- **Router:** Manhattan, 52 GND stitching vias join the two pours, 0.3 mm tracks, 0.2 mm clearance, 0.8/0.4 mm vias, 2 layers, GND pour front and back. It finds a legal route and checks nothing about signal quality: the fastest signal is SPI at 40 MHz over a few centimetres, which a 2-layer board handles.
 
 ## Before you order (assumptions to confirm)
 
@@ -41,9 +43,10 @@ part, edit `carrier/design.py` and rebuild; the firmware pin map is in `pins.h` 
 4. **LCD pin order.** The 14 pins follow the back of the red 2.8" module (`VCC GND CS RESET DC SDI SCK LED SDO T_CLK T_CS T_DIN T_DO T_IRQ`). The module stands upright on its header, perpendicular to the carrier.
 5. **MAX98357A.** Order `VIN GND SD GAIN DIN BCLK LRC`, read from the photo of the module. The row is symmetrical, so match the silkscreen names.
 6. **Read `out/erc.rpt` and `out/drc.rpt`.** Remaining silkscreen warnings are cosmetic; any clearance, short or unconnected item is not.
-7. **Touch is not working on the bench yet** (the chip never answered; wiring is to be redone), so the touch traces here are untested.
+7. **Size changed from the first quote.** The board is now 100 x 90 mm (it was 100 x 80) because of the breakout headers. Vendors that quoted 100 x 80 need the new zip.
+8. **Touch is not working on the bench yet** (the chip never answered; wiring is to be redone), so the touch traces here are untested.
 
 ## Ordering
 
-Upload `out/carrier-gerbers.zip` to a fabricator (two layers, 100 x 80 mm, 1.6 mm, HASL or ENIG). Check the
+Upload `out/carrier-gerbers.zip` to a fabricator (two layers, 100 x 90 mm, 1.6 mm, HASL or ENIG). Check the
 preview there, since fabricators' viewers catch what a script does not.

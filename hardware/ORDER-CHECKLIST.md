@@ -14,17 +14,21 @@ Use this before sending the Gerbers to any PCB maker. Tick each box. The board d
 
 ## 2. Check the generated files
 
-- [ ] `out/erc.rpt`: 0 violations.
+- [ ] `out/erc.rpt`: 0 violations (rebuilt after the breakout, test points and `JP1` were added).
 - [ ] `out/drc.rpt`: no clearance, short, hole or unconnected-item entries (silkscreen-overlap warnings are cosmetic).
-- [ ] The build printed `check_nets: 21 nets, OK (schematic = pcb = design)`.
+- [ ] The build printed `check_nets: 22 nets, OK (schematic = pcb = design)`.
 - [ ] Open `out/carrier.kicad_pcb` in KiCad (or the maker's Gerber preview) and look at the board once.
+
+## 2b. If you already sent an older zip
+
+- [ ] The board grew from 100 x 80 to 100 x 90 mm and gained `J10`/`J11` (breakout), `TP1`-`TP4` and `JP1`. Send the new `out/carrier-gerbers.zip` and the revised size to every vendor you wrote to (follow-up text is in `emails/email/techno.md` and `emails/email/pcb-india.md`).
 
 ## 3. Board specification to quote
 
 | Item | Value |
 |---|---|
 | Layers | 2, plated through-holes |
-| Size | 100 x 80 mm |
+| Size | 100 x 90 mm |
 | Thickness | 1.6 mm, FR-4 |
 | Copper | 35 micron (1 oz) |
 | Smallest track / gap | 0.3 mm / 0.2 mm (about 12 / 8 mil) |
@@ -51,9 +55,16 @@ Use this before sending the Gerbers to any PCB maker. Tick each box. The board d
 - [ ] `out/carrier-schematic.pdf` (for reference).
 - [ ] A short note with the table in section 3.
 
+## 5b. Parts to buy for the new items
+
+- [ ] 2 x 1x12 pin header, 2.54 mm (breakout `J10`, `J11`).
+- [ ] 1 x 1x2 pin header and **1 jumper shunt** (`JP1`; the board gets no power from the devkit without the shunt).
+- [ ] 4 x test-point pins or loops (`TP1` to `TP4`, 1.0 mm hole), or leave the pads bare and probe them directly.
+
 ## 6. When the boards arrive
 
 - [ ] Hold a bare board against the devkit and each module before soldering anything.
 - [ ] With a multimeter in continuity mode, check each 3V3 and GND pin pair on the sockets for a short (there must be none) before the first power-up.
+- [ ] Fit the `JP1` jumper shunt (normal use) before first power-up.
 - [ ] Solder the sockets and passives, plug the parts in, and run `docs/BUILD.md` section 6 from step 1 again.
 - [ ] Record the result in `docs/VERIFICATION.md`.

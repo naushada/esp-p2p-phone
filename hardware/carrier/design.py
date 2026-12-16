@@ -25,7 +25,7 @@ DEVKIT_RIGHT = ["D23", "D22", "TX0", "RX0", "D21", "D19", "D18", "D5", "TX2", "R
 J1_NETS = {4: "BAT_ADC", 5: "T_DO", 6: "T_IRQ", 7: "MIC_SD", 8: "MIC_WS", 9: "MIC_SCK",
            10: "AMP_BCLK", 11: "AMP_LRC", 13: "AMP_DIN", 14: "GND"}
 J2_NETS = {1: "SPI_MOSI", 2: "LCD_LED", 5: "LCD_DC", 6: "LCD_RST", 7: "SPI_SCK",
-           8: "LCD_CS", 9: "T_CS", 10: "BTN_END", 11: "BTN_CALL", 14: "GND", 15: "3V3"}
+           8: "LCD_CS", 9: "T_CS", 10: "BTN_END", 11: "BTN_CALL", 14: "GND", 15: "3V3_DEV"}
 
 # ---- 2.8" ILI9341 module, 14-pin header (order printed on the back, HARDWARE.md) -------
 LCD_PINS = [("VCC", "3V3"), ("GND", "GND"), ("CS", "LCD_CS"), ("RESET", "LCD_RST"),
@@ -48,6 +48,8 @@ RES = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 CDISC = "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 CELEC = "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 TERM = "TerminalBlock:TerminalBlock_bornier-2_P5.08mm"
+HDR12 = "Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical"
+TP = "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 HOLE = "MountingHole:MountingHole_3.2mm_M3"  # plain 3.2 mm mounting hole
 
 
@@ -59,9 +61,19 @@ def _pairs(pairs):
     return [(str(i + 1), n, net) for i, (n, net) in enumerate(pairs)]
 
 
+# ---- Breakout headers: every signal and power net on a 2.54 mm pin, for probing or for
+# wiring a module whose pin order differs. Each header has its own GND pins. -------------
+BREAKOUT_A = [("GND", "GND"), ("3V3", "3V3"), ("BAT_ADC", "BAT_ADC"), ("CALL", "BTN_CALL"),
+              ("END", "BTN_END"), ("LCD_CS", "LCD_CS"), ("LCD_DC", "LCD_DC"), ("LCD_RST", "LCD_RST"),
+              ("LCD_LED", "LCD_LED"), ("SCK", "SPI_SCK"), ("MOSI", "SPI_MOSI"), ("T_CS", "T_CS")]
+BREAKOUT_B = [("GND", "GND"), ("T_DO", "T_DO"), ("T_IRQ", "T_IRQ"), ("MIC_SCK", "MIC_SCK"),
+              ("MIC_WS", "MIC_WS"), ("MIC_SD", "MIC_SD"), ("AMP_BCLK", "AMP_BCLK"),
+              ("AMP_LRC", "AMP_LRC"), ("AMP_DIN", "AMP_DIN"), ("BAT+", "BAT+"), ("GND", "GND"),
+              ("3V3", "3V3")]
+
 # ref -> dict(value, footprint, pins=[(number, name, net)], x, y, rot, label_side)
 # x, y are the position of pin 1 in mm from the board's top-left corner (y grows down).
-BOARD_W, BOARD_H = 100.0, 80.0
+BOARD_W, BOARD_H = 100.0, 90.0
 PARTS = {
     "J1": dict(value="ESP32 DevKit left row (30-pin)", footprint=SOCKET % 15,
                pins=_pins(DEVKIT_LEFT, J1_NETS), x=36.0, y=14.0, rot=0, side="L"),
@@ -73,14 +85,14 @@ PARTS = {
                pins=_pairs(MIC_PINS), x=12.0, y=40.0, rot=0, side="L"),
     "J5": dict(value="MAX98357A amplifier", footprint=SOCKET % 7,
                pins=_pairs(AMP_PINS), x=12.0, y=14.0, rot=0, side="L"),
-    "J6": dict(value="CALL button (green)", footprint=HEADER,
-               pins=[("1", "CALL", "BTN_CALL"), ("2", "GND", "GND")], x=42.0, y=70.0, rot=0, side="T"),
-    "J7": dict(value="END button (red)", footprint=HEADER,
-               pins=[("1", "END", "BTN_END"), ("2", "GND", "GND")], x=52.0, y=70.0, rot=0, side="T"),
+    "J6": dict(value="CALL (green)", footprint=HEADER,
+               pins=[("1", "CALL", "BTN_CALL"), ("2", "GND", "GND")], x=42.0, y=80.0, rot=0, side="T"),
+    "J7": dict(value="END (red)", footprint=HEADER,
+               pins=[("1", "END", "BTN_END"), ("2", "GND", "GND")], x=52.0, y=80.0, rot=0, side="T"),
     "J8": dict(value="Battery pack in", footprint=TERM,
                pins=[("1", "BAT+", "BAT+"), ("2", "GND", "GND")], x=12.0, y=72.0, rot=0, side="T"),
-    "J9": dict(value="3V3 in (ext buck, no USB)", footprint=HEADER,
-               pins=[("1", "3V3", "3V3"), ("2", "GND", "GND")], x=90.0, y=70.0, rot=0, side="T"),
+    "J9": dict(value="3V3 in (remove JP1)", footprint=HEADER,
+               pins=[("1", "3V3", "3V3"), ("2", "GND", "GND")], x=88.0, y=80.0, rot=0, side="T"),
     "R1": dict(value="120k", footprint=RES, pins=[("1", "~", "BAT+"), ("2", "~", "BAT_ADC")],
                x=14.0, y=58.0, rot=0, side="T"),
     "R2": dict(value="100k", footprint=RES, pins=[("1", "~", "BAT_ADC"), ("2", "~", "GND")],
@@ -88,9 +100,17 @@ PARTS = {
     "C1": dict(value="100nF", footprint=CDISC, pins=[("1", "~", "BAT_ADC"), ("2", "~", "GND")],
                x=14.0, y=66.0, rot=0, side="T"),
     "C2": dict(value="470uF 10V", footprint=CELEC, pins=[("1", "+", "3V3"), ("2", "-", "GND")],
-               x=68.0, y=66.0, rot=0, side="T"),
+               x=68.0, y=76.0, rot=0, side="T"),
     "C3": dict(value="100nF", footprint=CDISC, pins=[("1", "~", "3V3"), ("2", "~", "GND")],
-               x=78.0, y=66.0, rot=0, side="T"),
+               x=78.0, y=76.0, rot=0, side="T"),
+    "JP1": dict(value="3V3 jumper: devkit to rail", footprint=HEADER,
+                pins=[("1", "DEV", "3V3_DEV"), ("2", "RAIL", "3V3")], x=71.0, y=48.0, rot=0, side="R"),
+    "J10": dict(value="Breakout A", footprint=HDR12, pins=_pairs(BREAKOUT_A), x=28.0, y=58.0, rot=90, side="B"),
+    "J11": dict(value="Breakout B", footprint=HDR12, pins=_pairs(BREAKOUT_B), x=62.0, y=58.0, rot=90, side="B"),
+    "TP1": dict(value="TP 3V3", footprint=TP, pins=[("1", "~", "3V3")], x=52.0, y=5.0, rot=0, side="P"),
+    "TP2": dict(value="TP GND", footprint=TP, pins=[("1", "~", "GND")], x=58.0, y=5.0, rot=0, side="P"),
+    "TP3": dict(value="TP BAT_ADC", footprint=TP, pins=[("1", "~", "BAT_ADC")], x=64.0, y=5.0, rot=0, side="P"),
+    "TP4": dict(value="TP LCD_LED", footprint=TP, pins=[("1", "~", "LCD_LED")], x=70.0, y=5.0, rot=0, side="P"),
 }
 MOUNT_HOLES = [(4.0, 4.0), (BOARD_W - 4.0, 4.0), (4.0, BOARD_H - 4.0), (BOARD_W - 4.0, BOARD_H - 4.0)]
 

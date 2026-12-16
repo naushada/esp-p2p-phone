@@ -21,7 +21,7 @@ I would like a quotation for a small batch of a 2-layer printed circuit board. T
 
 ```
 Layers:                 2, plated through-holes
-Board size:             100 x 80 mm, rectangular outline, four 3.2 mm mounting holes
+Board size:             100 x 80 mm, rectangular outline, four 3.2 mm mounting holes  (SUPERSEDED: now 100 x 90 mm, see the follow-up below)
 Material, thickness:    FR-4, 1.6 mm
 Copper:                 35 micron (1 oz)
 Smallest track / gap:   0.3 mm / 0.2 mm
@@ -52,6 +52,34 @@ Regards,
 [sender name, phone and delivery address omitted here on purpose]
 
 ---
+
+## Follow-up to send: design update (2026-12-16, not yet sent)
+
+The board changed after this email was sent. Send the new zip and the text below.
+
+**Subject:** Updated Gerber: 2-layer PCB, now 100 x 90 mm (replaces earlier file)
+
+Dear Sir/Madam,
+
+Please ignore the Gerber zip I sent earlier and use the attached updated `carrier-gerbers.zip`. The board is now **100 x 90 mm** (it was 100 x 80 mm) and has a few more through-hole pads. Everything else is unchanged:
+
+```
+Layers:                 2, plated through-holes
+Board size:             100 x 90 mm, four 3.2 mm mounting holes
+Material, thickness:    FR-4, 1.6 mm
+Copper:                 35 micron (1 oz)
+Smallest track / gap:   0.3 mm / 0.2 mm
+Smallest hole:          0.4 mm drill (vias, 0.8 mm pad)
+Surface finish:         Lead-free HAL (or ENIG, if you prefer)
+Solder mask:            Both sides, green
+Silkscreen:             White, top side, smallest text 0.9 mm high
+Quantity:               Please quote for 2, 5 and 10 pieces
+```
+
+Please send the quotation for this updated size.
+
+Regards,
+[sender name]
 
 ## Reply log
 

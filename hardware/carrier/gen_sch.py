@@ -22,6 +22,8 @@ SHEET_POS = {
     "J5": (70.0, 130.0), "J4": (150.0, 130.0),
     "J6": (240.0, 130.0), "J7": (240.0, 150.0),
     "J8": (70.0, 200.0), "J9": (150.0, 200.0),
+    "J10": (310.0, 50.0), "J11": (370.0, 50.0), "JP1": (310.0, 130.0),
+    "TP1": (310.0, 170.0), "TP2": (310.0, 185.0), "TP3": (370.0, 170.0), "TP4": (370.0, 185.0),
     "R1": (70.0, 235.0), "R2": (110.0, 235.0), "C1": (150.0, 235.0),
     "C2": (190.0, 235.0), "C3": (230.0, 235.0),
 }
@@ -101,7 +103,9 @@ def build():
         (70.0, 25.0, "Unused devkit pins (EN VP VN D12 D2 D15 TX0 RX0 VIN) are left open on purpose; TX0/RX0 stay free for the USB serial console."),
         (70.0, 100.0, "J4 pin order is an ASSUMPTION: confirm it against your INMP441 module's silkscreen before ordering boards."),
         (70.0, 105.0, "J5 order is Vin, GND, SD, GAIN, DIN, BCLK, LRC (Adafruit 3006). SD and GAIN are open: amplifier always on, 9 dB gain."),
-        (70.0, 180.0, "J8/R1/R2/C1: battery pack voltage to the ADC (GPIO 34) through the 120k/100k divider. J9: 3V3 from an external buck, only with USB unplugged."),
+        (70.0, 180.0, "J8/R1/R2/C1: battery pack voltage to the ADC (GPIO 34) through the 120k/100k divider. J9: 3V3 from an external buck: remove the JP1 jumper first, so the devkit regulator is not back-fed."),
+        (310.0, 100.0, "J10 / J11: breakout pins for every signal and power net (probing, or a module with a different pin order). TP1-TP4: test points."),
+        (310.0, 105.0, "JP1: 3V3_DEV (devkit regulator) to the 3V3 rail. Fit a jumper shunt for normal use; remove it to power the rail from J9."),
         (70.0, 268.0, "SPI_MOSI and SPI_SCK are shared by the display and the touch chip. T_IRQ goes to GPIO 32 for later; the firmware does not read it yet."),
     ]
     for i, (x, y, text) in enumerate(notes):

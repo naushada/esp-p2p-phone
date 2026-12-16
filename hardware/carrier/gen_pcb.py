@@ -81,6 +81,11 @@ def place(out_pcb, out_dsn=None):
         fp.SetReference(ref)
         fp.SetValue(part["value"])
         fp.SetPosition(mm(snap(part["x"]), snap(part["y"])))
+        if part.get("rot"):
+            fp.SetOrientationDegrees(part["rot"])
+            pads = {p_.GetNumber(): p_.GetPosition() for p_ in fp.Pads()}
+            if pads["2"].x < pads["1"].x:           # pins must run to the right
+                fp.SetOrientationDegrees(360 - part["rot"])
         fp.Value().SetVisible(False)
         fp.Reference().SetTextSize(VECTOR2I(FromMM(1.0), FromMM(1.0)))
         by_num = {num: net for num, _n, net in part["pins"]}
@@ -97,11 +102,27 @@ def place(out_pcb, out_dsn=None):
         # Pin labels beside each socket pin (devkit and modules): name, then net if different.
         if part["side"] in ("L", "R"):
             for k, (num, pname, net) in enumerate(part["pins"]):
-                text = pname if (not net or net == pname or ref not in ("J1", "J2")) else "%s %s" % (pname, net)
+                text = pname if (not net or net.startswith(pname) or ref not in ("J1", "J2")) else "%s %s" % (pname, net)
                 if part["side"] == "L":
                     add_text(board, text, part["x"] - 2.6, part["y"] + 2.54 * k, size=0.9, left=False)
                 else:
                     add_text(board, text, part["x"] + 2.6, part["y"] + 2.54 * k, size=0.9, left=True)
+        if part["side"] == "B":
+            for pad in fp.Pads():
+                net = by_num.get(pad.GetNumber())
+                pname = [n for (num, n, _x) in part["pins"] if num == pad.GetNumber()][0]
+                pos = pad.GetPosition()
+                t = pcbnew.PCB_TEXT(board)
+                t.SetText(pname)
+                t.SetPosition(VECTOR2I(pos.x, pos.y + FromMM(2.0)))
+                t.SetLayer(pcbnew.F_SilkS)
+                t.SetTextSize(VECTOR2I(FromMM(0.9), FromMM(0.9)))
+                t.SetTextThickness(FromMM(0.15))
+                t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
+                t.SetTextAngle(pcbnew.EDA_ANGLE(270, pcbnew.DEGREES_T))
+                board.Add(t)
+        if part["side"] == "P":
+            add_text(board, part["value"].replace("TP ", ""), part["x"] - 1.5, part["y"] + 2.6, size=0.9)
         if part["side"] == "T" and ref in ("J6", "J7", "J8", "J9"):
             if ref == "J9":
                 add_text(board, part["value"], part["x"] + 3.0, part["y"] + 5.0, size=0.9, left=False)
@@ -344,6 +365,7 @@ def route(in_pcb, out_pcb):
             result[name] = paths
         if failed is None:
             best = result
+            best_own = own
             print("route: all %d nets routed on attempt %d" % (len(result), attempt + 1))
             break
         print("route: attempt %d failed on %s" % (attempt + 1, failed))
@@ -351,8 +373,33 @@ def route(in_pcb, out_pcb):
         raise SystemExit("route: no complete routing found")
     for name, paths in best.items():
         emit(board, router, name, paths, {c: xy for (n2, c), xy in term_xy.items() if n2 == name})
+    # GND stitching vias on a coarse grid, wherever the router left room: they tie the two
+    # GND pours together so that neither layer has an island.
+    gnd = router.netid.get("GND")
+    item = board.FindNet("GND")
+    stitched = 0
+    if gnd:
+        for ix in range(8, router.W - 8, 12):
+            for iy in range(8, router.H - 8, 12):
+                roomy = all(best_own[l][ix + dx][iy + dy] == 0 for l in (0, 1)
+                            for dx in range(-2, 3) for dy in range(-2, 3))   # 1.27 mm clear all round
+                if roomy and router._via_ok(best_own, gnd, ix, iy):
+                    for dx in (-1, 0, 1):
+                        for dy in (-1, 0, 1):
+                            best_own[0][ix + dx][iy + dy] = gnd
+                            best_own[1][ix + dx][iy + dy] = gnd
+                    v = pcbnew.PCB_VIA(board)
+                    x, y = router.xy(ix, iy)
+                    v.SetPosition(VECTOR2I(FromMM(x), FromMM(y)))
+                    v.SetWidth(FromMM(VIA_D))
+                    v.SetDrill(FromMM(VIA_DRILL))
+                    v.SetViaType(pcbnew.VIATYPE_THROUGH)
+                    v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+                    v.SetNet(item)
+                    board.Add(v)
+                    stitched += 1
     pcbnew.SaveBoard(out_pcb, board)
-    print("route: saved", out_pcb)
+    print("route: saved %s (%d GND stitching vias)" % (out_pcb, stitched))
 
 
 def pour(in_pcb, out_pcb):

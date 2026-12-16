@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>/work/out/carrier.kicad_sch</source>
-    <date>2026-12-16T03:20:06+0000</date>
+    <date>2026-12-16T04:28:14+0000</date>
     <tool>Eeschema 8.0.9</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -137,7 +137,7 @@
       <tstamps>d227272a-c2e0-595d-ba3a-0fa5d8c9a073</tstamps>
     </comp>
     <comp ref="J6">
-      <value>CALL button (green)</value>
+      <value>CALL (green)</value>
       <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
       <fields>
         <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
@@ -151,7 +151,7 @@
       <tstamps>f7def547-bb5d-5d6c-8109-c0c674509b44</tstamps>
     </comp>
     <comp ref="J7">
-      <value>END button (red)</value>
+      <value>END (red)</value>
       <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
       <fields>
         <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
@@ -179,7 +179,7 @@
       <tstamps>7e8eb9e0-d6c9-5974-847b-37209423a72f</tstamps>
     </comp>
     <comp ref="J9">
-      <value>3V3 in (ext buck, no USB)</value>
+      <value>3V3 in (remove JP1)</value>
       <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
       <fields>
         <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
@@ -191,6 +191,48 @@
       <property name="Sheetfile" value="carrier.kicad_sch"/>
       <sheetpath names="/" tstamps="/"/>
       <tstamps>56ad3a1a-6ebe-5800-b474-d00d6519be7e</tstamps>
+    </comp>
+    <comp ref="J10">
+      <value>Breakout A</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J10" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>32414fbb-cdfc-534c-bf4c-d82a8b52f7e3</tstamps>
+    </comp>
+    <comp ref="J11">
+      <value>Breakout B</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J11" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>701cbbeb-d702-5454-b0bf-c988e032ff33</tstamps>
+    </comp>
+    <comp ref="JP1">
+      <value>3V3 jumper: devkit to rail</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="JP1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>943511cf-55d0-59bc-a1e7-f91dd016449e</tstamps>
     </comp>
     <comp ref="R1">
       <value>120k</value>
@@ -219,6 +261,62 @@
       <property name="Sheetfile" value="carrier.kicad_sch"/>
       <sheetpath names="/" tstamps="/"/>
       <tstamps>eddd2881-9866-5fdd-b169-eaa5cddcb94f</tstamps>
+    </comp>
+    <comp ref="TP1">
+      <value>TP 3V3</value>
+      <footprint>TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</footprint>
+      <fields>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="TP1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>39148f4e-546a-5264-964e-86303c87c33d</tstamps>
+    </comp>
+    <comp ref="TP2">
+      <value>TP GND</value>
+      <footprint>TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</footprint>
+      <fields>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="TP2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d2a62823-f2bb-56a2-bd42-0041df44553b</tstamps>
+    </comp>
+    <comp ref="TP3">
+      <value>TP BAT_ADC</value>
+      <footprint>TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</footprint>
+      <fields>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="TP3" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0dbabd01-a135-5a31-9736-f87008b877a5</tstamps>
+    </comp>
+    <comp ref="TP4">
+      <value>TP LCD_LED</value>
+      <footprint>TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</footprint>
+      <fields>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="TP4" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>1b42f21e-2127-518c-8752-f0a40fb122ed</tstamps>
     </comp>
   </components>
   <libparts>
@@ -289,6 +387,54 @@
         <pin num="13" name="D13" type="passive"/>
         <pin num="14" name="GND" type="passive"/>
         <pin num="15" name="VIN" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J10">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Breakout A</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="passive"/>
+        <pin num="2" name="3V3" type="passive"/>
+        <pin num="3" name="BAT_ADC" type="passive"/>
+        <pin num="4" name="CALL" type="passive"/>
+        <pin num="5" name="END" type="passive"/>
+        <pin num="6" name="LCD_CS" type="passive"/>
+        <pin num="7" name="LCD_DC" type="passive"/>
+        <pin num="8" name="LCD_RST" type="passive"/>
+        <pin num="9" name="LCD_LED" type="passive"/>
+        <pin num="10" name="SCK" type="passive"/>
+        <pin num="11" name="MOSI" type="passive"/>
+        <pin num="12" name="T_CS" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J11">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Breakout B</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="passive"/>
+        <pin num="2" name="T_DO" type="passive"/>
+        <pin num="3" name="T_IRQ" type="passive"/>
+        <pin num="4" name="MIC_SCK" type="passive"/>
+        <pin num="5" name="MIC_WS" type="passive"/>
+        <pin num="6" name="MIC_SD" type="passive"/>
+        <pin num="7" name="AMP_BCLK" type="passive"/>
+        <pin num="8" name="AMP_LRC" type="passive"/>
+        <pin num="9" name="AMP_DIN" type="passive"/>
+        <pin num="10" name="BAT+" type="passive"/>
+        <pin num="11" name="GND" type="passive"/>
+        <pin num="12" name="3V3" type="passive"/>
       </pins>
     </libpart>
     <libpart lib="carrier" part="J2">
@@ -385,7 +531,7 @@
       <docs>~</docs>
       <fields>
         <field name="Reference">J</field>
-        <field name="Value">CALL button (green)</field>
+        <field name="Value">CALL (green)</field>
         <field name="Footprint"/>
         <field name="Datasheet">~</field>
         <field name="Description"/>
@@ -399,7 +545,7 @@
       <docs>~</docs>
       <fields>
         <field name="Reference">J</field>
-        <field name="Value">END button (red)</field>
+        <field name="Value">END (red)</field>
         <field name="Footprint"/>
         <field name="Datasheet">~</field>
         <field name="Description"/>
@@ -427,7 +573,7 @@
       <docs>~</docs>
       <fields>
         <field name="Reference">J</field>
-        <field name="Value">3V3 in (ext buck, no USB)</field>
+        <field name="Value">3V3 in (remove JP1)</field>
         <field name="Footprint"/>
         <field name="Datasheet">~</field>
         <field name="Description"/>
@@ -435,6 +581,20 @@
       <pins>
         <pin num="1" name="3V3" type="passive"/>
         <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="JP1">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">3V3 jumper: devkit to rail</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="DEV" type="passive"/>
+        <pin num="2" name="RAIL" type="passive"/>
       </pins>
     </libpart>
     <libpart lib="carrier" part="R1">
@@ -465,6 +625,58 @@
         <pin num="2" name="" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="carrier" part="TP1">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">T</field>
+        <field name="Value">TP 3V3</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="TP2">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">T</field>
+        <field name="Value">TP GND</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="TP3">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">T</field>
+        <field name="Value">TP BAT_ADC</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="TP4">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">T</field>
+        <field name="Value">TP LCD_LED</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+      </pins>
+    </libpart>
   </libparts>
   <libraries>
     <library logical="carrier">
@@ -475,47 +687,65 @@
     <net code="1" name="/3V3">
       <node ref="C2" pin="1" pinfunction="+" pintype="passive"/>
       <node ref="C3" pin="1" pintype="passive"/>
-      <node ref="J2" pin="15" pinfunction="3V3" pintype="passive"/>
+      <node ref="J10" pin="2" pinfunction="3V3" pintype="passive"/>
+      <node ref="J11" pin="12" pinfunction="3V3" pintype="passive"/>
       <node ref="J3" pin="1" pinfunction="VCC" pintype="passive"/>
       <node ref="J4" pin="5" pinfunction="VDD" pintype="passive"/>
       <node ref="J5" pin="1" pinfunction="VIN" pintype="passive"/>
       <node ref="J9" pin="1" pinfunction="3V3" pintype="passive"/>
+      <node ref="JP1" pin="2" pinfunction="RAIL" pintype="passive"/>
+      <node ref="TP1" pin="1" pintype="passive"/>
     </net>
-    <net code="2" name="/AMP_BCLK">
+    <net code="2" name="/3V3_DEV">
+      <node ref="J2" pin="15" pinfunction="3V3" pintype="passive"/>
+      <node ref="JP1" pin="1" pinfunction="DEV" pintype="passive"/>
+    </net>
+    <net code="3" name="/AMP_BCLK">
       <node ref="J1" pin="10" pinfunction="D27" pintype="passive"/>
+      <node ref="J11" pin="7" pinfunction="AMP_BCLK" pintype="passive"/>
       <node ref="J5" pin="6" pinfunction="BCLK" pintype="passive"/>
     </net>
-    <net code="3" name="/AMP_DIN">
+    <net code="4" name="/AMP_DIN">
       <node ref="J1" pin="13" pinfunction="D13" pintype="passive"/>
+      <node ref="J11" pin="9" pinfunction="AMP_DIN" pintype="passive"/>
       <node ref="J5" pin="5" pinfunction="DIN" pintype="passive"/>
     </net>
-    <net code="4" name="/AMP_LRC">
+    <net code="5" name="/AMP_LRC">
       <node ref="J1" pin="11" pinfunction="D14" pintype="passive"/>
+      <node ref="J11" pin="8" pinfunction="AMP_LRC" pintype="passive"/>
       <node ref="J5" pin="7" pinfunction="LRC" pintype="passive"/>
     </net>
-    <net code="5" name="/BAT+">
+    <net code="6" name="/BAT+">
+      <node ref="J11" pin="10" pinfunction="BAT+" pintype="passive"/>
       <node ref="J8" pin="1" pinfunction="BAT+" pintype="passive"/>
       <node ref="R1" pin="1" pintype="passive"/>
     </net>
-    <net code="6" name="/BAT_ADC">
+    <net code="7" name="/BAT_ADC">
       <node ref="C1" pin="1" pintype="passive"/>
       <node ref="J1" pin="4" pinfunction="D34" pintype="passive"/>
+      <node ref="J10" pin="3" pinfunction="BAT_ADC" pintype="passive"/>
       <node ref="R1" pin="2" pintype="passive"/>
       <node ref="R2" pin="1" pintype="passive"/>
+      <node ref="TP3" pin="1" pintype="passive"/>
     </net>
-    <net code="7" name="/BTN_CALL">
+    <net code="8" name="/BTN_CALL">
+      <node ref="J10" pin="4" pinfunction="CALL" pintype="passive"/>
       <node ref="J2" pin="11" pinfunction="D4" pintype="passive"/>
       <node ref="J6" pin="1" pinfunction="CALL" pintype="passive"/>
     </net>
-    <net code="8" name="/BTN_END">
+    <net code="9" name="/BTN_END">
+      <node ref="J10" pin="5" pinfunction="END" pintype="passive"/>
       <node ref="J2" pin="10" pinfunction="RX2" pintype="passive"/>
       <node ref="J7" pin="1" pinfunction="END" pintype="passive"/>
     </net>
-    <net code="9" name="/GND">
+    <net code="10" name="/GND">
       <node ref="C1" pin="2" pintype="passive"/>
       <node ref="C2" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="C3" pin="2" pintype="passive"/>
       <node ref="J1" pin="14" pinfunction="GND" pintype="passive"/>
+      <node ref="J10" pin="1" pinfunction="GND" pintype="passive"/>
+      <node ref="J11" pin="1" pinfunction="GND" pintype="passive"/>
+      <node ref="J11" pin="11" pinfunction="GND" pintype="passive"/>
       <node ref="J2" pin="14" pinfunction="GND" pintype="passive"/>
       <node ref="J3" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="J4" pin="1" pinfunction="L/R" pintype="passive"/>
@@ -526,91 +756,105 @@
       <node ref="J8" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="J9" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="R2" pin="2" pintype="passive"/>
+      <node ref="TP2" pin="1" pintype="passive"/>
     </net>
-    <net code="10" name="/LCD_CS">
+    <net code="11" name="/LCD_CS">
+      <node ref="J10" pin="6" pinfunction="LCD_CS" pintype="passive"/>
       <node ref="J2" pin="8" pinfunction="D5" pintype="passive"/>
       <node ref="J3" pin="3" pinfunction="CS" pintype="passive"/>
     </net>
-    <net code="11" name="/LCD_DC">
+    <net code="12" name="/LCD_DC">
+      <node ref="J10" pin="7" pinfunction="LCD_DC" pintype="passive"/>
       <node ref="J2" pin="5" pinfunction="D21" pintype="passive"/>
       <node ref="J3" pin="5" pinfunction="DC" pintype="passive"/>
     </net>
-    <net code="12" name="/LCD_LED">
+    <net code="13" name="/LCD_LED">
+      <node ref="J10" pin="9" pinfunction="LCD_LED" pintype="passive"/>
       <node ref="J2" pin="2" pinfunction="D22" pintype="passive"/>
       <node ref="J3" pin="8" pinfunction="LED" pintype="passive"/>
+      <node ref="TP4" pin="1" pintype="passive"/>
     </net>
-    <net code="13" name="/LCD_RST">
+    <net code="14" name="/LCD_RST">
+      <node ref="J10" pin="8" pinfunction="LCD_RST" pintype="passive"/>
       <node ref="J2" pin="6" pinfunction="D19" pintype="passive"/>
       <node ref="J3" pin="4" pinfunction="RESET" pintype="passive"/>
     </net>
-    <net code="14" name="/MIC_SCK">
+    <net code="15" name="/MIC_SCK">
       <node ref="J1" pin="9" pinfunction="D26" pintype="passive"/>
+      <node ref="J11" pin="4" pinfunction="MIC_SCK" pintype="passive"/>
       <node ref="J4" pin="3" pinfunction="SCK" pintype="passive"/>
     </net>
-    <net code="15" name="/MIC_SD">
+    <net code="16" name="/MIC_SD">
       <node ref="J1" pin="7" pinfunction="D33" pintype="passive"/>
+      <node ref="J11" pin="6" pinfunction="MIC_SD" pintype="passive"/>
       <node ref="J4" pin="4" pinfunction="SD" pintype="passive"/>
     </net>
-    <net code="16" name="/MIC_WS">
+    <net code="17" name="/MIC_WS">
       <node ref="J1" pin="8" pinfunction="D25" pintype="passive"/>
+      <node ref="J11" pin="5" pinfunction="MIC_WS" pintype="passive"/>
       <node ref="J4" pin="2" pinfunction="WS" pintype="passive"/>
     </net>
-    <net code="17" name="/SPI_MOSI">
+    <net code="18" name="/SPI_MOSI">
+      <node ref="J10" pin="11" pinfunction="MOSI" pintype="passive"/>
       <node ref="J2" pin="1" pinfunction="D23" pintype="passive"/>
       <node ref="J3" pin="12" pinfunction="T_DIN" pintype="passive"/>
       <node ref="J3" pin="6" pinfunction="SDI" pintype="passive"/>
     </net>
-    <net code="18" name="/SPI_SCK">
+    <net code="19" name="/SPI_SCK">
+      <node ref="J10" pin="10" pinfunction="SCK" pintype="passive"/>
       <node ref="J2" pin="7" pinfunction="D18" pintype="passive"/>
       <node ref="J3" pin="10" pinfunction="T_CLK" pintype="passive"/>
       <node ref="J3" pin="7" pinfunction="SCK" pintype="passive"/>
     </net>
-    <net code="19" name="/T_CS">
+    <net code="20" name="/T_CS">
+      <node ref="J10" pin="12" pinfunction="T_CS" pintype="passive"/>
       <node ref="J2" pin="9" pinfunction="TX2" pintype="passive"/>
       <node ref="J3" pin="11" pinfunction="T_CS" pintype="passive"/>
     </net>
-    <net code="20" name="/T_DO">
+    <net code="21" name="/T_DO">
       <node ref="J1" pin="5" pinfunction="D35" pintype="passive"/>
+      <node ref="J11" pin="2" pinfunction="T_DO" pintype="passive"/>
       <node ref="J3" pin="13" pinfunction="T_DO" pintype="passive"/>
     </net>
-    <net code="21" name="/T_IRQ">
+    <net code="22" name="/T_IRQ">
       <node ref="J1" pin="6" pinfunction="D32" pintype="passive"/>
+      <node ref="J11" pin="3" pinfunction="T_IRQ" pintype="passive"/>
       <node ref="J3" pin="14" pinfunction="T_IRQ" pintype="passive"/>
     </net>
-    <net code="22" name="unconnected-(J1-D12-Pad12)">
+    <net code="23" name="unconnected-(J1-D12-Pad12)">
       <node ref="J1" pin="12" pinfunction="D12" pintype="passive+no_connect"/>
     </net>
-    <net code="23" name="unconnected-(J1-EN-Pad1)">
+    <net code="24" name="unconnected-(J1-EN-Pad1)">
       <node ref="J1" pin="1" pinfunction="EN" pintype="passive+no_connect"/>
     </net>
-    <net code="24" name="unconnected-(J1-VIN-Pad15)">
+    <net code="25" name="unconnected-(J1-VIN-Pad15)">
       <node ref="J1" pin="15" pinfunction="VIN" pintype="passive+no_connect"/>
     </net>
-    <net code="25" name="unconnected-(J1-VN-Pad3)">
+    <net code="26" name="unconnected-(J1-VN-Pad3)">
       <node ref="J1" pin="3" pinfunction="VN" pintype="passive+no_connect"/>
     </net>
-    <net code="26" name="unconnected-(J1-VP-Pad2)">
+    <net code="27" name="unconnected-(J1-VP-Pad2)">
       <node ref="J1" pin="2" pinfunction="VP" pintype="passive+no_connect"/>
     </net>
-    <net code="27" name="unconnected-(J2-D2-Pad12)">
+    <net code="28" name="unconnected-(J2-D2-Pad12)">
       <node ref="J2" pin="12" pinfunction="D2" pintype="passive+no_connect"/>
     </net>
-    <net code="28" name="unconnected-(J2-D15-Pad13)">
+    <net code="29" name="unconnected-(J2-D15-Pad13)">
       <node ref="J2" pin="13" pinfunction="D15" pintype="passive+no_connect"/>
     </net>
-    <net code="29" name="unconnected-(J2-RX0-Pad4)">
+    <net code="30" name="unconnected-(J2-RX0-Pad4)">
       <node ref="J2" pin="4" pinfunction="RX0" pintype="passive+no_connect"/>
     </net>
-    <net code="30" name="unconnected-(J2-TX0-Pad3)">
+    <net code="31" name="unconnected-(J2-TX0-Pad3)">
       <node ref="J2" pin="3" pinfunction="TX0" pintype="passive+no_connect"/>
     </net>
-    <net code="31" name="unconnected-(J3-SDO-Pad9)">
+    <net code="32" name="unconnected-(J3-SDO-Pad9)">
       <node ref="J3" pin="9" pinfunction="SDO" pintype="passive+no_connect"/>
     </net>
-    <net code="32" name="unconnected-(J5-GAIN-Pad4)">
+    <net code="33" name="unconnected-(J5-GAIN-Pad4)">
       <node ref="J5" pin="4" pinfunction="GAIN" pintype="passive+no_connect"/>
     </net>
-    <net code="33" name="unconnected-(J5-SD-Pad3)">
+    <net code="34" name="unconnected-(J5-SD-Pad3)">
       <node ref="J5" pin="3" pinfunction="SD" pintype="passive+no_connect"/>
     </net>
   </nets>

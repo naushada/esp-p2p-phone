@@ -1,19 +1,53 @@
 ** Drc report for carrier.kicad_pcb **
-** Created on 2026-12-16T03:20:05+0000 **
+** Created on 2026-12-16T04:28:12+0000 **
 
-** Found 11 DRC violations **
+** Found 27 DRC violations **
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(82.7000 mm, 31.0000 mm): Segment on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(54.7000 mm, 82.5000 mm): Segment on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
+    @(65.7000 mm, 80.0000 mm): PCB Text 'USB' on F.Silkscreen
+    @(68.2600 mm, 79.7850 mm): PCB Text 'LCD_LED' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(65.7000 mm, 80.0000 mm): PCB Text 'USB' on F.Silkscreen
+    @(65.7200 mm, 79.7850 mm): PCB Text 'LCD_RST' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(63.1800 mm, 79.7850 mm): PCB Text 'LCD_DC' on F.Silkscreen
+    @(82.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(54.8650 mm, 35.2400 mm): Segment on F.Silkscreen
+    @(54.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(82.7000 mm, 31.0000 mm): Segment on F.Silkscreen
+    @(82.2300 mm, 79.7850 mm): PCB Text 'GND' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(82.7000 mm, 31.0000 mm): Segment on F.Silkscreen
+    @(80.2650 mm, 70.8600 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(82.7000 mm, 31.0000 mm): Segment on F.Silkscreen
     @(80.2650 mm, 35.2400 mm): Segment on F.Silkscreen
-    @(82.7000 mm, 31.0000 mm): Segment on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(81.5950 mm, 32.6400 mm): Segment on F.Silkscreen
     @(82.7000 mm, 31.0000 mm): Segment on F.Silkscreen
+    @(81.5950 mm, 32.6400 mm): Segment on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
     @(54.7000 mm, 82.5000 mm): Segment on F.Silkscreen
-    @(54.8650 mm, 35.2400 mm): Segment on F.Silkscreen
+    @(49.2100 mm, 76.4550 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(54.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+    @(49.2100 mm, 79.1150 mm): Segment on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
     @(54.7000 mm, 82.5000 mm): Segment on F.Silkscreen
@@ -24,28 +58,56 @@
     @(54.8650 mm, 35.2400 mm): Segment on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(80.2650 mm, 70.8600 mm): Segment on F.Silkscreen
-    @(82.7000 mm, 31.0000 mm): Segment on F.Silkscreen
+    @(82.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+    @(75.8800 mm, 79.7850 mm): PCB Text 'T_CS' on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(39.0800 mm, 80.4000 mm): Reference 'R2'
-    @(42.3200 mm, 80.8600 mm): Segment on F.Silkscreen
+    @(82.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+    @(58.1000 mm, 79.7850 mm): PCB Text 'END' on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(35.7800 mm, 80.8600 mm): Segment on F.Silkscreen
+    @(82.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+    @(82.2300 mm, 79.7850 mm): PCB Text 'GND' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(82.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+    @(55.5600 mm, 79.7850 mm): PCB Text 'CALL' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(82.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+    @(60.6400 mm, 79.7850 mm): PCB Text 'LCD_CS' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(82.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+    @(73.3400 mm, 79.7850 mm): PCB Text 'MOSI' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(82.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+    @(68.2600 mm, 79.7850 mm): PCB Text 'LCD_LED' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(82.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+    @(65.7200 mm, 79.7850 mm): PCB Text 'LCD_RST' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(82.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+    @(70.8000 mm, 79.7850 mm): PCB Text 'SCK' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
     @(36.5000 mm, 84.0000 mm): Reference 'C1'
+    @(35.7800 mm, 80.8600 mm): Segment on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
     @(36.5000 mm, 84.0000 mm): Reference 'C1'
     @(35.7800 mm, 83.6000 mm): Segment on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(39.0800 mm, 76.4000 mm): Reference 'R1'
-    @(42.3200 mm, 76.4150 mm): Segment on F.Silkscreen
+    @(39.0800 mm, 80.4000 mm): Reference 'R2'
+    @(42.3200 mm, 80.8600 mm): Segment on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(61.0000 mm, 96.5000 mm): PCB Text 'CALL button (green)' on F.Silkscreen
-    @(71.0000 mm, 96.5000 mm): PCB Text 'END button (red)' on F.Silkscreen
+    @(39.0800 mm, 76.4000 mm): Reference 'R1'
+    @(42.3200 mm, 76.4150 mm): Segment on F.Silkscreen
 
 ** Found 0 unconnected pads **
 

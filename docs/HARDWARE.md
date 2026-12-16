@@ -162,7 +162,7 @@ The stylus is just a pen for the resistive layer: it has no wire. With `touch = 
 
 ## Carrier board (replaces the breadboard)
 
-A schematic and Gerber files for a plug-in carrier board (devkit, LCD, mic and amp on sockets) are generated in [`hardware/`](../hardware/README.md) from the same pin map. They have passed KiCad ERC and DRC but are unbuilt and untested, and the README lists what to confirm (devkit row spacing, mic pin order) before ordering.
+A schematic and Gerber files for a plug-in carrier board (devkit, LCD, mic and amp on sockets, plus breakout headers, test points and a 3V3 jumper, 100 x 90 mm) are generated in [`hardware/`](../hardware/README.md) from the same pin map. They have passed KiCad ERC and DRC but are unbuilt and untested, and the README lists what to confirm (devkit row spacing, mic pin order) before ordering.
 
 ## Wiring notes
 
