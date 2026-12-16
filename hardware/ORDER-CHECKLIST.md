@@ -32,8 +32,8 @@ Use this before sending the Gerbers to any PCB maker. Tick each box. The board d
 | Thickness | 1.6 mm, FR-4 |
 | Copper | 35 micron (1 oz) |
 | Smallest track / gap | 0.3 mm / 0.2 mm (about 12 / 8 mil) |
-| Smallest hole | 0.4 mm vias; 0.8 mm via pad (raise to 0.5 / 0.9 mm if the maker's limit is 0.4 mm finished) |
-| Surface finish | HAL (lead-free) or ENIG |
+| Smallest hole | 0.6 mm drill vias with 1.1 mm pad (one maker's minimum) |
+| Surface finish | HAL (lead-free); gold/ENIG is not required |
 | Solder mask | both sides, any colour |
 | Silkscreen | white, top side; smallest text 0.9 mm tall |
 | Outline | plain rectangle on `Edge.Cuts` with four 3.2 mm mounting holes |

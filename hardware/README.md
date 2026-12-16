@@ -33,7 +33,7 @@ part, edit `carrier/design.py` and rebuild; the firmware pin map is in `pins.h` 
 - **Breakout and test points:** `J10` and `J11` (1x12 pin headers) carry every signal and both power nets, each with its own GND pins, for probing or for wiring a module whose pin order differs (jumper wires). `TP1` to `TP4` are test points on `3V3`, `GND`, `BAT_ADC` and `LCD_LED`.
 - **3V3 jumper `JP1`:** joins the devkit's 3V3 pin (net `3V3_DEV`) to the board rail (`3V3`). **Fit a jumper shunt on JP1 for normal use**: without it the modules get no power from the devkit. Remove it only to power the rail from `J9`, so the devkit regulator is never back-fed.
 - **Power:** from the devkit's USB. `J9` (3V3 in) is for an external buck regulator; remove `JP1` first and never use it while USB is plugged in. `J8` takes the battery pack for the voltage divider only.
-- **Router:** Manhattan, 52 GND stitching vias join the two pours, 0.3 mm tracks, 0.2 mm clearance, 0.8/0.4 mm vias, 2 layers, GND pour front and back. It finds a legal route and checks nothing about signal quality: the fastest signal is SPI at 40 MHz over a few centimetres, which a 2-layer board handles.
+- **Router:** Manhattan, 73 GND stitching vias join the two pours, 0.3 mm tracks, 0.2 mm clearance, 1.1/0.6 mm vias (pad/drill), 2 layers, GND pour front and back. It finds a legal route and checks nothing about signal quality: the fastest signal is SPI at 40 MHz over a few centimetres, which a 2-layer board handles.
 
 ## Before you order (assumptions to confirm)
 

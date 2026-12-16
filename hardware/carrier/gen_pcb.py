@@ -73,8 +73,8 @@ def place(out_pcb, out_dsn=None):
     nc = ds.m_NetSettings.m_DefaultNetClass
     nc.SetTrackWidth(FromMM(0.3))
     nc.SetClearance(FromMM(0.2))
-    nc.SetViaDiameter(FromMM(0.8))
-    nc.SetViaDrill(FromMM(0.4))
+    nc.SetViaDiameter(FromMM(VIA_D))
+    nc.SetViaDrill(FromMM(VIA_DRILL))
 
     for ref, part in design.PARTS.items():
         fp = load_fp(part["footprint"])
@@ -154,7 +154,7 @@ def place(out_pcb, out_dsn=None):
     print("place: saved %s%s, %d nets" % (out_pcb, msg, len(nets)))
 
 
-TRACK_W, CLEAR, VIA_D, VIA_DRILL = 0.3, 0.2, 0.8, 0.4
+TRACK_W, CLEAR, VIA_D, VIA_DRILL = 0.3, 0.2, 1.1, 0.6
 LAYERS = (pcbnew.F_Cu, pcbnew.B_Cu)
 
 
@@ -379,8 +379,8 @@ def route(in_pcb, out_pcb):
     item = board.FindNet("GND")
     stitched = 0
     if gnd:
-        for ix in range(8, router.W - 8, 12):
-            for iy in range(8, router.H - 8, 12):
+        for ix in range(8, router.W - 8, 11):
+            for iy in range(8, router.H - 8, 11):
                 roomy = all(best_own[l][ix + dx][iy + dy] == 0 for l in (0, 1)
                             for dx in range(-2, 3) for dy in range(-2, 3))   # 1.27 mm clear all round
                 if roomy and router._via_ok(best_own, gnd, ix, iy):

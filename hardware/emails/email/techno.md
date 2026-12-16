@@ -61,7 +61,7 @@ The board changed after this email was sent. Send the new zip and the text below
 
 Dear Sir/Madam,
 
-Please ignore the Gerber zip I sent earlier and use the attached updated `carrier-gerbers.zip`. The board is now **100 x 90 mm** (it was 100 x 80 mm) and has a few more through-hole pads. Everything else is unchanged:
+Please ignore the Gerber zip I sent earlier and use the attached updated `carrier-gerbers.zip`. The board is now **100 x 90 mm** (it was 100 x 80 mm), has a few more through-hole pads, and the vias are now larger. The specification is:
 
 ```
 Layers:                 2, plated through-holes
@@ -69,8 +69,8 @@ Board size:             100 x 90 mm, four 3.2 mm mounting holes
 Material, thickness:    FR-4, 1.6 mm
 Copper:                 35 micron (1 oz)
 Smallest track / gap:   0.3 mm / 0.2 mm
-Smallest hole:          0.4 mm drill (vias, 0.8 mm pad)
-Surface finish:         Lead-free HAL (or ENIG, if you prefer)
+Smallest hole:          0.6 mm drill (vias, 1.1 mm pad)
+Surface finish:         Lead-free HAL (gold plating not required)
 Solder mask:            Both sides, green
 Silkscreen:             White, top side, smallest text 0.9 mm high
 Quantity:               Please quote for 2, 5 and 10 pieces
