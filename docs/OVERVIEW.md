@@ -3,7 +3,7 @@
 Read this first. It is the one-page map of the repo: what it does, how it is built, where things are, what
 works and what does not. Details live in [DESIGN.md](DESIGN.md), [PLAN.md](PLAN.md), [BUILD.md](BUILD.md),
 [HARDWARE.md](HARDWARE.md), [SECURITY.md](SECURITY.md) and [VERIFICATION.md](VERIFICATION.md).
-Last updated 2026-12-16.
+Last updated 2026-12-16. The "Guard rails" section lists the rules to follow and the protections built in.
 
 ## What it is
 
@@ -71,6 +71,31 @@ SIP trace). An unknown key in `display.*` or `touch.*` rejects the file.
 - Timestamps use `std::chrono`, never raw integers.
 - The pair key is never printed or committed (`dist/provision/bench/psk.txt` is git-ignored).
 - Docs and code stay in step; commit and push each finished phase once the container build is green.
+
+## Guard rails
+
+**Rules for whoever works on the repo (people and agents):**
+
+- Operate only inside this repo (`/Users/naushada/repo/esp-p2p-phone`); sibling folders are separate repos. Never scan parent directories or network volumes.
+- Build, test and dependency work happens **in containers only** (Podman first, Docker as fallback, using this repo's own `Dockerfile`s). Never run compilers, CMake or npm on the macOS host. Serial, flashing and `esptool` are host work, because a container cannot see the USB port.
+- Commit and push a finished phase or doc change only after the container build exits 0 and all tests pass. Never commit on a red build. End commit messages with the `Co-Authored-By` line the session gives.
+- Never commit secrets (the pair key, `dist/`, `.env`-style files) or bench-only config overrides (`config/etc/ui.lua` with `ili9341` or touch on). Add files by name or directory, not `git add -A`.
+- Do not claim hardware behaviour that was not seen on a board. Anything unverified is listed as unverified, here and in `VERIFICATION.md`.
+- Keep third-party binaries out of the repo; a downloaded tool runs only if you can say what it is, and `.cache/` is git-ignored.
+- Wires and pins: never use the flash pins (6-11) or the strapping pins (0, 2, 12, 15) for new signals, use ADC1 only (ADC2 stops working while Wi-Fi is on), and do not guess an unlabelled GPIO. Unplug USB before moving a wire.
+
+**Guards built into the product:**
+
+| Guard | Where |
+|---|---|
+| The pair key never appears in logs, config dumps (`psk=***`) or the command line; the stored key beats any Lua file; a factory-key warning is logged at boot | `docs/SECURITY.md`, `core/system/secrets.*` |
+| Per-pair Wi-Fi key stored in NVS (encrypted in the secure flavor) | `scripts/provision-pair.sh` |
+| 10 s task watchdog on the `core` and `ui` tasks, interrupt watchdog, brown-out detector | `ports/esp32/main/main.cpp`, `sdkconfig.defaults` |
+| Restart-loop backoff (free, then 5, 10, 20 ... up to 300 s) so a weak battery cannot reboot-loop the radio | `core/system/boot_guard.*` |
+| Config validation: an unknown key or a wrong type rejects the whole file and keeps the old config; restart-only keys (`display.driver`, `touch.enabled`) are ignored by a hot reload | `core/config/config.cpp`, `config_diff.cpp` |
+| A dead or floating touch data line is never read as a touch (needs a plausible position and pressure) | `ui/touch_input.*`, `xpt2046.cpp` |
+| Core and UI never call each other directly; every cross-task hand-off is a queue, a mutex or an atomic, and all SPI users run in the single `ui` task | README "ESP32 task layout" |
+| The firmware build fails if a host test fails | `scripts/build-test.sh` (the image build runs the tests) |
 
 ## Hardware
 
