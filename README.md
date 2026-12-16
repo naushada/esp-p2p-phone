@@ -2,7 +2,7 @@
 
 Serverless peer-to-peer SIP phone for Espressif devices. One unit becomes a
 hidden Wi-Fi AP (leader); the others join it (followers). See
-[docs/PLAN.md](docs/PLAN.md) and [docs/DESIGN.md](docs/DESIGN.md).
+[docs/PLAN.md](docs/PLAN.md) and [docs/DESIGN.md](docs/DESIGN.md). New here? Start with [docs/OVERVIEW.md](docs/OVERVIEW.md).
 
 ## Build and test
 
