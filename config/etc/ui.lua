@@ -1,8 +1,9 @@
 return {
   ui = { backlight_s = 10, press_ignore_ms = 1000, hold_ms = 600, hold_repeat_ms = 300 },
-  -- Which LCD is fitted: "st7789" (1.3" 240x240, default), "ili9341" (2.8" 240x320) or "none".
+  -- Which LCD is fitted: "ili9341" (2.8" 240x320, shipped default), "st7789" (1.3" 240x240) or "none".
+  -- If the key is omitted the firmware uses "st7789".
   -- Restart-only; an unknown name rejects the file. Geometry and colour inversion are per-driver defaults.
-  display = { driver = "st7789" },
+  display = { driver = "ili9341" },
   -- The stylus on the LCD's resistive touch layer acts as the CALL (top half) and END (bottom half)
   -- buttons. Needs the T_* wires (docs/HARDWARE.md). Restart-only.
   touch = { enabled = false },

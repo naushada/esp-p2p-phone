@@ -79,7 +79,7 @@ SIP trace). An unknown key in `display.*` or `touch.*` rejects the file.
 - Operate only inside this repo (`/Users/naushada/repo/esp-p2p-phone`); sibling folders are separate repos. Never scan parent directories or network volumes.
 - Build, test and dependency work happens **in containers only** (Podman first, Docker as fallback, using this repo's own `Dockerfile`s). Never run compilers, CMake or npm on the macOS host. Serial, flashing and `esptool` are host work, because a container cannot see the USB port.
 - Commit and push a finished phase or doc change only after the container build exits 0 and all tests pass. Never commit on a red build. End commit messages with the `Co-Authored-By` line the session gives.
-- Never commit secrets (the pair key, `dist/`, `.env`-style files) or bench-only config overrides (`config/etc/ui.lua` with `ili9341` or touch on). Add files by name or directory, not `git add -A`.
+- Never commit secrets (the pair key, `dist/`, `.env`-style files) or bench-only config overrides (`config/etc/ui.lua` with touch on). Add files by name or directory, not `git add -A`.
 - Do not claim hardware behaviour that was not seen on a board. Anything unverified is listed as unverified, here and in `VERIFICATION.md`.
 - Keep third-party binaries out of the repo; a downloaded tool runs only if you can say what it is, and `.cache/` is git-ignored.
 - Wires and pins: never use the flash pins (6-11) or the strapping pins (0, 2, 12, 15) for new signals, use ADC1 only (ADC2 stops working while Wi-Fi is on), and do not guess an unlabelled GPIO. Unplug USB before moving a wire.
@@ -120,8 +120,8 @@ amp, two buttons. Pin map, wiring tables and the BOM: [HARDWARE.md](HARDWARE.md)
 - Opening the serial port resets the board (DTR/RTS): the LCD shows white for about a second. Not a fault.
 - `ui.backlight_s` is 10: the backlight turns off after 10 s without a key; the board's buttons being unwired,
   wake it by sending a key over serial.
-- `config/etc/ui.lua` in a working tree may carry bench overrides (`ili9341`, touch on). Do not commit them;
-  committed defaults are `st7789` and touch off.
+- `config/etc/ui.lua` in a working tree may carry bench overrides (touch on, another LCD driver). Do not commit them;
+  committed defaults are `ili9341` and touch off.
 - GPIO 17 is printed `TX2` and GPIO 16 `RX2` on the devkit; GPIO 34 and 35 are input-only.
 - Two ESP32 boards both show `0001` as USB serial; macOS numbers the second one `-3`.
 - The repo sits inside a larger workspace; each sibling folder is its own git repo (`stun` is the SIP client

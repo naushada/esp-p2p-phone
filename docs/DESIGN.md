@@ -200,7 +200,7 @@ Two SPI panels are supported, and more can follow: the 1.3" 240x240 ST7789 IPS o
 return {
   ui = { backlight_s = 10, press_ignore_ms = 1000, hold_ms = 600, hold_repeat_ms = 300 },
   display = {
-    driver   = "st7789",   -- "st7789" | "ili9341" | "none"
+    driver   = "ili9341",  -- "st7789" | "ili9341" | "none"
     -- Optional overrides of the driver's defaults (240x240 / 240x320, per-driver invert):
     -- width = 240, height = 320, rotation = 0, invert = false, spi_mhz = 40,
   },
@@ -208,7 +208,7 @@ return {
 ```
 
 Rules:
-- `driver` is an enum with a default of `"st7789"`, so an existing `ui.lua` without a `display` table behaves as today. `"none"` runs without an LCD (the screen is still mirrored to the serial UI, as when init fails).
+- `driver` is an enum with a default of `"st7789"`, so an existing `ui.lua` without a `display` table behaves as today. The shipped `config/etc/ui.lua` sets `"ili9341"`, the panel the carrier board is designed for. `"none"` runs without an LCD (the screen is still mirrored to the serial UI, as when init fails).
 - All `display.*` keys are **not hot-reloadable**: they are accepted, stored and reported as `pending_restart` (section 6). The panel is created once at boot.
 - An unknown `driver` string rejects the file whole (section 6), so a typo cannot blank the screen.
 - If the chosen panel fails to initialise, log the error and continue without an LCD; do not fall back to another driver, because sending the wrong init sequence to a panel can leave it garbled.
