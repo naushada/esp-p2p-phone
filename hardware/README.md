@@ -17,6 +17,7 @@ assembled, not tested with the firmware. Do not order boards before the checks i
 | `carrier/gen_sch.py` | Writes the KiCad 8 schematic (`.kicad_sch`) and its symbol library. |
 | `carrier/gen_pcb.py` | Places parts, routes every net but GND on two layers with a small grid router, and pours GND on both layers (uses KiCad's `pcbnew`). |
 | `carrier/check_nets.py` | Fails unless the schematic, the PCB and `design.py` agree on every connection. |
+| `ORDER-CHECKLIST.md` | What to confirm and ask before sending the Gerbers to a PCB maker. |
 | `build-hw.sh` | Runs all of it in the KiCad container (Podman) and writes `out/`. Nothing is installed on the host. |
 | `out/` | Generated: `carrier.kicad_sch/.kicad_pcb/.kicad_pro`, `erc.rpt`, `drc.rpt`, `carrier-schematic.pdf`, `carrier-fit.pdf`, `gerbers/`, `carrier-gerbers.zip`. |
 
