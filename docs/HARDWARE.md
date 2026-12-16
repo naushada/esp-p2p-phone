@@ -160,6 +160,10 @@ The stylus is just a pen for the resistive layer: it has no wire. With `touch = 
 3. No wire on 0, 2, 12, 15 or 6-11.
 4. Backlight off or dim while you probe, if anything gets warm: the backlight is the biggest load on the LCD.
 
+## Carrier board (replaces the breadboard)
+
+A schematic and Gerber files for a plug-in carrier board (devkit, LCD, mic and amp on sockets) are generated in [`hardware/`](../hardware/README.md) from the same pin map. They have passed KiCad ERC and DRC but are unbuilt and untested, and the README lists what to confirm (devkit row spacing, mic pin order) before ordering.
+
 ## Wiring notes
 
 - Common ground for everything. The 3.3 V buck feeds the devkit's 3V3 pin (not 5V/VIN while USB is also connected: use one source at a time).

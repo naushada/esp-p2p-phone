@@ -1,0 +1,5 @@
+.cache/
+out/*.kicad_prl
+out/*-backups/
+__pycache__/
+carrier/__pycache__/

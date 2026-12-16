@@ -1,0 +1,54 @@
+** Drc report for carrier.kicad_pcb **
+** Created on 2026-12-16T03:20:05+0000 **
+
+** Found 11 DRC violations **
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(80.2650 mm, 35.2400 mm): Segment on F.Silkscreen
+    @(82.7000 mm, 31.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(81.5950 mm, 32.6400 mm): Segment on F.Silkscreen
+    @(82.7000 mm, 31.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(54.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+    @(54.8650 mm, 35.2400 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(54.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+    @(54.8650 mm, 70.8600 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(54.7000 mm, 82.5000 mm): Segment on F.Silkscreen
+    @(54.8650 mm, 35.2400 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(80.2650 mm, 70.8600 mm): Segment on F.Silkscreen
+    @(82.7000 mm, 31.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(39.0800 mm, 80.4000 mm): Reference 'R2'
+    @(42.3200 mm, 80.8600 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(35.7800 mm, 80.8600 mm): Segment on F.Silkscreen
+    @(36.5000 mm, 84.0000 mm): Reference 'C1'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(36.5000 mm, 84.0000 mm): Reference 'C1'
+    @(35.7800 mm, 83.6000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(39.0800 mm, 76.4000 mm): Reference 'R1'
+    @(42.3200 mm, 76.4150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(61.0000 mm, 96.5000 mm): PCB Text 'CALL button (green)' on F.Silkscreen
+    @(71.0000 mm, 96.5000 mm): PCB Text 'END button (red)' on F.Silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
