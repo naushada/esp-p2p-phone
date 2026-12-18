@@ -13,7 +13,7 @@ is a claim about steps that are not listed as passed.
 | Boards | 3 x ESP32-WROOM-32 devkit (USB-C, CP2102); 2 in use so far |
 | Chip | ESP32-D0WD-V3, revision v3.1, 40 MHz crystal (Secure Boot V2 possible, see SECURITY.md) |
 | Flash | 4 MB, DIO, 40 MHz; plain firmware (no eFuse burned, flash encryption off) |
-| Parts on the bench, not wired yet | 2.8" 240x320 ILI9341 LCD with XPT2046 touch, INMP441 microphone, MAX98357A amplifier |
+| Parts on the bench | 2.8" 240x320 ILI9341 LCD with XPT2046 touch (wired on a breadboard since 2026-12-18), INMP441 microphone (wired, **no data**, see 2026-12-18), MAX98357A amplifier with an 8 ohm speaker (wired, **tone audible**) |
 
 | Board | Serial port (Mac) | Wi-Fi STA MAC | Unit name | AP BSSID (MAC + 1) |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ through a hub took several seconds to show up; check `ls /dev/cu.usb*` again bef
 | 5 | mDNS discovery | **Pass** (after fix F1) | `mdns peer + name=phone-58732c.local ... role=follower` on board 1 and `... phone-5a0d94.local ... role=leader` on board 2 |
 | 6 | UI over serial (`phone_ui.py`) | **Pass** (both boards) | `Connected --%` / `Ready` / `Press CALL` on both after boot (`--%`: no battery wired); `PEERS phone-xxxxxx=sip:...` event on each board (`05-*`) |
 | 7 | A signalling call | **Pass** for four scenarios (see below); busy not tested | Ringing, In call with a running timer, Ended, back to Ready; no audio parts wired (`05-*`) |
-| 8 | Real hardware (buttons, LCD, battery, audio) | Not done | LCD driver for the ILI9341 module is specified (DESIGN 9a.1, PLAN 10b), not written |
+| 8 | Real hardware (buttons, LCD, battery, audio) | **Partly done**: LCD, touch and speaker output pass; mic fails; buttons, battery divider, call audio not tested | ILI9341 text screen (2026-12-15 and again on the breadboard 2026-12-18); touch tap places a call (calibration unmeasured); a 440 Hz tone through `EspAudio` is audible (after F3); mic data line stuck high (2026-12-18) |
 | 9 | Soak | Not done | |
 
 ## 2026-12-15
@@ -182,3 +182,48 @@ tests on the fake Wi-Fi (stale-result and stop-handshake cases in `test/role_con
 1. Note the build id (`firmware ...` line in the boot log) and the config in effect.
 2. Save the serial capture: `sed 's/\x1b\[[0-9;]*m//g'` over the raw log into `docs/verification/<date>/`.
 3. List what passed, what was found (with cause and fix commit) and what was not checked.
+
+## 2026-12-18
+
+Board 1 (`phone-5a0d94`, `/dev/cu.usbserial-0001`) on a breadboard: ILI9341 + XPT2046 module and INMP441 mic wired,
+the MAX98357A amp and an 8 ohm speaker wired later in the session, buttons and battery divider not wired. Board 2
+(leader `phone-58732c`, AP BSSID `b8:bb:11:58:73:2d`) was on the air but not on a USB port of the Mac, so only
+board 1's log was read; board 2 was never flashed. The raw serial captures and the user's photos were kept locally
+and are not in the repo (unlike 2026-12-15); the numbers quoted below are copied from them.
+
+**Builds.** Clean `0.1.0-plain.72+0408230` for the display check (rebuilt because `dist/esp32` dated from 15 Dec,
+before the ILI9341 default). For touch, `0.1.0-plain.72+0408230.dirty`: a bench-only edit of `config/etc/ui.lua`
+(`touch = { enabled = true }`, restart-only; the committed default stays off, not committed). For the mic and
+speaker checks, temporary bench tasks in `main.cpp` (a mic-level logger, then a tone generator); all removed before
+the commit. Flashed with
+`scripts/flash-esp32.sh /dev/cu.usbserial-0001 plain`; the pair key in NVS survived the reflash.
+
+| Check | Result |
+|---|---|
+| Boot, follower join, mDNS | Pass: `state=follower peers=1`, `SIP ready ip=10.190.155.10`, `mdns peer + name=phone-58732c.local ... role=leader` |
+| ILI9341 text on the breadboard | Pass after a wiring fix. First run: `lcd: ILI9341 ready`, backlight on, screen blank (the log cannot show this: no read-back). Reseating the jumper plugs on the breadboard fixed it; rows `Connected --%`, `Ready`, `Press CALL` photographed. Cause was a poor contact; which wire was not identified |
+| Backlight | Off after 10 s as configured; a touch wakes it (`UI-BACKLIGHT on` after each `touch raw`) |
+| XPT2046 chip | Boot diagnostic read all zeros (`z1=0 z2=0`) before the reseat and a healthy `z1=0 z2=4085 x=4095 y=4095` after it. As before, a wiring contact, not firmware |
+| Touch tap to call | Pass: `touch raw x=1025 y=1025`, then `UI-EVT RINGING` and the screen `Calling` (the leader answered 180) |
+| Touch zones | Measured raw values: three taps at y 627-656 (x 1053-3080) each placed a call (CALL half); taps at y 3163-3477 (x 847-3347) woke the screen or ended a call (END half). The call placed after `touch raw x=3080 y=627` ended `UI-EVT ENDED finished` after an END-half tap and `UI-EVT ENDED not answered` when left alone |
+| Touch hold | The user saw `Volume UP` on holding or dragging in the CALL zone; not in a captured log. Nothing audible yet |
+| Call to the leader | Stayed at `Calling` while the leader did not answer. The user then saw the screen end the call with "No answer" (read from the screen; **not in a saved capture**, so the exact `UI-EVT ENDED` text and the timeout length are not recorded). An earlier attempt ended `UI-EVT ENDED failed` (seen in the log, not saved); its cause was not established |
+
+| Mic (INMP441), level logger | **Fail, cause not found.** The I2S input opens and delivers 8000 samples/s (the clock lines work), but every second reads `rms=0 peak=1 dc=-1`, speech or not. With no I2S clock, GPIO 33 reads high on 100 of 100 samples even with the internal pull-down on, so something drives the SD line high. The ESP32 side is clean: with both the SD and VDD wires out, the pin reads a steady 0; with VDD in and SD out, still 0; with VDD out and SD in, noise; with VDD in and SD in, stuck high. One wiring error was found along the way (SD wire ended on 3V3), moved to GPIO 33, still stuck high afterwards. Suspects, not separated: a solder bridge between the SD and VDD pads of the mic board, a wrong header pin, a damaged chip. Needs a meter or a magnified look at the board |
+| Speaker (MAX98357A, 8 ohm) | **Pass after a firmware fix (F3).** A raw stereo I2S tone on BCLK 27 / LRC 14 / DIN 13 was heard. The phone's own mono output was silent. After `slot_mask = I2S_STD_SLOT_BOTH` on the speaker channel in `esp_audio.cpp`, three 2 s 440 Hz beeps through `EspAudio` (mono, 8 kHz) were heard, with the same wiring and tone code. The user was asked whether anything else changed on the amp between the runs; no answer recorded |
+| Battery readout | Fault found, not fixed: with no divider wired, GPIO 34 floats; when the amp started (the tone test) the screen went from `--%` to `Battery empty 0%!|Shutting down`, which sends `HANGUP` and `QUIT` to the core. The "no battery wired" guard (`ui/ui_controller.cpp`, reading below `kNoBatteryBelowMv`) is crossed by noise on the unconnected pin. It did not recur in the next run |
+
+**F3: the speaker was silent through the phone's audio path.** `EspAudio::open` set the speaker channel to mono with
+the default left-only slot mask. On this amp board, with SD open, the other channel is selected, so nothing came
+out. Fix: send the mono sample on both slots. The 540 host tests pass (the file builds only in the ESP32 firmware, so
+the host tests do not cover it); the effect was confirmed by ear on the bench.
+
+**Found and open.** The touch calibration is the default and unmeasured: one `x=1025 y=1025` sample and the y split
+above are all there is. `UI-BACKLIGHT off` is printed in floods (hundreds of lines in 8 s) while the screen is
+off, not investigated. An END key sent over serial once produced no `UI-BACKLIGHT on` line, not explained.
+
+**Not verified.** An incoming call on board 1 (the leader never reached it in the attempts: no `INCOMING` event in
+the log; the leader's screen and port were not available, so why is not known); the ring tone from a real call;
+call audio in either direction; the mic (fails, see above); the two buttons; the battery divider; touch
+calibration beyond the zone split above; the second board over USB; the soak.
+

@@ -51,6 +51,7 @@ bool EspAudio::open(const hal::AudioFormat& format) {
   i2s_std_config_t txs = {};
   txs.clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(rate);
   txs.slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO);
+  txs.slot_cfg.slot_mask = I2S_STD_SLOT_BOTH;  // the same mono sample on left and right: a MAX98357A in right-channel mode (SD pin) stays audible
   fillGpio(txs, kAmpBclk, kAmpLrc, kAmpDout, -1);
 
   if (i2s_channel_init_std_mode(rx_, &rxs) != ESP_OK || i2s_channel_init_std_mode(tx_, &txs) != ESP_OK ||
