@@ -85,7 +85,7 @@ What this layout costs, and what is still open:
 - **A case.** About 100 x 92 mm of face and about 32 mm deep (the speaker's depth is not known). None has been looked up; the Hammond 1599T above is 220 x 140 mm.
 - **Measure the parts in hand** (speaker diameter and height, the screen module, the devkit). The drawings use vendor sizes where found and estimates otherwise.
 
-Layouts considered (all in `images/`, concept drawings, none built):
+Layouts considered (all in `images/`, concept drawings, none built; each SVG is made by a short Python script in `images/src/`, run from the repository root, so a size can be changed and the drawing regenerated):
 
 | Layout | Drawing | Why it was not chosen |
 |---|---|---|
