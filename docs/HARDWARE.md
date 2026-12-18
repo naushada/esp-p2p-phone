@@ -80,6 +80,8 @@ What this layout costs, and what is still open:
 
 - **A smaller case.** The Hammond 1599T above is 220 x 140 mm, wider than this layout needs. Pick an enclosure for a face of about 110 x 128 mm and the module depth. None has been looked up.
 - **Echo.** The speaker and the mic are about 100 mm apart, against the 15 cm the echo note below asks for. A speakerphone with the mic near the speaker echoes and can howl, and echo cancellation is not in the plan. If a bench test shows a problem, the speaker can face the back or down instead of the front: the layout would change.
+- **Speaker size decides the layout.** A first fit check ([`images/fit-check-layout-d.svg`](images/fit-check-layout-d.svg), vendor sizes where found, otherwise estimates) shows that only a 28 mm round speaker, the smallest size in the docs, fits above the screen module, and it touches the module. A 40 mm one does not fit. Measure the speaker in hand (diameter and height) before relying on this; a rectangular or oval speaker, or one placed elsewhere with a sound channel to the slot, are the alternatives.
+- **Depth.** The same check stacks to about 56 mm (face, screen module, carrier board, devkit on its sockets, the 4 x AA holder at 19.1 mm, rear panel), more than the 41 or 46 mm of the Hammond 1599T. The carrier board (100 x 90 mm) fits the face in plan with about 2 mm to spare each side, before standoffs.
 - **Loudness behind a slot** of this size is untested.
 - **Touch on or off** is undecided; the layout works either way.
 
