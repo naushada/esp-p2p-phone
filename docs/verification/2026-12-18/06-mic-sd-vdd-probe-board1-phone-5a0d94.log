@@ -1,0 +1,27 @@
+# Mic SD/VDD probe, board 1 (phone-5a0d94), 2026-12-18. Only the 'miclvl' lines of each run are kept.
+# Bench build 0.1.0-plain.76+5156a16.dirty (temporary task, not committed): the mic's VDD wire on GPIO 32 (driven low/high),
+# the SD wire on GPIO 33 (input, pull-down on, no I2S clock). Read: how many of 100 samples of GPIO 33 are high.
+
+## GPIO 32 and 33 left open (nothing plugged in)
+round 1: GPIO32 (mic VDD) = 0 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+round 1: GPIO32 (mic VDD) = 1 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+round 2: GPIO32 (mic VDD) = 0 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+round 2: GPIO32 (mic VDD) = 1 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+round 3: GPIO32 (mic VDD) = 0 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+round 3: GPIO32 (mic VDD) = 1 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+
+## wires on GPIO 32 and 33, mic end loose (step A)
+round 1: GPIO32 (mic VDD) = 0 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+round 1: GPIO32 (mic VDD) = 1 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+round 2: GPIO32 (mic VDD) = 0 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+round 2: GPIO32 (mic VDD) = 1 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+round 3: GPIO32 (mic VDD) = 0 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+round 3: GPIO32 (mic VDD) = 1 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+
+## wires on the mic's VDD and SD pins, nothing else on the mic (step B)
+round 1: GPIO32 (mic VDD) = 0 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+round 1: GPIO32 (mic VDD) = 1 -> GPIO33 (mic SD, pull-down) reads high 100 of 100
+round 2: GPIO32 (mic VDD) = 0 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+round 2: GPIO32 (mic VDD) = 1 -> GPIO33 (mic SD, pull-down) reads high 100 of 100
+round 3: GPIO32 (mic VDD) = 0 -> GPIO33 (mic SD, pull-down) reads high 0 of 100
+round 3: GPIO32 (mic VDD) = 1 -> GPIO33 (mic SD, pull-down) reads high 100 of 100

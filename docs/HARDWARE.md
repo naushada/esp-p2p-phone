@@ -106,7 +106,7 @@ Not used, on purpose: 0, 2, 12, 15 (strapping pins), 6-11 (flash), 1 and 3 (USB 
 | LCD, 2.8" ILI9341 | GPIO 5, 19, 21, 22, 18, 23, 3V3, GND | **Works** (text screen) |
 | Touch (XPT2046) | GPIO 17, 35, plus the shared 18 and 23 | **Works** (tap, hold); calibration unmeasured |
 | Amp (MAX98357A) and an 8 ohm speaker | VIN 3V3, GND, DIN 13, BCLK 27, LRC 14; GAIN and SD left open; speaker on the green screw terminal, either wire to either screw | **Works**: a 440 Hz tone, the ring tone of a real incoming call and the call audio were heard. Needs the firmware to send mono on both I2S slots (`esp_audio.cpp`, fixed 2026-12-18) |
-| Mic (INMP441) | VDD 3V3, GND, L/R GND, WS 25, SCK 26, SD 33 | **Fails**: the clock lines run (8000 samples/s) but SD reads stuck high, with no clock and with the pull-down on. Cause not found: a bridge between the SD and VDD pads, a wrong header pin, or a damaged chip. Not a firmware fault |
+| Mic (INMP441) | VDD 3V3, GND, L/R GND, WS 25, SCK 26, SD 33 | **Fails**: the clock lines run (8000 samples/s) but SD reads stuck high. A test with VDD on GPIO 32 showed SD follows VDD with the mic alone on two wires, so the SD and VDD pads of the module are shorted. A close-up photo shows a thin metal strand between the two joints (likely left from soldering). Not removed or retested yet. Not a firmware fault |
 | Buttons (GPIO 4, 16) | as above | Not tested (not wired on this bench; the UI was driven by touch and by the serial UI) |
 | Battery divider (GPIO 34) | as above | Not tested; with the pin floating the screen showed "Battery empty": tie it to GND on a bench without the divider |
 
