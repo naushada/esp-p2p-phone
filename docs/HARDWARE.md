@@ -64,26 +64,37 @@ The text UI works on any SPI panel; a 2.4" to 2.8" 240x320 panel gives bigger ch
 - **Desk-phone style case:** Hammond **1599T** series sloped-front ABS desktop enclosure, 220 x 140 mm, 41 mm (black RS 2291700, grey 2291701) or 46 mm (black RS 2291702): [RS Components listing](https://uk.rs-online.com/web/p/desktop-enclosures/2291700). The sloped front suits the LCD and the two buttons, it has PCB standoffs inside, and a removable rear panel for the battery holder. Confirm the Hammond part number and dimensions before ordering; you must drill holes for the LCD, buttons, speaker grille and mic.
 - **Alternative:** a 3D-printed feature-phone-style stand. If you have a printer, I can add a parametric OpenSCAD model to the repo once the board layout is fixed.
 
-### Front layout (frozen for now: layout D)
+### Front layout (frozen for now: layout E)
 
-![Layout D, a narrow column](images/layout-d-narrow-column.svg)
+![Layout E, 1.3 inch screen](images/layout-e-st7789-1p3.svg)
 
-Chosen on 2026-12-18 from four concept drawings (speaker on the left, at the bottom, above the screen, and this one). It is a
-concept, not a drilling template, and nothing is built. The face is one narrow column, about 110 x 128 mm:
+Chosen on 2026-12-18, replacing layout D the same day after a smaller screen was proposed. It is a concept, not a drilling
+template, and nothing is built. The face is about 100 x 92 mm:
 
-- **Speaker:** a slot grille as wide as the screen panel, about 86 x 14 mm, above the screen.
-- **Screen:** the 2.8" ILI9341 module, visible window about 58 x 44 mm (a typical figure for this size: confirm it against the module before cutting).
-- **Under the screen, one row:** CALL (green, GPIO 4), END (red, GPIO 16) and the mic port hole, all inside the screen's width.
-- **Rear panel:** holds the 4 x AA holder with its switch (see the battery kit below).
+- **Screen:** a 1.3" 240 x 240 IPS ST7789 module (the Adafruit 4313 size: board 35.8 mm square, visible area 26 x 26 mm), top left. The firmware supports it (`display.driver = "st7789"`); I did not see it draw on hardware in this session, and the shipped default stays the 2.8" ILI9341 until this is built. The module has no touch.
+- **Speaker:** 40 mm round, top right, beside the screen.
+- **Under them, one row:** CALL (green, GPIO 4) and END (red, GPIO 16). The mic port hole is in the bottom left corner, as far from the speaker as the face allows.
+- **Rear panel:** holds the 4 x AA holder with its switch, with a small main board beside it (see the battery kit below).
 
 What this layout costs, and what is still open:
 
-- **A smaller case.** The Hammond 1599T above is 220 x 140 mm, wider than this layout needs. Pick an enclosure for a face of about 110 x 128 mm and the module depth. None has been looked up.
-- **Echo.** The speaker and the mic are about 100 mm apart, against the 15 cm the echo note below asks for. A speakerphone with the mic near the speaker echoes and can howl, and echo cancellation is not in the plan. If a bench test shows a problem, the speaker can face the back or down instead of the front: the layout would change.
-- **Speaker size decides the layout.** A first fit check ([`images/fit-check-layout-d.svg`](images/fit-check-layout-d.svg), vendor sizes where found, otherwise estimates) shows that only a 28 mm round speaker, the smallest size in the docs, fits above the screen module, and it touches the module. A 40 mm one does not fit. Measure the speaker in hand (diameter and height) before relying on this; a rectangular or oval speaker, or one placed elsewhere with a sound channel to the slot, are the alternatives.
-- **Depth.** The same check stacks to about 56 mm (face, screen module, carrier board, devkit on its sockets, the 4 x AA holder at 19.1 mm, rear panel), more than the 41 or 46 mm of the Hammond 1599T. The carrier board (100 x 90 mm) fits the face in plan with about 2 mm to spare each side, before standoffs.
-- **Loudness behind a slot** of this size is untested.
-- **Touch on or off** is undecided; the layout works either way.
+- **Text size.** The firmware draws a 2x font (`kScale = 2` in `text_screen.h`). On a 26 mm window the letters would be about 1.5 mm tall (about 2.5 mm on the 2.8" screen). A 3x font gives about 2.3 mm and 15 characters per row. That is a code change, not made.
+- **Echo.** The speaker and the mic are about 83 mm apart, against the 15 cm the echo note below asks for. A speakerphone with the mic near the speaker echoes and can howl, and echo cancellation is not in the plan.
+- **The AA holder sets the size.** Its 63.5 mm width plus a 29 mm main board is 92.5 mm, in a 94 mm interior: almost no spare room. A different battery holder changes the face.
+- **A custom main board.** The devkit carrier (100 x 90 mm) does not fit this face; the layout needs a small board with the ESP32 module soldered on (not designed; see "Production hardware"). Its 29 x 80 mm size is a guess.
+- **A case.** About 100 x 92 mm of face and about 32 mm deep (the speaker's depth is not known). None has been looked up; the Hammond 1599T above is 220 x 140 mm.
+- **Measure the parts in hand** (speaker diameter and height, the screen module, the devkit). The drawings use vendor sizes where found and estimates otherwise.
+
+Layouts considered (all in `images/`, concept drawings, none built):
+
+| Layout | Drawing | Why it was not chosen |
+|---|---|---|
+| A: speaker on the left, 2.8" screen | `layout-a-speaker-left.svg` | Wide face (220 x 140 mm); about 160 mm speaker to mic |
+| B: speaker at the bottom | `layout-b-speaker-bottom.svg` | Same wide face; about 170 mm speaker to mic |
+| C: speaker above the screen, mic below | `layout-c-speaker-above-screen.svg` | About 145 mm speaker to mic |
+| D: narrow column, 2.8" screen | `layout-d-narrow-column.svg` | About 110 x 128 mm; only a 28 mm speaker fits; about 100 mm speaker to mic |
+| D fit check with the devkit carrier | `fit-check-layout-d.svg` | About 56 mm deep |
+| D fit check with a small module board | `fit-check-layout-d-module-board.svg` | About 34 mm deep; the board is not designed |
 
 ## Proposed pin map (ESP32-WROOM-32; please confirm before wiring)
 
@@ -232,7 +243,7 @@ The stylus is just a pen for the resistive layer: it has no wire. With `touch = 
 The devkit-based carrier board below is a **bench and prototype** design: every module sits on a socket, and the devkit
 keeps its own USB port. It is not the production board. The direction for a finished unit is a **custom PCB with an ESP32
 module soldered on** (for example an ESP32-WROOM-32E), in a desk-phone-style case (the Hammond 1599T is the one the docs name, but the frozen
-front layout above is narrower and would use a smaller one; see "Stand / enclosure"). That board is not designed, and the Gerber files in `hardware/` do not cover it.
+front layout above (about 100 x 92 mm) would use a smaller one; see "Stand / enclosure"). That board is not designed, and the Gerber files in `hardware/` do not cover it.
 
 The firmware should carry over, because it uses GPIO numbers (`pins.h`) and the console UART, not devkit features. This is
 expected, **not tested on a bare module**. What the new board has to provide:
