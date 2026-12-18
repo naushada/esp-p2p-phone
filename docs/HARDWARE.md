@@ -64,7 +64,8 @@ Selected with Lua `display.driver = "ili9341"` (DESIGN 9a.1), which is the shipp
 | SCK | GPIO 18 | |
 | LED | GPIO 22 | Backlight; the full-size panel draws more than the 1.3" one, so check the current and use a transistor if the GPIO sags |
 | SDO (MISO) | not connected | Not needed to draw; reading it would be for controller ID only |
-| T_CLK, T_CS, T_DIN, T_DO, T_IRQ | wired on the bench, then removed | XPT2046 touch: firmware is in (`touch.enabled`, default off) but the chip never answered on the bench (all-zero reads); wiring to be redone (DESIGN 9a.1) |
+| T_CLK, T_CS, T_DIN, T_DO | GPIO 18, 17, 23, 35 (T_CLK and T_DIN are the same wires as SCK and SDI) | XPT2046 touch, `touch.enabled` (default false). **Works on a breadboard (2026-12-18):** a tap in the top half places a call, a hold gives the volume gesture. On 2026-12-15 the chip read all zeros, and again before a reseat on 2026-12-18: a poor jumper contact. Calibration is unmeasured |
+| T_IRQ | not connected | Not used |
 
 The microSD slot on the back (`SD_SCK`, `SD_MISO`, `SD_MOSI`, `SD_CS` pads) is unused. Backlight current is higher than the 20-60 mA assumed for the 1.3" panel in DESIGN 9a: measure it before sizing the battery.
 
@@ -93,10 +94,26 @@ Everything on one page, for the breadboard. Unplug USB before moving a wire. All
 | 26 | INMP441 | SCK | yes (I2S0 bit clock) |
 | 27 | MAX98357A | BCLK | yes (I2S1 bit clock) |
 | 33 | INMP441 | SD | yes (I2S0 data in) |
-| 34 | battery divider midpoint | ADC1 | yes (input only) |
+| 34 | battery divider midpoint | ADC1 | yes (input only). **On a bench with no divider, tie this pin to GND** (a jumper): a floating pin drifts, and the screen can show "Battery empty / Shutting down" |
 | 35 | LCD touch | T_DO | yes, once `touch.enabled = true` (input only, which a data-out line needs) |
 
 Not used, on purpose: 0, 2, 12, 15 (strapping pins), 6-11 (flash), 1 and 3 (USB serial), 36 and 39 (spare inputs).
+
+### What has been proven on hardware (2026-12-18, board `phone-5a0d94` on a breadboard)
+
+| Part | Wiring in the sheet above | State |
+|---|---|---|
+| LCD, 2.8" ILI9341 | GPIO 5, 19, 21, 22, 18, 23, 3V3, GND | **Works** (text screen) |
+| Touch (XPT2046) | GPIO 17, 35, plus the shared 18 and 23 | **Works** (tap, hold); calibration unmeasured |
+| Amp (MAX98357A) and an 8 ohm speaker | VIN 3V3, GND, DIN 13, BCLK 27, LRC 14; GAIN and SD left open; speaker on the green screw terminal, either wire to either screw | **Works**: a 440 Hz tone, the ring tone of a real incoming call and the call audio were heard. Needs the firmware to send mono on both I2S slots (`esp_audio.cpp`, fixed 2026-12-18) |
+| Mic (INMP441) | VDD 3V3, GND, L/R GND, WS 25, SCK 26, SD 33 | **Fails**: the clock lines run (8000 samples/s) but SD reads stuck high, with no clock and with the pull-down on. Cause not found: a bridge between the SD and VDD pads, a wrong header pin, or a damaged chip. Not a firmware fault |
+| Buttons (GPIO 4, 16) | as above | Not tested (not wired on this bench; the UI was driven by touch and by the serial UI) |
+| Battery divider (GPIO 34) | as above | Not tested; with the pin floating the screen showed "Battery empty": tie it to GND on a bench without the divider |
+
+**INMP441 pin order (this round module).** The silkscreen is on the face with the solder joints and the sound-port slot:
+from that face the left column reads SD, VDD, GND and the right column SCK, WS, L/R (top to bottom). This was read from a blurry photo, so confirm it against the silkscreen of your own module.
+If the header plugs go on the other face, left and right are mirrored, so identify each pin by the label, not by its
+position. Wiring SD to 3V3 by mistake gives a constant "all ones" reading: that happened on the bench before this note.
 
 ### LCD, 2.8" ILI9341 module (14-pin header; touch pins are on the same header)
 
@@ -167,7 +184,7 @@ A schematic and Gerber files for a plug-in carrier board (devkit, LCD, mic and a
 ## Wiring notes
 
 - Common ground for everything. The 3.3 V buck feeds the devkit's 3V3 pin (not 5V/VIN while USB is also connected: use one source at a time).
-- Amp supply from the 3.3 V rail for safety; it will be quieter than at 5 V. Revisit with a 5 V rail if it is too quiet.
+- Amp supply from the 3.3 V rail for safety; it will be quieter than at 5 V. Revisit with a 5 V rail if it is too quiet. A 4 to 8 ohm speaker works; an 8 ohm one was used on the bench and was audible (loudness was not judged).
 - Battery divider: 6.4 V fresh alkaline becomes about 2.9 V at the ADC pin, inside the ADC range.
 
 ## Bench wiring with starter-kit parts (USB powered)
