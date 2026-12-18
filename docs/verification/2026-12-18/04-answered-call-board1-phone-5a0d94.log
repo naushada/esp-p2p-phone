@@ -1,0 +1,83 @@
+# Board 1 (phone-5a0d94), answered call. Cleaned: only ESP-IDF log lines (I/W/E tags) and UI- lines are kept. The raw capture
+# had 1688 lines; the rest were reset-time noise and a boot-message fragment that the serial reader repeated, no call content.
+I (102) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=2dfb8h (188344) map
+I (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paI (469) esp_image: segment 4: paddr=0010b168 vaddr=3ffb2014 sizeddr=0010b168 vaddr=3ffb2014 size.0-plain.72+0408230.dirty
+I (627) phone: boot: reset reason power-on, 0 abnormal in a row
+I (863) wifi_init: WiFi IRAM OP enabled
+I (866) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP e66) wifi_init: WiFi RX IRAM OP enabled
+I (870) wifi:Set ps type: 0, coexist: 0
+I (875) phy_init: phy_version 4840,02e0d70,Sep  2 2024,19:39:07
+I (939) gpio: GPIO[21]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+W (956) phy_init: saving new calibration data because of checksum failure, mode(0)
+I (775) main_task: Returned from app_main()
+I (1015) wifi:mode : sta (b8:bb:11:5a:0d:94)
+I (1016) wifi:enable tsf
+I (1019) phone: mac b8:bb:11:5a:0d:94
+I (1020) phone: wifi channel 6 (country -)
+I (1021) phone: unit name: phone-5a0d94
+I (1022) wifi: scan start: ssid='p2p-phone-net' channel=6
+I (1030) phone: state=scanning peers=0
+I (1061) lcd: ILI9341 ready (320x240)
+UI-BACKLIGHT on
+UI-SCREEN Starting...||
+UI-EVT HELLO 1
+UI-SCREEN Searching         --%|No link|
+I (1333) wifi: scan done: status=0, 0 result(s) in 310 ms
+I (1335) phone: state=backoff peers=0
+I (1765) wifi: scan start: ssid='p2p-phone-net' channel=6
+I (1769) phone: state=scanning peers=0
+I (2071) wifi: scan done: status=0, 0 result(s) in 306 ms
+I (2076) wifi:mode : sta (b8:bb:11:5a:0d:94) + softAP (b8:bb:11:5a:0d:95)
+I (2078) wifi:Total power save buffer number: 16
+I (2079) wifi:Init max length of beacon: 752/752
+I (2083) wifi:Init max length of beacon: 752/752
+I (2090) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 10.190.155.1
+I (2347) wifi:Total power save buffer number: 16
+I (2350) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 10.190.155.1
+I (2350) phone: state=leader peers=0
+UI-EVT HELLO 1
+I (2361) phone: SIP ready ip=10.190.155.1 port=5060
+UI-EVT LINK leader 0
+UI-SCREEN Leader (waiting)  --%|No link|
+UI-EVT PEERS
+I (6057) wifi:new:<6,1>, old:<6,1>, ap:<6,1>, sta:<0,0>, prof:6, snd_ch_cfg:0x0
+I (6058) wifi:station: b8:bb:11:58:73:2c join, AID=1, bgn, 40U
+I (6112) phone: state=leader peers=1
+UI-EVT LINK connected 1
+UI-SCREEN Connected         --%|Ready|Press CALL
+I (6132) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 10.190.155.10
+I (6158) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 10.190.155.10
+I (7214) phone: mdns peer + name=phone-58732c.local user=phone-58732c ip=10.190.155.10 port=5060 role=follower
+UI-EVT PEERS phone-58732c=sip:phone-58732c@10.190.155.10:5060
+I (7350) wifi: scan start: ssid='p2p-phone-net' channel=6
+I (7653) wifi: scan done: status=0, 0 result(s) in 303 ms
+I (10449) wifi:<ba-add>idx:2 (ifx:1, b8:bb:11:58:73:2c), tid:0, ssn:0, winSize:64
+UI-EVT INCOMING sip:phone-58732c@10.190.155.10:5060
+UI-BACKLIGHT on
+UI-SCREEN Connected         --%|Ringing|phone-58732c
+UI-BACKLIGHT on
+UI-BACKLIGHT on
+UI-EVT CONNECTED
+UI-SCREEN Connected         --%|In call|phone-58732c     0:00
+UI-SCREEN Connected         --%|In call|phone-58732c     0:01
+UI-SCREEN Connected         --%|In call|phone-58732c     0:02
+UI-SCREEN Connected         --%|In call|phone-58732c     0:03
+UI-SCREEN Connected         --%|In call|phone-58732c     0:04
+UI-SCREEN Connected         --%|In call|phone-58732c     0:05
+UI-SCREEN Connected         --%|In call|phone-58732c     0:06
+UI-SCREEN Connected         --%|In call|phone-58732c     0:07
+UI-SCREEN Connected         --%|In call|phone-58732c     0:08
+UI-SCREEN Connected         --%|In call|phone-58732c     0:09
+UI-BACKLIGHT off
+UI-SCREEN Connected         --%|In call|phone-58732c     0:10
+UI-SCREEN Connected         --%|In call|phone-58732c     0:11
+UI-SCREEN Connected         --%|In call|phone-58732c     0:12
+UI-SCREEN Connected         --%|In call|phone-58732c     0:13
+UI-SCREEN Connected         --%|In call|phone-58732c     0:14
+UI-SCREEN Connected         --%|In call|phone-58732c     0:15
+UI-EVT ENDED peer hung up
+UI-BACKLIGHT on
+UI-SCREEN Connected         --%|Ended|peer hung up
+I (32672) wifi: scan start: ssid='p2p-phone-net' channel=6
+I (32975) wifi: scan done: status=0, 0 result(s) in 303 ms
+UI-SCREEN Connected         --%|Ready|Press CALL
