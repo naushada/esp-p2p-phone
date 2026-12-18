@@ -188,8 +188,11 @@ tests on the fake Wi-Fi (stale-result and stop-handshake cases in `test/role_con
 Board 1 (`phone-5a0d94`, `/dev/cu.usbserial-0001`) on a breadboard: ILI9341 + XPT2046 module and INMP441 mic wired,
 the MAX98357A amp and an 8 ohm speaker wired later in the session, buttons and battery divider not wired. Board 2
 (leader `phone-58732c`, AP BSSID `b8:bb:11:58:73:2d`) was on the air but not on a USB port of the Mac, so only
-board 1's log was read; board 2 was never flashed. The raw serial captures and the user's photos were kept locally
-and are not in the repo (unlike 2026-12-15); the numbers quoted below are copied from them.
+board 1's log was read until late in the session, when board 2 appeared as `/dev/cu.usbserial-3` (after cable and
+port changes) and was driven over serial; it was never flashed. Captures in `docs/verification/2026-12-18/` (colour
+codes stripped): `01-*` and `02-*` board 1 with touch on (a tap that placed a call, later taps), `03-*` the ring-tone
+call from board 2's side, with `call-flow-ring-call.md` next to it (the flow of that call, step by step, with what was observed and what is only read from the code). The mic, speaker and probe runs were read live and are not saved; the numbers quoted below are
+copied from them. The user's photos are not stored in the repo.
 
 **Builds.** Clean `0.1.0-plain.72+0408230` for the display check (rebuilt because `dist/esp32` dated from 15 Dec,
 before the ILI9341 default). For touch, `0.1.0-plain.72+0408230.dirty`: a bench-only edit of `config/etc/ui.lua`
@@ -211,7 +214,8 @@ the commit. Flashed with
 
 | Mic (INMP441), level logger | **Fail, cause not found.** The I2S input opens and delivers 8000 samples/s (the clock lines work), but every second reads `rms=0 peak=1 dc=-1`, speech or not. With no I2S clock, GPIO 33 reads high on 100 of 100 samples even with the internal pull-down on, so something drives the SD line high. The ESP32 side is clean: with both the SD and VDD wires out, the pin reads a steady 0; with VDD in and SD out, still 0; with VDD out and SD in, noise; with VDD in and SD in, stuck high. One wiring error was found along the way (SD wire ended on 3V3), moved to GPIO 33, still stuck high afterwards. Suspects, not separated: a solder bridge between the SD and VDD pads of the mic board, a wrong header pin, a damaged chip. Needs a meter or a magnified look at the board |
 | Speaker (MAX98357A, 8 ohm) | **Pass after a firmware fix (F3).** A raw stereo I2S tone on BCLK 27 / LRC 14 / DIN 13 was heard. The phone's own mono output was silent. After `slot_mask = I2S_STD_SLOT_BOTH` on the speaker channel in `esp_audio.cpp`, three 2 s 440 Hz beeps through `EspAudio` (mono, 8 kHz) were heard, with the same wiring and tone code. The user was asked whether anything else changed on the amp between the runs; no answer recorded |
-| Battery readout | Fault found, not fixed: with no divider wired, GPIO 34 floats; when the amp started (the tone test) the screen went from `--%` to `Battery empty 0%!|Shutting down`, which sends `HANGUP` and `QUIT` to the core. The "no battery wired" guard (`ui/ui_controller.cpp`, reading below `kNoBatteryBelowMv`) is crossed by noise on the unconnected pin. It did not recur in the next run |
+| Incoming call and ring tone on board 1 | **Pass.** Board 2 (`phone-58732c`, serial UI key `CALL`) called board 1: board 2 logged `UI-EVT RINGING`, `Calling`, then `ENDED not answered` (nobody answered); the user heard the ring tone from board 1's speaker and saw `Ringing` on board 1's screen. Board 1's own log was not captured for this call: opening its serial port resets it. The call was not answered, so call audio is still untested |
+| Battery readout | Fault found, not fixed: with no divider wired, GPIO 34 floats; when the amp started (the tone test) the screen went from `--%` to `Battery empty 0%!|Shutting down`, which sends `HANGUP` and `QUIT` to the core. The "no battery wired" guard (`ui/ui_controller.cpp`, reading below `kNoBatteryBelowMv`) is crossed by noise on the unconnected pin. It did not recur in the next run, but came back at boot with the committed build (`Battery empty --%|Shutting down` straight after `Ready`, nothing else changed). Grounding GPIO 34 with a jumper (the level the 100 kohm leg of the real divider gives) removed it: the screen stayed on `Ready` for 75 s. Open: a config key or a sturdier "no sensor fitted" rule, and a line in HARDWARE.md for benches without the divider |
 
 **F3: the speaker was silent through the phone's audio path.** `EspAudio::open` set the speaker channel to mono with
 the default left-only slot mask. On this amp board, with SD open, the other channel is selected, so nothing came
@@ -222,8 +226,12 @@ the host tests do not cover it); the effect was confirmed by ear on the bench.
 above are all there is. `UI-BACKLIGHT off` is printed in floods (hundreds of lines in 8 s) while the screen is
 off, not investigated. An END key sent over serial once produced no `UI-BACKLIGHT on` line, not explained.
 
-**Not verified.** An incoming call on board 1 (the leader never reached it in the attempts: no `INCOMING` event in
-the log; the leader's screen and port were not available, so why is not known); the ring tone from a real call;
-call audio in either direction; the mic (fails, see above); the two buttons; the battery divider; touch
+**Roles and board 2.** Opening board 2's port reset it, and after that board 2 joined as a follower of board 1: the leader
+and follower roles changed during the session (`mdns peer + name=phone-5a0d94.local ... role=leader` in board 2's log).
+Board 2 runs an older build, `0.1.0-plain.54+3297500.dirty` (15 Dec), whose default display is the ST7789 (`lcd: ST7789 ready`);
+that is probably why it showed nothing on a screen, not established. Earlier attempts to call board 1 from the leader
+by touch produced no `INCOMING` event on board 1 (the leader's screen was dark and its port was not available).
+
+**Not verified.** Answering the call and call audio in either direction; the mic (fails, see above); the two buttons; the battery divider; touch
 calibration beyond the zone split above; the second board over USB; the soak.
 
