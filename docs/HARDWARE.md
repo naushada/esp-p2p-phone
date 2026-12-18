@@ -25,6 +25,35 @@ two I2S ports, Wi-Fi AP+STA). Build **two** units, one leader and one follower.
 | 12 | Breadboard, jumper wires, micro-USB cables | | any | Use USB power for the first bench tests, batteries later |
 | 13 | USB power meter (optional, recommended) | any USB-A inline meter | any | Measures real leader and follower current for DESIGN 9a battery sizing |
 
+## Battery power kit (non-rechargeable AA, per unit)
+
+The phone runs from ordinary AA cells; there is no charger and no rechargeable cell in the design. The ESP32 devkit has
+no battery connector or battery-level circuit of its own, so these parts are needed on top of the devkit (they are the BOM
+items 7 to 11 above, gathered here so the order is one list):
+
+| Buy | Part | Why |
+|---|---|---|
+| 1 | 4 x AA battery holder with on/off switch (Adafruit 830) | The switch cuts the whole pack. Check the lead connector when it arrives |
+| 4 | AA cells, alkaline (about 6 V fresh) or NiMH (4.8 V, steadier) | Not rechargeable in the phone: swap them |
+| 1 | 3.3 V buck regulator, Pololu D24V22F3 (item 2857, input 4 to 36 V) | Turns the pack into 3.3 V. A linear regulator would waste about 0.7 W as heat from 6 V. It is a separate module: **it is not on the carrier board** |
+| 1 each | 120 k and 100 k resistors, 100 nF ceramic capacitor | The battery-level divider on GPIO 34. **These are already on the carrier board** (`R1`, `R2`, `C1`); only needed as loose parts on a breadboard build |
+| 1 | 470 to 1000 uF, 10 V electrolytic, plus 100 nF ceramic | Across the 3.3 V rail for Wi-Fi transmit peaks. **Already on the carrier board** (`C2`, `C3`); loose parts on a breadboard |
+
+How it connects (nothing here has been tried on hardware):
+
+- Pack plus goes to **two** places: the buck regulator's input, and the battery-level divider (`J8` BAT+ on the carrier board). Pack minus goes to the buck's ground and to `J8` GND. The carrier board does **not** carry pack power to the buck: it only measures the pack voltage.
+- The buck's 3.3 V output goes to the board's 3V3 rail (`J9` on the carrier board, or the devkit's **3V3** pin on a breadboard). Never to 5V or VIN, and never with USB plugged in at the same time.
+- Measure the buck's output with a meter **before** it touches the ESP32: it should read 3.3 V, not the pack voltage.
+- The firmware reads a pack voltage of 4.0 V as 0 % and 6.0 V as 100 %. The buck's input range starts at 4 V (item 8), which matches the 0 % point.
+- A 9 V battery is not supported.
+
+**Open question: powering the devkit itself from the carrier board.** On the carrier board the devkit's 3V3 pin is a separate net
+(`3V3_DEV`) joined to the board rail only through the jumper `JP1`. The carrier README says to remove `JP1` when the rail is fed from
+`J9`, but with `JP1` removed nothing in the design feeds the devkit's own 3V3 pin, so the ESP32 would stay unpowered on battery. The
+breadboard instructions below (devkit 3V3 pin fed straight from the buck) do not have this problem. Decide before ordering the board
+whether battery operation fits `JP1` fitted with the buck on `J9` (USB never connected at the same time), or needs a change to
+`hardware/carrier/design.py`. Not decided.
+
 ## Larger screens (later)
 
 The text UI works on any SPI panel; a 2.4" to 2.8" 240x320 panel gives bigger characters with the same pins. A 3.2" or 3.5" 320x480 panel, or a graphical UI, is Phase 12 in [PLAN.md](PLAN.md): it starts with a cost and battery-life evaluation (a large backlight can take 100 to 200 mA) and may need an ESP32-S3 with PSRAM, because the classic WROOM-32 has no PSRAM for a full framebuffer. Do not buy for it yet.
@@ -176,6 +205,32 @@ The stylus is just a pen for the resistive layer: it has no wire. With `touch = 
 2. GPIO 18 and 23 each carry two wires (LCD and touch) and nothing else.
 3. No wire on 0, 2, 12, 15 or 6-11.
 4. Backlight off or dim while you probe, if anything gets warm: the backlight is the biggest load on the LCD.
+
+## Production hardware (direction, not designed yet)
+
+The devkit-based carrier board below is a **bench and prototype** design: every module sits on a socket, and the devkit
+keeps its own USB port. It is not the production board. The direction for a finished unit is a **custom PCB with an ESP32
+module soldered on** (for example an ESP32-WROOM-32E), in a desk-phone-style case such as the Hammond 1599T (see "Stand /
+enclosure"). That board is not designed, and the Gerber files in `hardware/` do not cover it.
+
+The firmware should carry over, because it uses GPIO numbers (`pins.h`) and the console UART, not devkit features. This is
+expected, **not tested on a bare module**. What the new board has to provide:
+
+| Need | Detail |
+|---|---|
+| A WROOM module, not a WROVER | A WROVER uses GPIO 16 and 17 for PSRAM, and 16 is the END button |
+| Flash of at least 4 MB | The build is set for 4 MB (`CONFIG_ESPTOOLPY_FLASHSIZE_4MB`) with the custom `partitions.csv`. Check the exact variant's flash size before ordering |
+| A serial port for flashing and provisioning | A header on TX0 and RX0 (the console UART, which the serial UI and `provision-pair.sh` use), plus access to **EN** and **GPIO 0**. The devkit's USB chip does the auto-reset; on a bare board that is a button pair, a jig or a reset circuit |
+| The same pin map | Keep clear of the strapping pins (0, 2, 12, 15) and the flash pins (6 to 11) |
+| Power from the buck into the module's 3V3 | The battery kit above; settle the `JP1` question first, since the module board has no devkit regulator |
+| Factory provisioning | Per-pair Wi-Fi key and unit name written over the serial port; key handling per `docs/SECURITY.md` (not reviewed for a production line) |
+
+Not covered here, and not decided: radio and product-safety approvals for the markets and for a toy, a battery compartment
+suited to the audience, and an update path that does not need USB. `ports/esp32/sdkconfig.production` exists and has not been
+reviewed for this.
+
+Order of work: finish the bench bring-up on the devkit (mic, buttons, battery), then design the module board, then bring it
+up again on its first prototype.
 
 ## Carrier board (replaces the breadboard)
 
