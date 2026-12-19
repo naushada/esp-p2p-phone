@@ -268,6 +268,36 @@ up again on its first prototype.
 
 A schematic and Gerber files for a plug-in carrier board (devkit, LCD, mic and amp on sockets, plus breakout headers, test points and a 3V3 jumper, 100 x 90 mm) are generated in [`hardware/`](../hardware/README.md) from the same pin map. They have passed KiCad ERC and DRC but are unbuilt and untested, and the README lists what to confirm (devkit row spacing, mic pin order) before ordering.
 
+## Solder-free bench option (not tried)
+
+Not built or tested. A way to avoid hand soldering on the bench, written 2026-12-19 from
+search listings, not from a board in hand:
+
+- Buy the mic (INMP441) and amp (MAX98357A) **with the header pins already soldered**.
+  The listing must say so or show the pins. Plug them into the breadboard, or wire them
+  with female-to-female Dupont wires. Pins only pushed into the holes, without solder,
+  make an unreliable contact: do not use that for the mic.
+- The speaker goes into the amp's screw terminal, as already done on the bench.
+- Optional: a **30-pin ESP32 screw-terminal breakout board**, with the devkit plugged
+  into its sockets and wires pushed into the terminals. Wago's pluggable connectors are
+  not suitable: their pages list wire terminals soldered to a board, with 2.5 to 20 mm
+  spacing, and nothing at 2.54 mm or for a 30-pin devkit.
+- A drawing of the wiring is not kept in the repo yet.
+
+Candidate breakouts (prices from listings; not checked on the live pages or for delivery to Pune):
+
+| Seller | Listing | Price seen | Note |
+|---|---|---|---|
+| Vishaworld | [ESP32 Breakout Board 30Pin](https://vishaworld.com/products/esp32-breakout-board-30pin) | 200 (169.49 excluding GST) | Labelled screw terminals. |
+| Vishaworld | [ESP32 GPIO Expansion Screw Terminal Module](https://vishaworld.com/products/esp32-gpio-expansion-screw-terminal-module) | 150 (127.12 excluding GST) | "30-pin / 38-pin, model dependent". 3.5 mm terminals. |
+| Quartz Components | [ESP32 WROOM 30 Pin GPIO Expansion Board](https://quartzcomponents.com/collections/latest-products/products/esp32-wroom-30-pin-gpio-expansion-board-type-c-usb) | 110 excluding GST | Narrow 30-pin; the listing does not clearly show screw terminals. |
+| Probots | [38-pin screw-terminal adapter](https://probots.co.in/esp32-38pin-gpio-expansion-board-screw-terminal-adapter.html) | 399 plus GST (out of stock) | Narrow 38-pin only: not a 30-pin match. |
+
+**Before ordering, measure the row spacing of your devkit** (centre to centre between the
+two pin rows). About 25.4 mm (1 inch) is the narrow 30-pin type, which is also what the
+carrier board assumes. Several listings fit only one width. Terminals take wires only,
+so the mic and amp still need pins and Dupont leads on their side.
+
 ## Wiring notes
 
 New to soldering? See [SOLDERING.md](SOLDERING.md): tools, a practice routine, the
