@@ -270,6 +270,9 @@ A schematic and Gerber files for a plug-in carrier board (devkit, LCD, mic and a
 
 ## Wiring notes
 
+New to soldering? See [SOLDERING.md](SOLDERING.md): tools, a practice routine, the
+beep test before power-up, and an India shopping list.
+
 - Common ground for everything. The 3.3 V buck feeds the devkit's 3V3 pin (not 5V/VIN while USB is also connected: use one source at a time).
 - Amp supply from the 3.3 V rail for safety; it will be quieter than at 5 V. Revisit with a 5 V rail if it is too quiet. A 4 to 8 ohm speaker works; an 8 ohm one was used on the bench and was audible (loudness was not judged).
 - Battery divider: 6.4 V fresh alkaline becomes about 2.9 V at the ADC pin, inside the ADC range.
