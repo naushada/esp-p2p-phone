@@ -54,6 +54,61 @@ breadboard instructions below (devkit 3V3 pin fed straight from the buck) do not
 whether battery operation fits `JP1` fitted with the buck on `J9` (USB never connected at the same time), or needs a change to
 `hardware/carrier/design.py`. Not decided.
 
+## Power option B: USB-C and one Li-ion cell (proposed, not decided, nothing built or tried)
+
+Proposed on 2026-12-19, after looking at a finished USB-C powered product (the FNIRSI HS-02A soldering iron) as a model for a
+production unit. **Option A, the 4 x AA kit above, stays the default and the bench build.** Option B is a second way to power
+the same phone, to be chosen per unit. It reverses the "no charger, no rechargeable cell" rule above, so it needs your decision
+before any money or board time is spent. Part numbers below are candidate families, **not checked** for stock, price or fit.
+
+### What it replaces and what it keeps
+
+| | Option A (AA) | Option B (USB-C, Li-ion) |
+|---|---|---|
+| Source | 4 x AA, 4.0 to 6.4 V | USB-C 5 V in, one 1S Li-ion or LiPo cell, about 3.0 to 4.2 V |
+| To 3.3 V | Buck, input 4 V or more (Pololu D24V22F3) | Buck-boost, because the cell drops below 3.3 V plus dropout only near empty; or an LDO that gives up the last 15 to 20 % of capacity |
+| Charging | None: swap cells | On board, from USB-C, **while the phone is in use** |
+| Battery level | Divider on GPIO 34 (120 k / 100 k) | Same divider; about 1.9 V at the pin for 4.2 V, inside the ADC range. Only the firmware curve changes |
+| Unchanged | LCD, mic, amp, buttons, pin map, I2S, the Wi-Fi radio | same |
+
+### Parts to add (candidate families)
+
+| Block | What it must do | Candidate |
+|---|---|---|
+| USB-C input | Receptacle with 5.1 k pull-down on each of CC1 and CC2 so a charger gives 5 V; ESD diodes on VBUS | Any 16-pin USB-C power receptacle |
+| Charger with power path | Runs the load from USB while charging the cell, so a call does not heat the cell or confuse end-of-charge. Exposes charging and power-good status | BQ24074-class power-path charger. A bare TP4056 feeds load and cell from one node: avoid it for a phone used while charging |
+| Cell protection | Over-discharge, over-current, short-circuit | Cell with a built-in protection board, or a protection IC with FETs on the board |
+| Cell | 1000 to 2000 mAh, 1S | 18650 with holder, or a LiPo pouch with protection. Size and length are not chosen |
+| 3.3 V rail | 3.3 V at 500 mA or more for Wi-Fi transmit peaks (risk table in PLAN.md) | A buck-boost in the TPS63xxx class. Keep the 470 to 1000 uF and 100 nF caps (`C2`, `C3`) |
+| Charger status | Two inputs for firmware: charging, and USB power present | Two free GPIOs; **not chosen**. Keep clear of 0, 2, 12, 15, 6 to 11, 16, 17 and 34 |
+
+### What to change at the board level
+
+**Prototype on the devkit carrier (`hardware/carrier/`)**
+- Do not design a charger onto the carrier yet. Use a ready-made "Li-ion charger plus 5 V boost" module, feeding the devkit's 5V/VIN pin, so the devkit's own regulator makes 3.3 V. That also removes the `JP1` problem above for this option (the devkit is fed through its own supply, USB not plugged in at the same time).
+- Add headers for the two status inputs and a way to pick the power source per unit (a jumper or solder bridge).
+- Regenerate the schematic and Gerbers with `hardware/build-hw.sh`, rerun ERC and DRC, and reread `hardware/ORDER-CHECKLIST.md`. Not done.
+
+**Production board (not designed yet; the bare ESP32-WROOM-32E module above)**
+- Everything in the parts table, soldered down: USB-C, power-path charger, protection, buck-boost, divider, the two status lines.
+- USB-C can also carry flashing and provisioning if a USB-UART bridge is added (EN and GPIO 0 reset circuit as already listed in "Production hardware"). That is a choice, not a requirement.
+- Antenna keep-out as the module datasheet says; cell and its wiring away from the antenna and the speaker magnet.
+- A thermistor input on the charger if the cell has no protection board.
+
+### Firmware changes this implies (not made)
+
+- A Lua `power.source` setting (`"aa"` or `"liion"`), and a pack-voltage curve for each. Today the code reads 4.0 V as 0 % and 6.0 V as 100 % (`pins.h`, battery code): a Li-ion cell would read near 0 % and trigger the shutdown policy. A first guess for Li-ion is 3.3 V = 0 % and 4.2 V = 100 %, **to be replaced by a measured discharge curve**.
+- Low-battery warning and shutdown thresholds per source.
+- Read the two charger inputs and show "charging" on the status screen.
+- Host tests for the new curve and the charging state, run in the container.
+
+### Open questions (yours to decide)
+
+1. **Safety and approvals.** A lithium cell in a product the docs flag as possibly a toy raises the bar (cell protection, battery standards, shipping). That is the main reason to keep AA as the default.
+2. **Runtime.** The phone's Wi-Fi draws a lot. A 1500 mAh cell may give only a few hours of talk time; Phase 11 power measurements decide the cell size.
+3. **Cell type.** 18650 with holder (swappable, bulkier) or a protected LiPo pouch (thin, glued in).
+4. **Both options on one board, or two board variants?** One board with a jumper is more flexible and more crowded.
+
 ## Larger screens (later)
 
 The text UI works on any SPI panel; a 2.4" to 2.8" 240x320 panel gives bigger characters with the same pins. A 3.2" or 3.5" 320x480 panel, or a graphical UI, is Phase 12 in [PLAN.md](PLAN.md): it starts with a cost and battery-life evaluation (a large backlight can take 100 to 200 mA) and may need an ESP32-S3 with PSRAM, because the classic WROOM-32 has no PSRAM for a full framebuffer. Do not buy for it yet.
@@ -254,7 +309,7 @@ expected, **not tested on a bare module**. What the new board has to provide:
 | Flash of at least 4 MB | The build is set for 4 MB (`CONFIG_ESPTOOLPY_FLASHSIZE_4MB`) with the custom `partitions.csv`. Check the exact variant's flash size before ordering |
 | A serial port for flashing and provisioning | A header on TX0 and RX0 (the console UART, which the serial UI and `provision-pair.sh` use), plus access to **EN** and **GPIO 0**. The devkit's USB chip does the auto-reset; on a bare board that is a button pair, a jig or a reset circuit |
 | The same pin map | Keep clear of the strapping pins (0, 2, 12, 15) and the flash pins (6 to 11) |
-| Power from the buck into the module's 3V3 | The battery kit above; settle the `JP1` question first, since the module board has no devkit regulator |
+| Power from the buck into the module's 3V3 | The battery kit above; settle the `JP1` question first, since the module board has no devkit regulator. For a USB-C and Li-ion unit see "Power option B" above (proposed, not decided) |
 | Factory provisioning | Per-pair Wi-Fi key and unit name written over the serial port; key handling per `docs/SECURITY.md` (not reviewed for a production line) |
 
 Not covered here, and not decided: radio and product-safety approvals for the markets and for a toy, a battery compartment

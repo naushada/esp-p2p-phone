@@ -154,6 +154,14 @@ Not started and not committed to. A speakerphone with the mic near the speaker e
 - **Candidates, none benchmarked here:** the esp-sr AEC (Espressif documents a classic ESP32 page; the CPU figures found were for the ESP32-S3 and P4 at 16 kHz), the WebRTC mobile canceller AECM (rates up to 16 kHz), and speexdsp. Licence and size are not reviewed. Benchmark one on the board at 8 kHz with Wi-Fi AP+STA, SIP and RTP running: CPU on both cores, and heap (no PSRAM, about 300 KB budget, see the risks below).
 - **Exit:** in the same bench call as step 1, the echo is clearly reduced, with no new audio underruns, and the CPU and heap headroom is recorded.
 
+### Phase 14: USB-C and Li-ion power option (proposed; decide first)
+Not started and not committed to. Proposed 2026-12-19; the design notes are in HARDWARE.md, "Power option B". The 4xAA kit stays the default. This phase starts with your decision on its open questions (safety and approvals, cell type, one board or two variants), then the Phase 11 current measurements to size the cell.
+
+- **Firmware:** Lua `power.source` (`aa` or `liion`) with a pack-voltage curve and thresholds for each; two charger status inputs; a "charging" indicator; host tests. Start the Li-ion curve from a guess (3.3 V = 0 %, 4.2 V = 100 %) and replace it with a measured discharge curve.
+- **Carrier board:** headers for a Li-ion charger and boost module and the two status lines, plus a source selector; regenerate the Gerbers and rerun ERC and DRC.
+- **Production board:** USB-C, power-path charger, cell protection and buck-boost on the custom ESP32-module PCB (not designed yet).
+- **Exit:** on a bench unit, a measured number of hours of standby plus talk time on one cell; charging works while a call is in progress; the battery level and shutdown behave on the measured curve.
+
 ## Risks
 
 | Risk | Mitigation |
