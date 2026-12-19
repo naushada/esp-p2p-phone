@@ -73,6 +73,17 @@ TEST(ConfigLoader, InvalidFileIsRejectedWholeOthersKept) {
   EXPECT_TRUE(errorFor(res, "/runtime/config/20-bad.lua", "network.scan_ms"));
 }
 
+TEST(ConfigLoader, PowerSourceDefaultsToAaAndAcceptsLiion) {
+  Rig r;
+  EXPECT_EQ(r.load().config.power.source, PowerSource::Aa);
+  r.runtime("a.lua", R"(return { power = { source = "liion" } })");
+  EXPECT_EQ(r.load().config.power.source, PowerSource::Liion);
+  r.runtime("b.lua", R"(return { power = { source = "nuclear" } })");
+  const auto res = r.load();
+  EXPECT_EQ(res.config.power.source, PowerSource::Liion);  // the bad file is rejected whole
+  EXPECT_TRUE(errorFor(res, "/runtime/config/b.lua", "power.source"));
+}
+
 TEST(ConfigLoader, ScriptErrorsAreReportedPerFile) {
   Rig r;
   r.runtime("a.lua", "return {");

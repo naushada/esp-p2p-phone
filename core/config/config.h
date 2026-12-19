@@ -70,7 +70,11 @@ struct UiConfig {
   bool operator==(const UiConfig&) const = default;
 };
 
+// Where the battery voltage comes from (HARDWARE.md, power options A and B). It only picks the voltage-to-percent curve.
+enum class PowerSource { Aa, Liion };
+
 struct PowerConfig {
+  PowerSource source{PowerSource::Aa};  // "aa": 4xAA pack; "liion": one 1S Li-ion cell (proposed option, unbuilt)
   int warnPct{20};
   int shutdownPct{5};
   bool operator==(const PowerConfig&) const = default;

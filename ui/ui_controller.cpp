@@ -231,7 +231,7 @@ void UiController::refreshBattery() {
     status_.lowBattery = false;
     return;
   }
-  status_.batteryPct = batteryPercent(reading);
+  status_.batteryPct = batteryPercent(reading, powerCfg_.source);
   status_.charging = reading.charging;
   status_.lowBattery = !reading.charging && status_.batteryPct <= powerCfg_.warnPct;
   if (!reading.charging && status_.batteryPct <= powerCfg_.shutdownPct && !status_.shuttingDown) {

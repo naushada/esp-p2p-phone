@@ -113,6 +113,23 @@ TEST(StatusModel, BatteryPercentFromVoltageIsCoarseAndClamped) {
   EXPECT_EQ(batteryPercent(b), 33);
 }
 
+TEST(StatusModel, LiionCurveRunsFrom3300To4200mV) {
+  hal::BatteryStatus b;
+  constexpr auto kLiion = config::PowerSource::Liion;
+  b.millivolts = 4300;
+  EXPECT_EQ(batteryPercent(b, kLiion), 100);
+  b.millivolts = 3750;
+  EXPECT_EQ(batteryPercent(b, kLiion), 50);
+  b.millivolts = 3300;
+  EXPECT_EQ(batteryPercent(b, kLiion), 0);
+  b.millivolts = 3000;
+  EXPECT_EQ(batteryPercent(b, kLiion), 0);
+  // The same voltage reads very differently per source: a Li-ion cell at 3.9 V is mostly full, an AA pack is empty.
+  b.millivolts = 3900;
+  EXPECT_EQ(batteryPercent(b, kLiion), 66);
+  EXPECT_EQ(batteryPercent(b), 0);
+}
+
 TEST(StatusModel, PeerIsShownByNameWithoutSchemeParametersOrDefaultPort) {
   StatusInput s = up();
   s.link = control::LinkState::Connected;

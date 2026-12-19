@@ -312,6 +312,7 @@ ParseResult parseConfig(const Value& root) {
   }
   {
     Reader r(root.find("power"), "power", errors);
+    c.power.source = r.choice("source", {"aa", "liion"}, c.power.source == PowerSource::Liion ? 1 : 0) == 1 ? PowerSource::Liion : PowerSource::Aa;
     c.power.warnPct = static_cast<int>(r.integer("warn_pct", c.power.warnPct, 0, 100));
     c.power.shutdownPct = static_cast<int>(r.integer("shutdown_pct", c.power.shutdownPct, 0, 100));
     r.rejectUnknown();
@@ -362,6 +363,7 @@ std::string describe(const Config& c) {
   out += std::string("display.driver=") + (c.display.driver == DisplayDriver::Ili9341 ? "ili9341" : (c.display.driver == DisplayDriver::None ? "none" : "st7789")) + "\n";
   out += std::string("touch.enabled=") + (c.touch.enabled ? "true" : "false") + "\n";
   out += std::string("log.sip_trace=") + (c.log.sipTrace ? "true" : "false") + " sip_hex=" + (c.log.sipHex ? "true" : "false") + "\n";
+  out += std::string("power.source=") + (c.power.source == PowerSource::Liion ? "liion" : "aa") + "\n";
   out += "power.warn_pct=" + std::to_string(c.power.warnPct) + " shutdown_pct=" + std::to_string(c.power.shutdownPct) + "\n";
   return out;
 }

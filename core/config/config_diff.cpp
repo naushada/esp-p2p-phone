@@ -70,6 +70,7 @@ std::vector<std::string> changedPaths(const Config& a, const Config& b) {
   compare(out, "log.sip_trace", a.log.sipTrace, b.log.sipTrace);
   compare(out, "log.sip_hex", a.log.sipHex, b.log.sipHex);
 
+  compare(out, "power.source", static_cast<int>(a.power.source), static_cast<int>(b.power.source));
   compare(out, "power.warn_pct", a.power.warnPct, b.power.warnPct);
   compare(out, "power.shutdown_pct", a.power.shutdownPct, b.power.shutdownPct);
   return out;

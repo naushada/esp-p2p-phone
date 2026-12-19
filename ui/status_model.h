@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "config/config.h"
 #include "control/line_protocol.h"
 #include "hal/power.h"
 #include "media/volume.h"
@@ -51,6 +52,8 @@ struct StatusInput {
 std::vector<std::string> renderStatus(const StatusInput& in);
 
 // 4xAA behind a buck regulator: coarse estimate, 6.0 V full to 4.0 V empty (to be measured in Phase 10).
-int batteryPercent(const hal::BatteryStatus& status);
+// Maps a pack voltage to a percent. A 4xAA pack runs 4.0 V (0 %) to 6.0 V (100 %); a 1S Li-ion cell 3.3 V to 4.2 V. The
+// Li-ion curve is a first guess, to be replaced by a measured discharge curve (HARDWARE.md, power option B).
+int batteryPercent(const hal::BatteryStatus& status, config::PowerSource source = config::PowerSource::Aa);
 
 }  // namespace phone::ui

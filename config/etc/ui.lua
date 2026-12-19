@@ -7,5 +7,6 @@ return {
   -- The stylus on the LCD's resistive touch layer acts as the CALL (top half) and END (bottom half)
   -- buttons. Needs the T_* wires (docs/HARDWARE.md). Restart-only.
   touch = { enabled = false },
-  power = { warn_pct = 20, shutdown_pct = 5 },
+  -- source = "aa" (4xAA pack, default) or "liion" (one 1S Li-ion cell, proposed: docs/HARDWARE.md option B).
+  power = { source = "aa", warn_pct = 20, shutdown_pct = 5 },
 }

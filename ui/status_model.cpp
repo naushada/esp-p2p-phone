@@ -55,10 +55,11 @@ std::string battery(const StatusInput& in) {
 
 }  // namespace
 
-int batteryPercent(const hal::BatteryStatus& status) {
+int batteryPercent(const hal::BatteryStatus& status, config::PowerSource source) {
   if (status.percent) return std::clamp(*status.percent, 0, 100);
-  constexpr int kFullMv = 6000;
-  constexpr int kEmptyMv = 4000;
+  const bool liion = source == config::PowerSource::Liion;
+  const int kFullMv = liion ? 4200 : 6000;
+  const int kEmptyMv = liion ? 3300 : 4000;
   return std::clamp((status.millivolts - kEmptyMv) * 100 / (kFullMv - kEmptyMv), 0, 100);
 }
 
