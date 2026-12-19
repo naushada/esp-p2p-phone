@@ -312,4 +312,4 @@ If you use other resistors for a real divider later, the constant is `kBatteryDi
 
 ## Echo risk
 
-A speakerphone with the mic near the speaker echoes and can howl. Before acoustic echo cancellation exists (not in the plan yet): use low call volume, keep the mic away from and facing away from the speaker, or test with a small headset (speaker and mic worn) first. Echo cancellation is a later item and is RAM-hungry on a chip without PSRAM.
+A speakerphone with the mic near the speaker echoes and can howl. Until acoustic echo cancellation exists (it is only a candidate, PLAN.md Phase 13): use low call volume, keep the mic away from and facing away from the speaker, or test with a small headset (speaker and mic worn) first. Echo cancellation would be measured first (Phase 13) and is RAM-hungry on a chip without PSRAM.

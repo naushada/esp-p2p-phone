@@ -140,6 +140,20 @@ Not started and not committed to. The text UI of phases 6 and 10 stays the basel
 - Candidate screens: status, a picker with names (the picker of DESIGN 9c exists as text), call history, a battery and signal readout, volume.
 - Exit: the same call scenarios as the text UI pass on the host; on hardware, the battery-life target from step 1 is met.
 
+### Phase 13: Echo cancellation (candidate; measure first)
+Not started and not committed to. A speakerphone with the mic near the speaker echoes: the far end hears its own voice, and at high volume it can howl. The frozen front layout (HARDWARE.md, layout E) puts the mic about 83 mm from the speaker, against the 15 cm HARDWARE.md asks for. The phone never sends mic audio to its own speaker, so this is an acoustic echo only (the speaker's sound reaching the mic). This phase starts with a measurement, and only builds if the numbers justify it.
+
+**Step 1: measurement (decision gate)**
+- **Needs a working mic** (the bench mic is faulty, see VERIFICATION.md). A real call between the two boards, with someone listening at the far end for their own voice. Try several call volumes and the speaker and mic positions of the real case, and record the results in VERIFICATION.md.
+- **Cheap fixes first:** a lower default call volume, the speaker facing away from the mic or down, more distance between them.
+- **Decision.** One of: (a) the cheap fixes are enough; (b) a voice switch (half duplex: quiet the mic while the far end speaks), a small change with a cost in naturalness; (c) a real echo canceller.
+
+**Step 2: build option (c), only if the gate says go**
+- **A canceller behind a small interface in `core/media/`,** with a no-op default. `MediaSession::playout()` feeds it each speaker frame (the reference) and `MediaSession::captureAndSend()` passes each mic frame through it before the G.711 encode. Host tests use a fake audio device and a simulated echo path, so `core` stays portable.
+- **Delay.** The I2S buffers are 4 x 20 ms (`dma_desc_num = 4`, `dma_frame_num = 160` at 8 kHz in `esp_audio.cpp`), so audio can lag by up to about 80 ms on each side. A canceller needs that delay known and steady. Smaller buffers cut it, at some risk of audio glitches: measure.
+- **Candidates, none benchmarked here:** the esp-sr AEC (Espressif documents a classic ESP32 page; the CPU figures found were for the ESP32-S3 and P4 at 16 kHz), the WebRTC mobile canceller AECM (rates up to 16 kHz), and speexdsp. Licence and size are not reviewed. Benchmark one on the board at 8 kHz with Wi-Fi AP+STA, SIP and RTP running: CPU on both cores, and heap (no PSRAM, about 300 KB budget, see the risks below).
+- **Exit:** in the same bench call as step 1, the echo is clearly reduced, with no new audio underruns, and the CPU and heap headroom is recorded.
+
 ## Risks
 
 | Risk | Mitigation |
@@ -149,7 +163,7 @@ Not started and not committed to. The text UI of phases 6 and 10 stays the basel
 | Embedded PSK in a RO image is shared by every unit | Allow PSK override from `/runtime/config` and a factory-provision path |
 | No inotify on ESP-IDF | Watcher interface; ESP impl is poll plus explicit notify from the config writer |
 | WROOM-32 has no PSRAM: Wi-Fi AP+STA, SIP, jitter buffer and Lua must fit in about 300 KB of heap | Set the Lua memory limit to 64 KiB on the chip (the limit is a runtime parameter), free the Lua state after loading, small jitter buffer, measure heap in Phase 10, keep S3 as the fallback |
-| Speakerphone echo (mic close to speaker) | Low volume, mic placement, headset for first tests; echo cancellation is a later item (HARDWARE.md) |
+| Speakerphone echo (mic close to speaker) | Low volume, mic placement, headset for first tests; echo cancellation is a candidate, measure first (Phase 13) |
 | Lua on the chip uses RAM | Budget in Phase 2, load/validate then free the VM, or run a persistent small VM |
 | 5V toy battery: ESP32 Wi-Fi TX peaks (~300-500 mA) can brown out weak cells or boost converters; AP leader draws more than a follower | Bulk capacitor, 1A+ boost/LDO, brown-out detector, measure leader and follower current separately; power-save on followers |
 | Container Wi-Fi is emulated, not real RF | Keep the election logic pure; hardware phase has its own checklist |
