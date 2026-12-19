@@ -1,0 +1,17 @@
+flowchart TD
+    A([Boot]) --> B[Load config, node_id from MAC]
+    B --> P{role pinned?}
+    P -->|leader| L
+    P -->|follower| S1
+    P -->|auto| S1[Scan: directed scan for SSID]
+    S1 -->|found| F[Follower: connect STA, DHCP, mDNS]
+    S1 -->|none| K[Backoff: random 0..backoff_ms]
+    K --> S2[Scan again]
+    S2 -->|found| F
+    S2 -->|none| L[Leader: pick subnet, start AP + DHCP, mDNS]
+    F -->|AP lost for lost_ms| S1
+    L --> C{beacon_check_s, no active call:<br/>foreign AP with same SSID?}
+    C -->|no| L
+    C -->|yes, lower node_id| L
+    C -->|yes, higher node_id| Y[Yield: stop AP, wait random]
+    Y --> S1

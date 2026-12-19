@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor U1 as User A
+    participant UI1 as UI (A)
+    participant A as Core A (sip-lite + media)
+    participant B as Core B (sip-lite + media)
+    participant UI2 as UI (B)
+    actor U2 as User B
+
+    U1->>UI1: Press call
+    UI1->>A: LineChannel: dial(name)
+    A->>B: INVITE (SDP: PCMU/PCMA, ptime 20)
+    B-->>A: 100 Trying
+    B->>UI2: ring event
+    UI2->>U2: Ringer + LCD
+    B-->>A: 180 Ringing
+    A->>UI1: state: ringing
+    U2->>UI2: Press answer
+    UI2->>B: LineChannel: answer
+    B-->>A: 200 OK (SDP)
+    A->>B: ACK
+    A->>B: RTP 20 ms G.711 frames
+    B->>A: RTP 20 ms G.711 frames
+    Note over A,B: Jitter buffer 40-200 ms, loss/jitter metrics on the bus
+    U1->>UI1: Press hang up
+    UI1->>A: LineChannel: hangup
+    A->>B: BYE
+    B-->>A: 200 OK
+    A->>UI1: state: idle
+    B->>UI2: state: idle

@@ -1,0 +1,13 @@
+sequenceDiagram
+    autonumber
+    participant Fol as Follower unit
+    participant Led as Leader unit
+    Note over Led: Scan finds nothing, backoff, scan again, none
+    Led->>Led: Start hidden AP (.1), DHCP pool .10-.60
+    Led-->>Led: Publish _sip._udp (role=leader) via mDNS
+    Fol->>Led: Directed probe request (SSID)
+    Led-->>Fol: Probe response
+    Fol->>Led: Associate (WPA2-PSK)
+    Led-->>Fol: DHCP lease
+    Fol-->>Led: mDNS announce (role=follower, name)
+    Led-->>Fol: Peer list (best effort, .1 fallback)

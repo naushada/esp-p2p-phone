@@ -31,6 +31,40 @@ Rules:
 - All time is `std::chrono` (`steady_clock` for timers, `system_clock` only for display). No raw `uint64_t` timestamps.
 - No hardware names above the HAL.
 
+## 2a. High-level diagrams
+
+Each diagram is shown as a pre-rendered image (for viewers without Mermaid support, such as Xcode). The Mermaid sources are in `docs/diagrams/*.mmd`; after editing one, run `docs/render-diagrams.sh` (Podman, falls back to Docker) to regenerate the images. The diagrams summarize sections 4, 5, 8, 9 and 10; the text of those sections is authoritative.
+
+### Module flowchart
+
+![modules diagram](images/diagram-modules.svg)
+
+*Source: `docs/diagrams/modules.mmd`*
+
+### Boot and role negotiation flowchart
+
+![role-negotiation diagram](images/diagram-role-negotiation.svg)
+
+*Source: `docs/diagrams/role-negotiation.mmd`*
+
+### Sequence: startup and discovery
+
+![startup-discovery diagram](images/diagram-startup-discovery.svg)
+
+*Source: `docs/diagrams/startup-discovery.mmd`*
+
+### Sequence: call setup, media and teardown
+
+![call-flow diagram](images/diagram-call-flow.svg)
+
+*Source: `docs/diagrams/call-flow.mmd`*
+
+### Sequence: runtime config reload
+
+![config-reload diagram](images/diagram-config-reload.svg)
+
+*Source: `docs/diagrams/config-reload.mmd`*
+
 ## 3. Repository layout
 
 ```

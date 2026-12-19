@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant FS as Storage / FileWatcher
+    participant CFG as config (Lua)
+    participant BUS as ConfigBus
+    participant M as Modules (role, sip, media, UI)
+    FS->>CFG: file changed
+    CFG->>CFG: Parse and validate
+    alt valid
+        CFG->>BUS: publish new config
+        BUS->>M: apply (no module reads files itself)
+    else invalid
+        CFG-->>BUS: keep old config, log error
+    end

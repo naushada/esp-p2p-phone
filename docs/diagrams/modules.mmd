@@ -1,0 +1,44 @@
+flowchart TB
+    subgraph UI["UI module"]
+        BTN[Buttons / ringer / LCD / battery]
+    end
+    subgraph CORE["Core (one event loop, active objects)"]
+        ROLE[role/net manager]
+        SIP[sip-lite UA]
+        MEDIA[media: RTP + G.711 + jitter buffer]
+        DISC[discovery: mDNS]
+        CFG[config: Lua + watch]
+        BUS((ConfigBus / events))
+    end
+    subgraph HAL["HAL"]
+        WIFI[WifiHal]
+        NET[NetIf]
+        AUDIO[AudioIo]
+        FW[FileWatcher / Storage / Clock]
+    end
+    subgraph PORT["Port"]
+        ESP["ESP-IDF: esp_wifi, lwip, i2s, mdns"]
+        LNX["Linux: container, hostapd, wpa_supplicant"]
+    end
+
+    BTN <-->|LineChannel| BUS
+    ROLE --- BUS
+    SIP --- BUS
+    MEDIA --- BUS
+    DISC --- BUS
+    CFG --- BUS
+    ROLE --> WIFI
+    ROLE --> NET
+    DISC --> NET
+    SIP --> NET
+    MEDIA --> NET
+    MEDIA --> AUDIO
+    CFG --> FW
+    WIFI --> ESP
+    NET --> ESP
+    AUDIO --> ESP
+    FW --> ESP
+    WIFI --> LNX
+    NET --> LNX
+    AUDIO --> LNX
+    FW --> LNX
