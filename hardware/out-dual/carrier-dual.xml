@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>/work/out-dual/carrier-dual.kicad_sch</source>
-    <date>2026-12-22T05:13:06+0000</date>
+    <date>2026-12-22T07:23:42+0000</date>
     <tool>Eeschema 8.0.9</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -137,10 +137,10 @@
       <tstamps>b6028e03-cb1d-53f1-b158-6e1f864d890f</tstamps>
     </comp>
     <comp ref="J4">
-      <value>INMP441 microphone</value>
-      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</footprint>
+      <value>Microphone port</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical</footprint>
       <fields>
-        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -151,10 +151,10 @@
       <tstamps>a8c9a0ba-5dc8-5bdb-83e7-c4d041febeae</tstamps>
     </comp>
     <comp ref="J5">
-      <value>MAX98357A amplifier</value>
-      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical</footprint>
+      <value>Amplifier port</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical</footprint>
       <fields>
-        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -277,10 +277,10 @@
       <tstamps>e309d135-d621-551a-9666-1a2c13cd7973</tstamps>
     </comp>
     <comp ref="J14">
-      <value>Cellular modem module</value>
-      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</footprint>
+      <value>Cellular modem port</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical</footprint>
       <fields>
-        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -291,10 +291,10 @@
       <tstamps>62b41ded-eecc-51da-adbe-e7dae8827e80</tstamps>
     </comp>
     <comp ref="J15">
-      <value>GPS module</value>
-      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical</footprint>
+      <value>GPS port</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical</footprint>
       <fields>
-        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -305,10 +305,10 @@
       <tstamps>4b3d0e6e-fb44-5ab0-bbb7-bac3865d95e5</tstamps>
     </comp>
     <comp ref="J16">
-      <value>CAN transceiver module</value>
-      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</footprint>
+      <value>CAN transceiver port</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical</footprint>
       <fields>
-        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -333,10 +333,10 @@
       <tstamps>891a5754-96b4-541f-b865-a6dbdb60f1c3</tstamps>
     </comp>
     <comp ref="J18">
-      <value>microSD SPI module</value>
-      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</footprint>
+      <value>microSD port</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical</footprint>
       <fields>
-        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -373,6 +373,20 @@
       <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
       <sheetpath names="/" tstamps="/"/>
       <tstamps>f29eaefa-c667-5b09-bfc5-f73b7f67d797</tstamps>
+    </comp>
+    <comp ref="J21">
+      <value>Module bay power</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J21" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>e8db0243-2cd3-5124-91be-c91e36e7f6a8</tstamps>
     </comp>
     <comp ref="JP1">
       <value>3V3 jumper: devkit to rail</value>
@@ -752,7 +766,7 @@
       <docs>~</docs>
       <fields>
         <field name="Reference">J</field>
-        <field name="Value">Cellular modem module</field>
+        <field name="Value">Cellular modem port</field>
         <field name="Footprint"/>
         <field name="Datasheet">~</field>
         <field name="Description"/>
@@ -770,13 +784,13 @@
       <docs>~</docs>
       <fields>
         <field name="Reference">J</field>
-        <field name="Value">GPS module</field>
+        <field name="Value">GPS port</field>
         <field name="Footprint"/>
         <field name="Datasheet">~</field>
         <field name="Description"/>
       </fields>
       <pins>
-        <pin num="1" name="VCC" type="passive"/>
+        <pin num="1" name="3V3" type="passive"/>
         <pin num="2" name="GND" type="passive"/>
         <pin num="3" name="RXD" type="passive"/>
         <pin num="4" name="TXD" type="passive"/>
@@ -787,7 +801,7 @@
       <docs>~</docs>
       <fields>
         <field name="Reference">J</field>
-        <field name="Value">CAN transceiver module</field>
+        <field name="Value">CAN transceiver port</field>
         <field name="Footprint"/>
         <field name="Datasheet">~</field>
         <field name="Description"/>
@@ -795,8 +809,8 @@
       <pins>
         <pin num="1" name="3V3" type="passive"/>
         <pin num="2" name="GND" type="passive"/>
-        <pin num="3" name="TXD" type="passive"/>
-        <pin num="4" name="RXD" type="passive"/>
+        <pin num="3" name="CTX" type="passive"/>
+        <pin num="4" name="CRX" type="passive"/>
         <pin num="5" name="CANH" type="passive"/>
         <pin num="6" name="CANL" type="passive"/>
       </pins>
@@ -819,14 +833,14 @@
       <docs>~</docs>
       <fields>
         <field name="Reference">J</field>
-        <field name="Value">microSD SPI module</field>
+        <field name="Value">microSD port</field>
         <field name="Footprint"/>
         <field name="Datasheet">~</field>
         <field name="Description"/>
       </fields>
       <pins>
         <pin num="1" name="GND" type="passive"/>
-        <pin num="2" name="VCC" type="passive"/>
+        <pin num="2" name="VSD" type="passive"/>
         <pin num="3" name="MISO" type="passive"/>
         <pin num="4" name="MOSI" type="passive"/>
         <pin num="5" name="SCK" type="passive"/>
@@ -921,6 +935,24 @@
         <pin num="15" name="3V3" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="carrier" part="J21">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Module bay power</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="3V3" type="passive"/>
+        <pin num="2" name="3V3" type="passive"/>
+        <pin num="3" name="5V" type="passive"/>
+        <pin num="4" name="5V" type="passive"/>
+        <pin num="5" name="GND" type="passive"/>
+        <pin num="6" name="GND" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="carrier" part="J3">
       <docs>~</docs>
       <fields>
@@ -951,7 +983,7 @@
       <docs>~</docs>
       <fields>
         <field name="Reference">J</field>
-        <field name="Value">INMP441 microphone</field>
+        <field name="Value">Microphone port</field>
         <field name="Footprint"/>
         <field name="Datasheet">~</field>
         <field name="Description"/>
@@ -961,7 +993,7 @@
         <pin num="2" name="WS" type="passive"/>
         <pin num="3" name="SCK" type="passive"/>
         <pin num="4" name="SD" type="passive"/>
-        <pin num="5" name="VDD" type="passive"/>
+        <pin num="5" name="3V3" type="passive"/>
         <pin num="6" name="GND" type="passive"/>
       </pins>
     </libpart>
@@ -969,13 +1001,13 @@
       <docs>~</docs>
       <fields>
         <field name="Reference">J</field>
-        <field name="Value">MAX98357A amplifier</field>
+        <field name="Value">Amplifier port</field>
         <field name="Footprint"/>
         <field name="Datasheet">~</field>
         <field name="Description"/>
       </fields>
       <pins>
-        <pin num="1" name="VIN" type="passive"/>
+        <pin num="1" name="5V" type="passive"/>
         <pin num="2" name="GND" type="passive"/>
         <pin num="3" name="SD" type="passive"/>
         <pin num="4" name="GAIN" type="passive"/>
@@ -1227,10 +1259,12 @@
       <node ref="C3" pin="1" pintype="passive"/>
       <node ref="J10" pin="2" pinfunction="3V3" pintype="passive"/>
       <node ref="J12" pin="10" pinfunction="3V3" pintype="passive"/>
-      <node ref="J15" pin="1" pinfunction="VCC" pintype="passive"/>
+      <node ref="J15" pin="1" pinfunction="3V3" pintype="passive"/>
       <node ref="J16" pin="1" pinfunction="3V3" pintype="passive"/>
+      <node ref="J21" pin="1" pinfunction="3V3" pintype="passive"/>
+      <node ref="J21" pin="2" pinfunction="3V3" pintype="passive"/>
       <node ref="J3" pin="1" pinfunction="VCC" pintype="passive"/>
-      <node ref="J4" pin="5" pinfunction="VDD" pintype="passive"/>
+      <node ref="J4" pin="5" pinfunction="3V3" pintype="passive"/>
       <node ref="J9" pin="1" pinfunction="3V3" pintype="passive"/>
       <node ref="JP1" pin="2" pinfunction="RAIL" pintype="passive"/>
       <node ref="JP4" pin="1" pinfunction="3V3" pintype="passive"/>
@@ -1253,7 +1287,9 @@
       <node ref="J12" pin="11" pinfunction="5V" pintype="passive"/>
       <node ref="J13" pin="1" pinfunction="5V" pintype="passive"/>
       <node ref="J14" pin="1" pinfunction="5V" pintype="passive"/>
-      <node ref="J5" pin="1" pinfunction="VIN" pintype="passive"/>
+      <node ref="J21" pin="3" pinfunction="5V" pintype="passive"/>
+      <node ref="J21" pin="4" pinfunction="5V" pintype="passive"/>
+      <node ref="J5" pin="1" pinfunction="5V" pintype="passive"/>
       <node ref="JP2" pin="2" pinfunction="RAIL" pintype="passive"/>
       <node ref="JP4" pin="3" pinfunction="5V" pintype="passive"/>
       <node ref="JP6" pin="2" pinfunction="RAIL" pintype="passive"/>
@@ -1313,7 +1349,7 @@
     </net>
     <net code="14" name="/CAN_RX">
       <node ref="J11" pin="10" pinfunction="CAN_RX" pintype="passive"/>
-      <node ref="J16" pin="4" pinfunction="RXD" pintype="passive"/>
+      <node ref="J16" pin="4" pinfunction="CRX" pintype="passive"/>
       <node ref="J2" pin="6" pinfunction="IO42" pintype="passive"/>
       <node ref="J20" pin="10" pinfunction="RX2" pintype="passive"/>
     </net>
@@ -1323,7 +1359,7 @@
     </net>
     <net code="16" name="/CAN_TX">
       <node ref="J11" pin="9" pinfunction="CAN_TX" pintype="passive"/>
-      <node ref="J16" pin="3" pinfunction="TXD" pintype="passive"/>
+      <node ref="J16" pin="3" pinfunction="CTX" pintype="passive"/>
       <node ref="J2" pin="5" pinfunction="IO2" pintype="passive"/>
       <node ref="J20" pin="6" pinfunction="D19" pintype="passive"/>
     </net>
@@ -1348,6 +1384,8 @@
       <node ref="J2" pin="21" pinfunction="GND" pintype="passive"/>
       <node ref="J2" pin="22" pinfunction="GND" pintype="passive"/>
       <node ref="J20" pin="14" pinfunction="GND" pintype="passive"/>
+      <node ref="J21" pin="5" pinfunction="GND" pintype="passive"/>
+      <node ref="J21" pin="6" pinfunction="GND" pintype="passive"/>
       <node ref="J3" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="J4" pin="1" pinfunction="L/R" pintype="passive"/>
       <node ref="J4" pin="6" pinfunction="GND" pintype="passive"/>
@@ -1445,7 +1483,7 @@
       <node ref="J2" pin="4" pinfunction="IO1" pintype="passive"/>
     </net>
     <net code="33" name="/SD_VCC">
-      <node ref="J18" pin="2" pinfunction="VCC" pintype="passive"/>
+      <node ref="J18" pin="2" pinfunction="VSD" pintype="passive"/>
       <node ref="JP4" pin="2" pinfunction="SDVCC" pintype="passive"/>
     </net>
     <net code="34" name="/SPI_MISO">

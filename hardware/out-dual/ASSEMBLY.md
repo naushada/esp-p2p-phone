@@ -17,7 +17,7 @@ The classic has no GPS and no microSD wiring (`J15`, `J18` unused on it).
 
 1. Axial resistors `R1`, `R2`, `R3`; disc capacitors `C1`, `C3`, `C5`.
 2. Test points `TP1` to `TP4`; headers `JP1` to `JP6`.
-3. Pin sockets for the modules, then the devkit sockets (use the devkit itself to hold them square).
+3. `J3` socket and the port headers, then the devkit sockets (use the devkit itself to hold them square).
 4. Electrolytic capacitors `C2`, `C4` (mind the `+` mark: pin 1 is `+`, towards the label).
 5. Screw terminals `J8`, `J13`, `J17`, and `J9` header.
 
@@ -26,14 +26,19 @@ The classic has no GPS and no microSD wiring (`J15`, `J18` unused on it).
 - `JP1` / `JP5`: devkit 3V3 to the 3V3 rail. Fit for normal use. Remove it before feeding 3V3 from `J9`.
 - `JP2` / `JP6`: devkit 5 V to the 5 V rail. Remove before feeding 5 V from `J13`. **Feed the modem from `J13`** (2 A bursts).
 - `JP3`: fit to enable the 120 ohm CAN end resistor `R3` (only at the end of the bus).
-- `JP4`: microSD supply, pin 1-2 = 3V3, pin 2-3 = 5 V (match your SD module).
+- `JP4`: microSD supply (port pin `VSD`), pin 1-2 = 3V3, pin 2-3 = 5 V (match your SD module).
 - Never power from USB and `J9`/`J13` at the same time without removing the matching jumper.
 
-## 4. Plug in the modules
+## 4. Connect the modules
+
+`J3` takes the display directly. Every other module connects to its **port** with jumper wires and
+sits in the module bay (unconnected holes: screw, tie or solder it down). `J21` has spare 3V3, 5V and GND.
+**Wire by name, not by position:** find the module's pin with the same function. Check its supply
+voltage and that its logic is 3.3 V before powering up.
 
 ### J3: 2.8in ILI9341 + XPT2046 touch module, 14-pin
 
-| Pin | Module pin | Net |
+| Pin | Port name | Net |
 |---|---|---|
 | 1 | VCC | 3V3 |
 | 2 | GND | GND |
@@ -50,22 +55,22 @@ The classic has no GPS and no microSD wiring (`J15`, `J18` unused on it).
 | 13 | T_DO | SPI_MISO |
 | 14 | T_IRQ | not connected |
 
-### J4: INMP441 I2S microphone module, 6-pin
+### J4: I2S microphone (e.g. INMP441), 3.3 V
 
-| Pin | Module pin | Net |
+| Pin | Port name | Net |
 |---|---|---|
 | 1 | L/R | GND |
 | 2 | WS | I2S_WS |
 | 3 | SCK | I2S_BCLK |
 | 4 | SD | MIC_SD |
-| 5 | VDD | 3V3 |
+| 5 | 3V3 | 3V3 |
 | 6 | GND | GND |
 
-### J5: MAX98357A I2S amplifier module, 7-pin
+### J5: I2S amplifier (e.g. MAX98357A), 5 V
 
-| Pin | Module pin | Net |
+| Pin | Port name | Net |
 |---|---|---|
-| 1 | VIN | 5V |
+| 1 | 5V | 5V |
 | 2 | GND | GND |
 | 3 | SD | not connected |
 | 4 | GAIN | not connected |
@@ -73,9 +78,9 @@ The classic has no GPS and no microSD wiring (`J15`, `J18` unused on it).
 | 6 | BCLK | I2S_BCLK |
 | 7 | LRC | I2S_WS |
 
-### J14: cellular modem breakout with SIM + regulator, 6-pin
+### J14: cellular modem breakout with its own SIM holder and regulator, 5 V
 
-| Pin | Module pin | Net |
+| Pin | Port name | Net |
 |---|---|---|
 | 1 | 5V | 5V |
 | 2 | GND | GND |
@@ -84,44 +89,45 @@ The classic has no GPS and no microSD wiring (`J15`, `J18` unused on it).
 | 5 | PWRKEY | MODEM_PWRKEY |
 | 6 | RST | not connected |
 
-### J15: GPS module, 5-pin
+### J15: UART GPS module, 3.3 V
 
-| Pin | Module pin | Net |
+| Pin | Port name | Net |
 |---|---|---|
-| 1 | VCC | 3V3 |
+| 1 | 3V3 | 3V3 |
 | 2 | GND | GND |
 | 3 | RXD | GPS_TX |
 | 4 | TXD | GPS_RX |
 | 5 | PPS | not connected |
 
-### J16: SN65HVD230-type 3.3 V CAN transceiver module, 6-pin
+### J16: 3.3 V CAN transceiver (e.g. SN65HVD230)
 
-| Pin | Module pin | Net |
+| Pin | Port name | Net |
 |---|---|---|
 | 1 | 3V3 | 3V3 |
 | 2 | GND | GND |
-| 3 | TXD | CAN_TX |
-| 4 | RXD | CAN_RX |
+| 3 | CTX | CAN_TX |
+| 4 | CRX | CAN_RX |
 | 5 | CANH | CANH |
 | 6 | CANL | CANL |
 
-### J18: microSD SPI module, 6-pin
+### J18: SPI microSD module
 
-| Pin | Module pin | Net |
+| Pin | Port name | Net |
 |---|---|---|
 | 1 | GND | GND |
-| 2 | VCC | SD_VCC |
+| 2 | VSD | SD_VCC |
 | 3 | MISO | SPI_MISO |
 | 4 | MOSI | SPI_MOSI |
 | 5 | SCK | SPI_SCK |
 | 6 | CS | SD_CS |
 
-**Module pin orders for J4, J5, J14, J15, J16, J18 are assumptions: compare with the silkscreen of the module you bought before powering up.**
+CAN: `CTX` goes to the transceiver's TX (D) input, `CRX` to its RX (R) output. A transceiver with its own
+screw terminal and 120 ohm resistor uses neither `CANH`/`CANL` here nor `JP3`.
 
 ## 5. Other connectors
 
 - `J8` battery (voltage divider only, does not power the board), `J6` CALL, `J7` END, `J17` CAN H/L, `J9` 3V3 in, `J13` 5 V in.
-- `J10` to `J12`: breakout of every signal for probing or a module with another pin order.
+- `J10` to `J12`: breakout of every signal for probing.
 
 ## 6. Devkit pin to net
 

@@ -75,10 +75,10 @@ LCD_PINS = [("VCC", "3V3"), ("GND", "GND"), ("CS", "LCD_CS"), ("RESET", "LCD_RST
 # ---- Phone: INMP441 module, 6 pins. ORDER IS AN ASSUMPTION: clones differ. ------------
 # Microphone and amplifier share the bit clock and the word select (one full-duplex I2S).
 MIC_PINS = [("L/R", "GND"), ("WS", "I2S_WS"), ("SCK", "I2S_BCLK"), ("SD", "MIC_SD"),
-            ("VDD", "3V3"), ("GND", "GND")]
+            ("3V3", "3V3"), ("GND", "GND")]
 
 # ---- Phone: MAX98357A (Adafruit 3006 order). Runs from the 5 V rail for output power. --
-AMP_PINS = [("VIN", "5V"), ("GND", "GND"), ("SD", NC), ("GAIN", NC),
+AMP_PINS = [("5V", "5V"), ("GND", "GND"), ("SD", NC), ("GAIN", NC),
             ("DIN", "AMP_DIN"), ("BCLK", "I2S_BCLK"), ("LRC", "I2S_WS")]
 
 # ---- IoT: modem breakout (SIM and its own regulator on the breakout). ASSUMED order. ---
@@ -87,18 +87,21 @@ MODEM_PINS = [("5V", "5V"), ("GND", "GND"), ("RXD", "MODEM_TX"), ("TXD", "MODEM_
               ("PWRKEY", "MODEM_PWRKEY"), ("RST", NC)]
 
 # ---- IoT: GPS module. ASSUMED order. ---------------------------------------------------
-GPS_PINS = [("VCC", "3V3"), ("GND", "GND"), ("RXD", "GPS_TX"), ("TXD", "GPS_RX"),
+GPS_PINS = [("3V3", "3V3"), ("GND", "GND"), ("RXD", "GPS_TX"), ("TXD", "GPS_RX"),
             ("PPS", NC)]
 
 # ---- IoT: 3.3 V CAN transceiver breakout (SN65HVD230 type). ASSUMED order. -------------
-CAN_PINS = [("3V3", "3V3"), ("GND", "GND"), ("TXD", "CAN_TX"), ("RXD", "CAN_RX"),
+CAN_PINS = [("3V3", "3V3"), ("GND", "GND"), ("CTX", "CAN_TX"), ("CRX", "CAN_RX"),
             ("CANH", "CANH"), ("CANL", "CANL")]
 
 # ---- IoT: microSD SPI breakout. ASSUMED order. Shares SCK, MOSI, MISO with the display.
-SD_PINS = [("GND", "GND"), ("VCC", "SD_VCC"), ("MISO", "SPI_MISO"), ("MOSI", "SPI_MOSI"),
+SD_PINS = [("GND", "GND"), ("VSD", "SD_VCC"), ("MISO", "SPI_MISO"), ("MOSI", "SPI_MOSI"),
            ("SCK", "SPI_SCK"), ("CS", "SD_CS")]
 
 SOCKET = "Connector_PinSocket_2.54mm:PinSocket_1x%02d_P2.54mm_Vertical"
+# Module ports: a male header for jumper wires. The holes are the same as a socket's, so a
+# socket can be soldered instead when a module's pin order matches the port.
+PORT = "Connector_PinHeader_2.54mm:PinHeader_1x%02d_P2.54mm_Vertical"
 HEADER = "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
 HEADER3 = "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
 RES = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
@@ -158,9 +161,9 @@ PARTS = {
     "J7": dict(value="END (red)", footprint=HEADER,
                pins=[("1", "END", "BTN_END"), ("2", "GND", "GND")], x=33.0, y=6.0, rot=90, side="T",
                note=(-1.0, 4.0, True)),
-    "J4": dict(value="INMP441 microphone", footprint=SOCKET % 6,
+    "J4": dict(value="Microphone port", title="MIC", footprint=PORT % 6,
                pins=_pairs(MIC_PINS), x=5.0, y=16.0, rot=90, side="B"),
-    "J5": dict(value="MAX98357A amplifier", footprint=SOCKET % 7,
+    "J5": dict(value="Amplifier port", title="AMP", footprint=PORT % 7,
                pins=_pairs(AMP_PINS), x=24.0, y=16.0, rot=90, side="B"),
     "R1": dict(value="120k", footprint=RES, pins=[("1", "~", "BAT+"), ("2", "~", "BAT_ADC")],
                x=5.0, y=28.0, rot=0, side="T", ref_at=(5.08, -1.6)),
@@ -192,7 +195,7 @@ PARTS = {
     "C5": dict(value="100nF (5V)", footprint=CDISC, pins=[("1", "~", "5V"), ("2", "~", "GND")],
                x=140.0, y=74.0, rot=0, side="T", ref_at=(2.5, -2.0)),
     # ---- IoT: horizontal rows, top to bottom in the order of the right-row pins ----
-    "J16": dict(value="CAN transceiver module", footprint=SOCKET % 6,
+    "J16": dict(value="CAN transceiver port", title="CAN", footprint=PORT % 6,
                 pins=_pairs(CAN_PINS), x=82.0, y=6.0, rot=90, side="B"),
     "J17": dict(value="CAN bus (H, L)", footprint=TERM,
                 pins=[("1", "CANH", "CANH"), ("2", "CANL", "CANL")], x=103.0, y=6.0, rot=0, side="T",
@@ -202,14 +205,14 @@ PARTS = {
     "JP3": dict(value="CAN 120R end: fit", footprint=HEADER,
                 pins=[("1", "A", "CAN_TERM"), ("2", "B", "CANL")], x=114.0, y=19.0, rot=90, side="T",
                 note=(-1.0, 3.2, True)),
-    "J14": dict(value="Cellular modem module", footprint=SOCKET % 6,
+    "J14": dict(value="Cellular modem port", title="MODEM", footprint=PORT % 6,
                 pins=_pairs(MODEM_PINS), x=82.0, y=24.0, rot=90, side="B"),
-    "J18": dict(value="microSD SPI module", footprint=SOCKET % 6,
+    "J18": dict(value="microSD port", title="SD", footprint=PORT % 6,
                 pins=_pairs(SD_PINS), x=82.0, y=36.0, rot=90, side="B"),
     "JP4": dict(value="SD VCC: 3V3 | 5V", footprint=HEADER3,
                 pins=[("1", "3V3", "3V3"), ("2", "SDVCC", "SD_VCC"), ("3", "5V", "5V")],
                 x=104.0, y=36.0, rot=90, side="T", note=(-1.0, 3.2, True)),
-    "J15": dict(value="GPS module", footprint=SOCKET % 5,
+    "J15": dict(value="GPS port", title="GPS", footprint=PORT % 5,
                 pins=_pairs(GPS_PINS), x=82.0, y=48.0, rot=90, side="B"),
     # ---- classic ESP32 devkit (fit INSTEAD of the S3 on J1/J2) ----
     "J19": dict(value="Classic ESP32 DevKit left row (30-pin)", footprint=SOCKET % 15,
@@ -222,6 +225,10 @@ PARTS = {
     "JP6": dict(value="Classic 5V (VIN) jumper", footprint=HEADER,
                 pins=[("1", "DEV", "5V_DEVC"), ("2", "RAIL", "5V")], x=120.0, y=70.0, rot=90, side="T",
                 note=(-1.0, 3.2, True)),
+    # ---- spare supply pins beside the module bay ----
+    "J21": dict(value="Module bay power", title="POWER", footprint=PORT % 6,
+                pins=_pairs([("3V3", "3V3"), ("3V3", "3V3"), ("5V", "5V"), ("5V", "5V"),
+                             ("GND", "GND"), ("GND", "GND")]), x=148.0, y=54.0, rot=90, side="B"),
     # ---- breakout and test ----
     "J10": dict(value="Breakout A", footprint=HDR12, pins=_pairs(BREAKOUT_A), x=84.0, y=60.0, rot=90, side="B"),
     "J11": dict(value="Breakout B", footprint=HDR12, pins=_pairs(BREAKOUT_B), x=84.0, y=68.0, rot=90, side="B"),
@@ -231,6 +238,10 @@ PARTS = {
     "TP3": dict(value="TP 5V", footprint=TP, pins=[("1", "~", "5V")], x=68.0, y=78.0, rot=0, side="P"),
     "TP4": dict(value="TP BAT_ADC", footprint=TP, pins=[("1", "~", "BAT_ADC")], x=74.0, y=78.0, rot=0, side="P"),
 }
+# Module bay: unconnected plated holes on a 2.54 mm grid, to screw, tie or solder any module
+# down next to the ports. x0, y0 (first hole, mm from the board corner), columns, rows.
+BAY = (132.0, 10.0, 20, 16)
+
 MOUNT_HOLES = [(4.0, 4.0), (BOARD_W - 4.0, 4.0), (4.0, BOARD_H - 4.0), (BOARD_W - 4.0, BOARD_H - 4.0)]
 
 # Antenna keep-out: no copper, track, via or pour under or beside the module's antenna.
@@ -248,6 +259,10 @@ DEVKIT_OUTLINES = [
 
 # Silkscreen boxes that show which parts belong to which product: (title, x0, y0, x1, y1).
 GROUPS = [("PHONE", 2.0, 2.0, 46.0, 80.0), ("IOT", 78.0, 2.0, 106.0, 56.0)]
+
+
+# Supply track widths in mm (signals are 0.3). 5 V carries the modem's bursts.
+POWER_WIDTHS = [(1.5, ["5V"]), (1.0, ["3V3", "3V3_DEV", "5V_DEV", "3V3_DEVC", "5V_DEVC", "SD_VCC"])]
 
 
 # Net names in a stable order (GND and 3V3 first).
