@@ -1,15 +1,27 @@
-ERC report (2026-12-22T05:13:00+0000, Encoding UTF8)
+ERC report (2026-12-22T07:23:34+0000, Encoding UTF8)
 
 ***** Sheet /
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
-    @(144.7800 mm, 292.1000 mm): Symbol JP4 [JP4]
+    @(219.7100 mm, 236.2200 mm): Symbol J12 [J12]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
-    @(144.7800 mm, 312.4200 mm): Symbol J15 [J15]
+    @(219.7100 mm, 194.3100 mm): Symbol J11 [J11]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
-    @(144.7800 mm, 336.5500 mm): Symbol J19 [J19]
+    @(219.7100 mm, 279.4000 mm): Symbol TP1 [TP1]
+[lib_symbol_issues]: The current configuration does not include the library 'carrier'
+    ; warning
+    @(219.7100 mm, 293.3700 mm): Symbol TP2 [TP2]
+[lib_symbol_issues]: The current configuration does not include the library 'carrier'
+    ; warning
+    @(219.7100 mm, 308.6100 mm): Symbol TP3 [TP3]
+[lib_symbol_issues]: The current configuration does not include the library 'carrier'
+    ; warning
+    @(219.7100 mm, 322.5800 mm): Symbol TP4 [TP4]
+[lib_symbol_issues]: The current configuration does not include the library 'carrier'
+    ; warning
+    @(69.8500 mm, 209.5500 mm): Symbol J7 [J7]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
     @(69.8500 mm, 227.3300 mm): Symbol J4 [J4]
@@ -27,9 +39,6 @@ ERC report (2026-12-22T05:13:00+0000, Encoding UTF8)
     @(69.8500 mm, 193.0400 mm): Symbol J6 [J6]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
-    @(69.8500 mm, 209.5500 mm): Symbol J7 [J7]
-[lib_symbol_issues]: The current configuration does not include the library 'carrier'
-    ; warning
     @(69.8500 mm, 382.2700 mm): Symbol JP1 [JP1]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
@@ -42,16 +51,25 @@ ERC report (2026-12-22T05:13:00+0000, Encoding UTF8)
     @(69.8500 mm, 318.7700 mm): Symbol C1 [C1]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
+    @(144.7800 mm, 336.5500 mm): Symbol J19 [J19]
+[lib_symbol_issues]: The current configuration does not include the library 'carrier'
+    ; warning
+    @(144.7800 mm, 312.4200 mm): Symbol J15 [J15]
+[lib_symbol_issues]: The current configuration does not include the library 'carrier'
+    ; warning
     @(144.7800 mm, 265.4300 mm): Symbol J18 [J18]
+[lib_symbol_issues]: The current configuration does not include the library 'carrier'
+    ; warning
+    @(144.7800 mm, 292.1000 mm): Symbol JP4 [JP4]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
     @(144.7800 mm, 237.4900 mm): Symbol J14 [J14]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
-    @(144.7800 mm, 186.6900 mm): Symbol J17 [J17]
+    @(144.7800 mm, 220.9800 mm): Symbol JP3 [JP3]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
-    @(144.7800 mm, 220.9800 mm): Symbol JP3 [JP3]
+    @(144.7800 mm, 186.6900 mm): Symbol J17 [J17]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
     @(144.7800 mm, 204.4700 mm): Symbol R3 [R3]
@@ -75,22 +93,10 @@ ERC report (2026-12-22T05:13:00+0000, Encoding UTF8)
     @(144.7800 mm, 160.0200 mm): Symbol J16 [J16]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
-    @(219.7100 mm, 166.3700 mm): Symbol J11 [J11]
-[lib_symbol_issues]: The current configuration does not include the library 'carrier'
-    ; warning
-    @(144.7800 mm, 73.6600 mm): Symbol J13 [J13]
-[lib_symbol_issues]: The current configuration does not include the library 'carrier'
-    ; warning
-    @(144.7800 mm, 57.1500 mm): Symbol J9 [J9]
-[lib_symbol_issues]: The current configuration does not include the library 'carrier'
-    ; warning
-    @(144.7800 mm, 91.4400 mm): Symbol C2 [C2]
-[lib_symbol_issues]: The current configuration does not include the library 'carrier'
-    ; warning
-    @(144.7800 mm, 39.3700 mm): Symbol JP2 [JP2]
-[lib_symbol_issues]: The current configuration does not include the library 'carrier'
-    ; warning
     @(219.7100 mm, 39.3700 mm): Symbol J20 [J20]
+[lib_symbol_issues]: The current configuration does not include the library 'carrier'
+    ; warning
+    @(219.7100 mm, 124.4600 mm): Symbol J21 [J21]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
     @(219.7100 mm, 90.1700 mm): Symbol JP5 [JP5]
@@ -99,21 +105,18 @@ ERC report (2026-12-22T05:13:00+0000, Encoding UTF8)
     @(219.7100 mm, 106.6800 mm): Symbol JP6 [JP6]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
-    @(219.7100 mm, 124.4600 mm): Symbol J10 [J10]
+    @(219.7100 mm, 151.1300 mm): Symbol J10 [J10]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
-    @(219.7100 mm, 209.5500 mm): Symbol J12 [J12]
+    @(144.7800 mm, 39.3700 mm): Symbol JP2 [JP2]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
-    @(219.7100 mm, 280.6700 mm): Symbol TP3 [TP3]
+    @(144.7800 mm, 73.6600 mm): Symbol J13 [J13]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
-    @(219.7100 mm, 295.9100 mm): Symbol TP4 [TP4]
+    @(144.7800 mm, 91.4400 mm): Symbol C2 [C2]
 [lib_symbol_issues]: The current configuration does not include the library 'carrier'
     ; warning
-    @(219.7100 mm, 251.4600 mm): Symbol TP1 [TP1]
-[lib_symbol_issues]: The current configuration does not include the library 'carrier'
-    ; warning
-    @(219.7100 mm, 266.7000 mm): Symbol TP2 [TP2]
+    @(144.7800 mm, 57.1500 mm): Symbol J9 [J9]
 
- ** ERC messages: 38  Errors 0  Warnings 38
+ ** ERC messages: 39  Errors 0  Warnings 39

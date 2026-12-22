@@ -15,11 +15,13 @@ S3_ONLY = {"J1", "J2", "JP1", "JP2"}
 CLASSIC_ONLY = {"J19", "J20", "JP5", "JP6"}
 PHONE = {"J3", "J4", "J5", "J6", "J7", "J8", "R1", "R2", "C1"}
 IOT = {"J14", "J15", "J16", "J17", "J18", "JP3", "JP4", "R3"}
-MODULE_NOTE = {
-    "J3": "2.8in ILI9341 + XPT2046 touch module, 14-pin", "J4": "INMP441 I2S microphone module, 6-pin",
-    "J5": "MAX98357A I2S amplifier module, 7-pin", "J14": "cellular modem breakout with SIM + regulator, 6-pin",
-    "J15": "GPS module, 5-pin", "J16": "SN65HVD230-type 3.3 V CAN transceiver module, 6-pin",
-    "J18": "microSD SPI module, 6-pin"}
+# Module ports: what to wire to each one.
+PORTS = {
+    "J4": "I2S microphone (e.g. INMP441), 3.3 V", "J5": "I2S amplifier (e.g. MAX98357A), 5 V",
+    "J14": "cellular modem breakout with its own SIM holder and regulator, 5 V",
+    "J15": "UART GPS module, 3.3 V", "J16": "3.3 V CAN transceiver (e.g. SN65HVD230)",
+    "J18": "SPI microSD module"}
+LCD_NOTE = "2.8in ILI9341 + XPT2046 touch module, 14-pin"
 
 
 def group_of(ref):
@@ -42,26 +44,23 @@ def ref_key(r):
 def main(out):
     rows = {}
     for ref, p in design.PARTS.items():
-        key = (p["footprint"], p["value"] if p["footprint"] in (design.SOCKET % 6, design.SOCKET % 7,
-                design.SOCKET % 5, design.SOCKET % 14) and ref in MODULE_NOTE else
-               ("pin socket" if "PinSocket" in p["footprint"] else p["value"]))
-        rows.setdefault(key, []).append(ref)
+        own = ref in PORTS or ref == "J3" or "PinSocket" not in p["footprint"]
+        rows.setdefault((p["footprint"], p["value"] if own else "pin socket"), []).append(ref)
     with open(os.path.join(out, "bom.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["Designators", "Qty", "Value", "Footprint", "Group", "Buy / note"])
         for (fp, val), refs in sorted(rows.items(), key=lambda kv: ref_key(sorted(kv[1], key=ref_key)[0])):
             refs = sorted(refs, key=ref_key)
-            note = MODULE_NOTE.get(refs[0], "")
+            note = ""
             if refs[0] in ("J1", "J2"):
                 note = "1x22 2.54 mm female socket; only if fitting the S3 devkit"
-            if refs[0] in ("J19", "J20"):
+            elif refs[0] in ("J19", "J20"):
                 note = "1x15 2.54 mm female socket; only if fitting the classic ESP32 devkit"
-            if "PinSocket" in fp and not note:
-                note = "female socket"
-            if refs[0] in MODULE_NOTE:
-                note = "BUY MODULE: " + note + ". Plugs into the socket on the board"
-                w.writerow([",".join(refs), len(refs), val, fp, group_of(refs[0]), note])
-                continue
+            elif refs[0] == "J3":
+                note = "female socket. BUY MODULE: " + LCD_NOTE
+            elif refs[0] in PORTS:
+                note = ("2.54 mm male pin header (or female socket if the module's pin order matches). "
+                        "BUY MODULE: " + PORTS[refs[0]])
             w.writerow([",".join(refs), len(refs), val, fp, group_of(refs[0]), note])
         w.writerow(["H1-H4", 4, "M3 hole 3.2 mm", design.HOLE, "Common", "M3 screw + standoff (not on the board BOM)"])
         w.writerow(["-", 4, "Jumper shunt 2.54 mm", "-", "Common", "for the supply jumpers (JP1/JP2 or JP5/JP6, JP3, JP4)"])
@@ -79,26 +78,31 @@ def main(out):
          "## 2. Solder order (lowest to tallest)", "",
          "1. Axial resistors `R1`, `R2`, `R3`; disc capacitors `C1`, `C3`, `C5`.",
          "2. Test points `TP1` to `TP4`; headers `JP1` to `JP6`.",
-         "3. Pin sockets for the modules, then the devkit sockets (use the devkit itself to hold them square).",
+         "3. `J3` socket and the port headers, then the devkit sockets (use the devkit itself to hold them square).",
          "4. Electrolytic capacitors `C2`, `C4` (mind the `+` mark: pin 1 is `+`, towards the label).",
          "5. Screw terminals `J8`, `J13`, `J17`, and `J9` header.", "",
          "## 3. Jumpers and settings", "",
          "- `JP1` / `JP5`: devkit 3V3 to the 3V3 rail. Fit for normal use. Remove it before feeding 3V3 from `J9`.",
          "- `JP2` / `JP6`: devkit 5 V to the 5 V rail. Remove before feeding 5 V from `J13`. **Feed the modem from `J13`** (2 A bursts).",
          "- `JP3`: fit to enable the 120 ohm CAN end resistor `R3` (only at the end of the bus).",
-         "- `JP4`: microSD supply, pin 1-2 = 3V3, pin 2-3 = 5 V (match your SD module).",
+         "- `JP4`: microSD supply (port pin `VSD`), pin 1-2 = 3V3, pin 2-3 = 5 V (match your SD module).",
          "- Never power from USB and `J9`/`J13` at the same time without removing the matching jumper.", "",
-         "## 4. Plug in the modules", ""]
-    for ref in ("J3", "J4", "J5", "J14", "J15", "J16", "J18"):
+         "## 4. Connect the modules", "",
+         "`J3` takes the display directly. Every other module connects to its **port** with jumper wires and",
+         "sits in the module bay (unconnected holes: screw, tie or solder it down). `J21` has spare 3V3, 5V and GND.",
+         "**Wire by name, not by position:** find the module's pin with the same function. Check its supply",
+         "voltage and that its logic is 3.3 V before powering up.", ""]
+    for ref in ("J3",) + tuple(PORTS):
         p = design.PARTS[ref]
-        L += ["### %s: %s" % (ref, MODULE_NOTE[ref]), "", "| Pin | Module pin | Net |", "|---|---|---|"]
+        L += ["### %s: %s" % (ref, PORTS.get(ref, LCD_NOTE)), "", "| Pin | Port name | Net |", "|---|---|---|"]
         for num, name, net in p["pins"]:
             L.append("| %s | %s | %s |" % (num, name, net or "not connected"))
         L.append("")
-    L += ["**Module pin orders for J4, J5, J14, J15, J16, J18 are assumptions: compare with the silkscreen of the module you bought before powering up.**", "",
+    L += ["CAN: `CTX` goes to the transceiver's TX (D) input, `CRX` to its RX (R) output. A transceiver with its own",
+          "screw terminal and 120 ohm resistor uses neither `CANH`/`CANL` here nor `JP3`.", "",
           "## 5. Other connectors", "",
           "- `J8` battery (voltage divider only, does not power the board), `J6` CALL, `J7` END, `J17` CAN H/L, `J9` 3V3 in, `J13` 5 V in.",
-          "- `J10` to `J12`: breakout of every signal for probing or a module with another pin order.", "",
+          "- `J10` to `J12`: breakout of every signal for probing.", "",
           "## 6. Devkit pin to net", ""]
     for title, left, right, ln, rn in (
             ("ESP32-S3-DevKitC-1 (J1 left row, J2 right row)", design.DEVKIT_LEFT, design.DEVKIT_RIGHT, design.J1_NETS, design.J2_NETS),

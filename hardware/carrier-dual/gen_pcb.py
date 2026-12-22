@@ -15,6 +15,7 @@ import pcbnew
 from pcbnew import FromMM, VECTOR2I
 
 import design
+import silk
 
 FPLIB = "/usr/share/kicad/footprints"
 OX, OY = 20.0, 20.0          # board top-left on the KiCad page, mm
@@ -38,17 +39,6 @@ def load_fp(spec):
     return fp
 
 
-def add_text(board, text, x, y, layer=None, size=1.0, left=True):
-    t = pcbnew.PCB_TEXT(board)
-    t.SetText(text)
-    t.SetPosition(mm(x, y))
-    t.SetLayer(layer if layer is not None else pcbnew.F_SilkS)
-    t.SetTextSize(VECTOR2I(FromMM(size), FromMM(size)))
-    t.SetTextThickness(FromMM(0.15))
-    t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT if left else pcbnew.GR_TEXT_H_ALIGN_RIGHT)
-    board.Add(t)
-
-
 def add_rect(board, x0, y0, x1, y1, layer, width=0.15):
     for (ax, ay, bx, by) in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)):
         s = pcbnew.PCB_SHAPE(board)
@@ -58,6 +48,27 @@ def add_rect(board, x0, y0, x1, y1, layer, width=0.15):
         s.SetLayer(layer)
         s.SetWidth(FromMM(width))
         board.Add(s)
+
+
+def add_bay(board):
+    """The module bay: one footprint of unconnected plated holes (not in the schematic)."""
+    x0, y0, cols, rows = design.BAY
+    fp = pcbnew.FOOTPRINT(board)
+    fp.SetReference("BAY")
+    fp.SetPosition(mm(snap(x0), snap(y0)))
+    fp.Reference().SetVisible(False)
+    fp.Value().SetVisible(False)
+    for i in range(cols):
+        for j in range(rows):
+            pad = pcbnew.PAD(fp)
+            pad.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+            pad.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+            pad.SetSize(VECTOR2I(FromMM(1.7), FromMM(1.7)))
+            pad.SetDrillSize(VECTOR2I(FromMM(1.0), FromMM(1.0)))
+            pad.SetLayerSet(pad.PTHMask())
+            pad.SetPosition(mm(snap(x0) + 2.54 * i, snap(y0) + 2.54 * j))
+            fp.Add(pad)
+    board.Add(fp)
 
 
 def add_keepout_zones(board):
@@ -105,48 +116,12 @@ def place(out_pcb, out_dsn=None):
             if pads["2"].x < pads["1"].x:           # pins must run to the right
                 fp.SetOrientationDegrees(360 - part["rot"])
         fp.Value().SetVisible(False)
-        fp.Reference().SetTextSize(VECTOR2I(FromMM(1.0), FromMM(1.0)))
         by_num = {num: net for num, _n, net in part["pins"]}
         for pad in fp.Pads():
             net = by_num.get(pad.GetNumber())
             if net:
                 pad.SetNet(nets[net])
         board.Add(fp)
-        dx, dy = part.get("ref_at", (0.0, -3.0))
-        fp.Reference().SetPosition(mm(part["x"] + dx, part["y"] + dy))
-        if ref in ("J1", "J2", "J19", "J20"):
-            fp.Reference().SetVisible(False)
-        # Pin labels beside each socket pin (devkit and modules): name, then net if different.
-        if part["side"] in ("L", "R"):
-            for k, (num, pname, net) in enumerate(part["pins"]):
-                text = pname
-                if part.get("netlabels") and net and not net.startswith(pname):
-                    text = "%s %s" % (pname, net)
-                if part["side"] == "L":
-                    add_text(board, text, part["x"] - 2.6, part["y"] + 2.54 * k, size=0.9, left=False)
-                else:
-                    add_text(board, text, part["x"] + 2.6, part["y"] + 2.54 * k, size=0.9, left=True)
-        if part["side"] == "B":
-            for pad in fp.Pads():
-                pname = [n for (num, n, _x) in part["pins"] if num == pad.GetNumber()][0]
-                pos = pad.GetPosition()
-                t = pcbnew.PCB_TEXT(board)
-                t.SetText(pname)
-                t.SetPosition(VECTOR2I(pos.x, pos.y + FromMM(2.0)))
-                t.SetLayer(pcbnew.F_SilkS)
-                t.SetTextSize(VECTOR2I(FromMM(0.9), FromMM(0.9)))
-                t.SetTextThickness(FromMM(0.15))
-                t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
-                t.SetTextAngle(pcbnew.EDA_ANGLE(270, pcbnew.DEGREES_T))
-                board.Add(t)
-        if part["side"] == "P":
-            add_text(board, part["value"].replace("TP ", ""), part["x"] - 1.5, part["y"] + 2.6, size=0.9)
-        if part.get("note"):
-            ndx, ndy, nleft = part["note"]
-            add_text(board, part["value"], part["x"] + ndx, part["y"] + ndy, size=0.9, left=not nleft)
-        elif part["side"] == "T" and ref.startswith("J") or ref.startswith("JP"):
-            add_text(board, part["value"], part["x"] - 1.0, part["y"] + 6.5, size=0.9)
-
     for i, (hx, hy) in enumerate(design.MOUNT_HOLES):
         fp = load_fp(design.HOLE)
         fp.SetReference("H%d" % (i + 1))
@@ -155,19 +130,10 @@ def place(out_pcb, out_dsn=None):
         fp.Value().SetVisible(False)
         board.Add(fp)
 
+    add_bay(board)
     add_keepout_zones(board)
-    # Outline, devkit footprint hint, product groups, titles.
     add_rect(board, 0, 0, design.BOARD_W, design.BOARD_H, pcbnew.Edge_Cuts, width=0.1)
-    for (label, ox0, oy0, ox1, oy1) in design.DEVKIT_OUTLINES:
-        add_rect(board, ox0, oy0, ox1, oy1, pcbnew.F_SilkS, width=0.25)
-        add_text(board, label, ox0 + 0.5, oy1 + 2.5, size=0.9)
-    for (x0, y0, x1, y1) in design.KEEPOUTS:
-        add_rect(board, x0, max(y0, 1.0), x1, y1, pcbnew.F_SilkS, width=0.15)
-        add_text(board, "ANTENNA: no copper", x0 + 1.0, y0 + 8.0, size=0.9)
-    for (title, x0, y0, x1, y1) in design.GROUPS:
-        add_rect(board, x0, y0, x1, y1, pcbnew.F_SilkS, width=0.2)
-        add_text(board, title, x0 + 1.0, y1 - 1.5, size=1.4)
-    add_text(board, "dual carrier (S3 or classic) rev A  2026-12-22  phone + IoT", 4.0, design.BOARD_H - 1.8, size=1.0)
+    silk.apply(board)
 
     pcbnew.SaveBoard(out_pcb, board)
     msg = ""

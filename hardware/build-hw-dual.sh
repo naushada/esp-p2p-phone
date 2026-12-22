@@ -13,7 +13,7 @@ FR_VER=2.6.0
 FR=".cache/freerouting-$FR_VER.jar"
 mkdir -p out-dual .cache
 [ -f "$FR" ] || curl -fL -o "$FR" "https://github.com/freerouting/freerouting/releases/download/v$FR_VER/freerouting-$FR_VER.jar"
-rm -rf out-dual/gerbers out-dual/*.kicad_pcb out-dual/*.kicad_prl out-dual/*.dsn out-dual/*.ses
+rm -f out-dual/gerbers/* out-dual/*.kicad_pcb out-dual/*.kicad_prl out-dual/*.dsn out-dual/*.ses
 podman run --rm --userns=keep-id -v "$PWD:/work:Z" -w /work/carrier-dual "$KICAD" bash -euo pipefail /work/carrier-dual/stage1.sh
 podman run --rm --userns=keep-id -v "$PWD:/work:Z" -w /work "$JAVA" java -jar "/work/$FR" \
   -de /work/out-dual/carrier-dual.dsn -do /work/out-dual/carrier-dual.ses -mp "${FR_PASSES:-40}" --gui.enabled=false

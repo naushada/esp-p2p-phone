@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 IMG="${KICAD_IMAGE:-docker.io/kicad/kicad:8.0}"
 mkdir -p out
-rm -rf out/gerbers out/*.kicad_pcb out/*.kicad_prl
+rm -f out/gerbers/* out/*.kicad_pcb out/*.kicad_prl
 podman run --rm --userns=keep-id -v "$PWD:/work:Z" -w /work/carrier "$IMG" bash -euo pipefail /work/carrier/in-container.sh
 ( cd out/gerbers && rm -f ../carrier-gerbers.zip && zip -q ../carrier-gerbers.zip ./* )
 echo "built: $(ls out | tr '\n' ' ')"
