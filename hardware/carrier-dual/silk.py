@@ -135,6 +135,7 @@ def apply(board):
     # Antenna keep-out box.
     for (x0, y0, x1, y1) in design.KEEPOUTS:
         y0 = max(y0, 1.0)
+        y1 -= 1.8       # the drawn box stops short, leaving room for "J20"; the copper keep-out does not
         for (ax, ay, bx, by) in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)):
             seg = pcbnew.PCB_SHAPE(board)
             seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
@@ -154,7 +155,10 @@ def apply(board):
         cx = sum(ToMM(p.x) for p in pos) / len(pos) - OX
         top = min(ToMM(p.y) for p in pos) - OY
         fp.Reference().SetVisible(True)
-        s.near(ref, cx, top - 2.2, item=fp.Reference())
+        ay = top - 2.2
+        if ref == "J20":    # directly above its column, clear of the J2 outline
+            cx, ay = cx - 0.2, top - 2.0
+        s.near(ref, cx, ay, item=fp.Reference())
 
     # What each module port is for.
     for ref, part in design.PARTS.items():
