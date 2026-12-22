@@ -1,0 +1,40 @@
+Designators,Qty,Value,Footprint,Group,Buy / note
+C1,1,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,Phone,
+C2,1,470uF 10V (3V3),Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,Common,
+C3,1,100nF (3V3),Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,Common,
+C4,1,470uF 10V (5V),Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,Common,
+C5,1,100nF (5V),Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,Common,
+"J1,J2",2,pin socket,Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical,S3 only,1x22 2.54 mm female socket; only if fitting the S3 devkit
+J3,1,LCD 2.8in ILI9341 + XPT2046,Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical,Phone,"BUY MODULE: 2.8in ILI9341 + XPT2046 touch module, 14-pin. Plugs into the socket on the board"
+J4,1,INMP441 microphone,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical,Phone,"BUY MODULE: INMP441 I2S microphone module, 6-pin. Plugs into the socket on the board"
+J5,1,MAX98357A amplifier,Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical,Phone,"BUY MODULE: MAX98357A I2S amplifier module, 7-pin. Plugs into the socket on the board"
+J6,1,CALL (green),Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,Phone,
+J7,1,END (red),Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,Phone,
+J8,1,Battery pack in,TerminalBlock:TerminalBlock_bornier-2_P5.08mm,Phone,
+J9,1,3V3 in (remove JP1),Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,Common,
+J10,1,Breakout A,Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical,Common,
+J11,1,Breakout B,Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical,Common,
+J12,1,Breakout C,Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical,Common,
+J13,1,5V in (remove JP2),TerminalBlock:TerminalBlock_bornier-2_P5.08mm,Common,
+J14,1,Cellular modem module,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical,IoT,"BUY MODULE: cellular modem breakout with SIM + regulator, 6-pin. Plugs into the socket on the board"
+J15,1,GPS module,Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical,IoT,"BUY MODULE: GPS module, 5-pin. Plugs into the socket on the board"
+J16,1,CAN transceiver module,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical,IoT,"BUY MODULE: SN65HVD230-type 3.3 V CAN transceiver module, 6-pin. Plugs into the socket on the board"
+J17,1,"CAN bus (H, L)",TerminalBlock:TerminalBlock_bornier-2_P5.08mm,IoT,
+J18,1,microSD SPI module,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical,IoT,"BUY MODULE: microSD SPI module, 6-pin. Plugs into the socket on the board"
+"J19,J20",2,pin socket,Connector_PinSocket_2.54mm:PinSocket_1x15_P2.54mm_Vertical,Classic only,1x15 2.54 mm female socket; only if fitting the classic ESP32 devkit
+JP1,1,3V3 jumper: devkit to rail,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,S3 only,
+JP2,1,5V jumper: devkit to rail,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,S3 only,
+JP3,1,CAN 120R end: fit,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,IoT,
+JP4,1,SD VCC: 3V3 | 5V,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,IoT,
+JP5,1,Classic 3V3 jumper,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,Classic only,
+JP6,1,Classic 5V (VIN) jumper,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,Classic only,
+R1,1,120k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Phone,
+R2,1,100k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Phone,
+R3,1,120R CAN end,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,IoT,
+TP1,1,TP 3V3,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,Common,
+TP2,1,TP GND,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,Common,
+TP3,1,TP 5V,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,Common,
+TP4,1,TP BAT_ADC,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,Common,
+H1-H4,4,M3 hole 3.2 mm,MountingHole:MountingHole_3.2mm_M3,Common,M3 screw + standoff (not on the board BOM)
+-,4,Jumper shunt 2.54 mm,-,Common,"for the supply jumpers (JP1/JP2 or JP5/JP6, JP3, JP4)"
+-,1,ESP32 devkit (ONE of),-,Common,ESP32-S3-DevKitC-1 (22+22 pins) OR classic 30-pin ESP32 DevKit (15+15 pins)
