@@ -1,0 +1,766 @@
+** Drc report for carrier-dual.kicad_pcb **
+** Created on 2026-12-22T05:13:05+0000 **
+
+** Found 196 DRC violations **
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; error
+    @(93.6600 mm, 24.4450 mm): Footprint J2
+    @(91.1200 mm, 42.8600 mm): Footprint J20
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(214.0000 mm, 20.0000 mm): Segment on Edge.Cuts
+    @(201.0000 mm, 96.5000 mm): PCB Text '5V in (remove JP2)' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(126.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(64.4500 mm, 40.4600 mm): Segment on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(66.0000 mm, 100.0000 mm): Segment on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 47.3050 mm): PCB Text 'IO17 I2S_WS' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 67.6250 mm): PCB Text 'IO12 SPI_SCK' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(96.2600 mm, 44.7650 mm): PCB Text 'IO39 MODEM_PWRKEY' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 57.4650 mm): PCB Text 'IO46' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(23.0000 mm, 98.5000 mm): PCB Text 'PHONE' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(96.2600 mm, 67.6250 mm): PCB Text 'IO21 GPS_RX' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 52.3850 mm): PCB Text 'IO8 LCD_DC' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 54.9250 mm): PCB Text 'IO3' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(111.4400 mm, 81.6900 mm): PCB Text 'BAT_ADC' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 42.2250 mm): PCB Text 'IO15 MIC_SD' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(47.0000 mm, 26.7000 mm): PCB Text '3V3 jumper: devkit to rail' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 72.7050 mm): PCB Text 'IO14 T_CS' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 44.7650 mm): PCB Text 'IO16 I2S_BCLK' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(106.3600 mm, 89.9450 mm): PCB Text 'LCD_RST' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 49.8450 mm): PCB Text 'IO18 LCD_LED' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 60.0050 mm): PCB Text 'IO9 LCD_RST' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 77.7850 mm): PCB Text 'GND' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 70.1650 mm): PCB Text 'IO13 SPI_MISO' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 62.5450 mm): PCB Text 'IO10 LCD_CS' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 37.1450 mm): PCB Text 'IO6 BTN_END' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(129.2200 mm, 81.6900 mm): PCB Text 'LCD_LED' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 65.0850 mm): PCB Text 'IO11 SPI_MOSI' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(68.2000 mm, 34.6050 mm): PCB Text 'IO5 BTN_CALL' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(119.0600 mm, 81.6900 mm): PCB Text 'AMP_DIN' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(68.2000 mm, 67.6250 mm): PCB Text 'IO12 SPI_SCK' on F.Silkscreen
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(68.2000 mm, 67.6250 mm): PCB Text 'IO12 SPI_SCK' on F.Silkscreen
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(69.5300 mm, 84.6450 mm): Segment on F.Silkscreen
+    @(69.4700 mm, 25.7150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(69.5300 mm, 84.6450 mm): Segment on F.Silkscreen
+    @(69.4700 mm, 79.1150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(69.5300 mm, 84.6450 mm): Segment on F.Silkscreen
+    @(69.4700 mm, 25.7150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(22.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(30.1600 mm, 21.9050 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(22.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(40.3200 mm, 21.9050 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(22.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(40.3200 mm, 29.5250 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(68.2000 mm, 47.3050 mm): PCB Text 'IO17 I2S_WS' on F.Silkscreen
+    @(64.4500 mm, 92.4600 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(68.2000 mm, 47.3050 mm): PCB Text 'IO17 I2S_WS' on F.Silkscreen
+    @(64.3900 mm, 44.1300 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(30.1600 mm, 21.9050 mm): Segment on F.Silkscreen
+    @(47.0000 mm, 26.7000 mm): PCB Text '3V3 jumper: devkit to rail' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(68.2000 mm, 47.3050 mm): PCB Text 'IO17 I2S_WS' on F.Silkscreen
+    @(61.3150 mm, 46.5700 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(68.2000 mm, 47.3050 mm): PCB Text 'IO17 I2S_WS' on F.Silkscreen
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(94.9300 mm, 21.9050 mm): Segment on F.Silkscreen
+    @(94.9900 mm, 25.7150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(94.9300 mm, 21.9050 mm): Segment on F.Silkscreen
+    @(92.3300 mm, 79.1150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(94.9300 mm, 21.9050 mm): Segment on F.Silkscreen
+    @(92.3300 mm, 25.7150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(94.9300 mm, 21.9050 mm): Segment on F.Silkscreen
+    @(93.6600 mm, 23.1150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(94.9300 mm, 21.9050 mm): Segment on F.Silkscreen
+    @(94.9900 mm, 23.1150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(92.3900 mm, 40.4600 mm): Segment on F.Silkscreen
+    @(92.4500 mm, 44.1300 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(92.3900 mm, 40.4600 mm): Segment on F.Silkscreen
+    @(92.3300 mm, 25.7150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(92.3900 mm, 40.4600 mm): Segment on F.Silkscreen
+    @(70.0300 mm, 87.1450 mm): PCB Text 'ESP32-S3-DevKitC-1 (fit ONE devkit)' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(92.3900 mm, 40.4600 mm): Segment on F.Silkscreen
+    @(92.3300 mm, 79.1150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(92.3900 mm, 40.4600 mm): Segment on F.Silkscreen
+    @(89.7900 mm, 79.7500 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(92.3900 mm, 40.4600 mm): Segment on F.Silkscreen
+    @(89.7900 mm, 44.1300 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(92.3900 mm, 40.4600 mm): Segment on F.Silkscreen
+    @(91.1200 mm, 41.5300 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(92.3900 mm, 40.4600 mm): Segment on F.Silkscreen
+    @(92.4500 mm, 41.5300 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 92.4600 mm): Segment on F.Silkscreen
+    @(64.3900 mm, 44.1300 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 92.4600 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 70.1650 mm): PCB Text 'IO13 SPI_MISO' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 92.4600 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 67.6250 mm): PCB Text 'IO12 SPI_SCK' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 92.4600 mm): Segment on F.Silkscreen
+    @(64.3900 mm, 79.7500 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 92.4600 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 49.8450 mm): PCB Text 'IO18 LCD_LED' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 92.4600 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 52.3850 mm): PCB Text 'IO8 LCD_DC' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 92.4600 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 60.0050 mm): PCB Text 'IO9 LCD_RST' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 92.4600 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 62.5450 mm): PCB Text 'IO10 LCD_CS' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 92.4600 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 65.0850 mm): PCB Text 'IO11 SPI_MOSI' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 92.4600 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 44.7650 mm): PCB Text 'IO16 I2S_BCLK' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 92.4600 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 42.2250 mm): PCB Text 'IO15 MIC_SD' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 92.4600 mm): Segment on F.Silkscreen
+    @(64.3900 mm, 44.1300 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 57.4650 mm): PCB Text 'IO46' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 72.7050 mm): PCB Text 'IO14 T_CS' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 77.7850 mm): PCB Text 'GND' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 70.1650 mm): PCB Text 'IO13 SPI_MISO' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 75.2450 mm): PCB Text '5V' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 47.3050 mm): PCB Text 'IO17 I2S_WS' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 49.8450 mm): PCB Text 'IO18 LCD_LED' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 52.3850 mm): PCB Text 'IO8 LCD_DC' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 54.9250 mm): PCB Text 'IO3' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 60.0050 mm): PCB Text 'IO9 LCD_RST' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 62.5450 mm): PCB Text 'IO10 LCD_CS' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 65.0850 mm): PCB Text 'IO11 SPI_MOSI' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(67.0500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 44.7650 mm): PCB Text 'IO16 I2S_BCLK' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(92.4500 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(92.3300 mm, 79.1150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 40.4600 mm): Segment on F.Silkscreen
+    @(92.3300 mm, 25.7150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 40.4600 mm): Segment on F.Silkscreen
+    @(69.4700 mm, 25.7150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.4500 mm, 40.4600 mm): Segment on F.Silkscreen
+    @(72.1300 mm, 25.7150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(92.3300 mm, 25.7150 mm): Segment on F.Silkscreen
+    @(89.7900 mm, 44.1300 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(92.3300 mm, 25.7150 mm): Segment on F.Silkscreen
+    @(91.1200 mm, 41.5300 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(68.2000 mm, 57.4650 mm): PCB Text 'IO46' on F.Silkscreen
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(68.2000 mm, 24.4450 mm): PCB Text '3V3' on F.Silkscreen
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 29.5250 mm): PCB Text 'RST' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(64.9500 mm, 94.9600 mm): PCB Text 'Classic ESP32 DevKit 30-pin (fit O...' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 72.7050 mm): PCB Text 'IO14 T_CS' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 77.7850 mm): PCB Text 'GND' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 70.1650 mm): PCB Text 'IO13 SPI_MISO' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(64.3900 mm, 79.7500 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 49.8450 mm): PCB Text 'IO18 LCD_LED' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 52.3850 mm): PCB Text 'IO8 LCD_DC' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 54.9250 mm): PCB Text 'IO3' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 60.0050 mm): PCB Text 'IO9 LCD_RST' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 62.5450 mm): PCB Text 'IO10 LCD_CS' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 65.0850 mm): PCB Text 'IO11 SPI_MOSI' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 26.9850 mm): PCB Text '3V3' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 39.6850 mm): PCB Text 'IO7 AMP_DIN' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 42.2250 mm): PCB Text 'IO15 MIC_SD' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(65.7200 mm, 41.5300 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 44.7650 mm): PCB Text 'IO16 I2S_BCLK' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(64.3900 mm, 44.1300 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 37.1450 mm): PCB Text 'IO6 BTN_END' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 34.6050 mm): PCB Text 'IO5 BTN_CALL' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(66.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 32.0650 mm): PCB Text 'IO4 BAT_ADC' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.3900 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 70.1650 mm): PCB Text 'IO13 SPI_MISO' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.3900 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 49.8450 mm): PCB Text 'IO18 LCD_LED' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.3900 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 52.3850 mm): PCB Text 'IO8 LCD_DC' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.3900 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 60.0050 mm): PCB Text 'IO9 LCD_RST' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.3900 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 62.5450 mm): PCB Text 'IO10 LCD_CS' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.3900 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 65.0850 mm): PCB Text 'IO11 SPI_MOSI' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.3900 mm, 44.1300 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 44.7650 mm): PCB Text 'IO16 I2S_BCLK' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(44.0000 mm, 30.0000 mm): PCB Text 'CALL (green)' on F.Silkscreen
+    @(30.1600 mm, 29.5250 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(33.4300 mm, 46.5700 mm): Segment on F.Silkscreen
+    @(30.0800 mm, 46.4000 mm): Reference 'R1'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.9500 mm, 94.9600 mm): PCB Text 'Classic ESP32 DevKit 30-pin (fit O...' on F.Silkscreen
+    @(76.0000 mm, 95.0000 mm): Reference 'TP1'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.9500 mm, 94.9600 mm): PCB Text 'Classic ESP32 DevKit 30-pin (fit O...' on F.Silkscreen
+    @(82.0000 mm, 95.0000 mm): Reference 'TP2'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.9500 mm, 94.9600 mm): PCB Text 'Classic ESP32 DevKit 30-pin (fit O...' on F.Silkscreen
+    @(88.0000 mm, 95.0000 mm): Reference 'TP3'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(64.9500 mm, 94.9600 mm): PCB Text 'Classic ESP32 DevKit 30-pin (fit O...' on F.Silkscreen
+    @(94.0000 mm, 95.0000 mm): Reference 'TP4'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(61.3150 mm, 48.9950 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 49.8450 mm): PCB Text 'IO18 LCD_LED' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(56.0750 mm, 49.3100 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 49.8450 mm): PCB Text 'IO18 LCD_LED' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(58.5000 mm, 46.0000 mm): Reference 'C1'
+    @(56.0750 mm, 46.5700 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(68.2000 mm, 39.6850 mm): PCB Text 'IO7 AMP_DIN' on F.Silkscreen
+    @(59.3700 mm, 37.8750 mm): PCB Text 'LRC' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(68.2000 mm, 37.1450 mm): PCB Text 'IO6 BTN_END' on F.Silkscreen
+    @(45.4000 mm, 37.2050 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(68.2000 mm, 34.6050 mm): PCB Text 'IO5 BTN_CALL' on F.Silkscreen
+    @(45.4000 mm, 34.5450 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(60.7000 mm, 37.2050 mm): Segment on F.Silkscreen
+    @(68.2000 mm, 34.6050 mm): PCB Text 'IO5 BTN_CALL' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(68.2000 mm, 42.2250 mm): PCB Text 'IO15 MIC_SD' on F.Silkscreen
+    @(67.0500 mm, 41.5300 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(43.4350 mm, 27.0450 mm): Segment on F.Silkscreen
+    @(47.0000 mm, 26.7000 mm): PCB Text '3V3 jumper: devkit to rail' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(47.0000 mm, 26.7000 mm): PCB Text '3V3 jumper: devkit to rail' on F.Silkscreen
+    @(44.7650 mm, 27.0450 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(47.0000 mm, 26.7000 mm): PCB Text '3V3 jumper: devkit to rail' on F.Silkscreen
+    @(46.0350 mm, 27.0450 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(46.0800 mm, 46.4000 mm): Reference 'R2'
+    @(49.3050 mm, 46.5700 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(103.8200 mm, 81.6900 mm): PCB Text 'GND' on F.Silkscreen
+    @(104.0000 mm, 85.0000 mm): Reference 'J11'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(111.4400 mm, 81.6900 mm): PCB Text 'BAT_ADC' on F.Silkscreen
+    @(105.0900 mm, 86.6150 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(103.8200 mm, 89.9450 mm): PCB Text 'GND' on F.Silkscreen
+    @(104.0000 mm, 93.0000 mm): Reference 'J12'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(139.0000 mm, 93.2000 mm): PCB Text 'Classic 5V (VIN) jumper' on F.Silkscreen
+    @(124.1400 mm, 89.9450 mm): PCB Text 'CAN_TX' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(108.9000 mm, 89.9450 mm): PCB Text 'LCD_CS' on F.Silkscreen
+    @(105.0900 mm, 94.8700 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(126.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+    @(104.0000 mm, 77.0000 mm): Reference 'J10'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 72.7050 mm): PCB Text 'IO19' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 75.2450 mm): PCB Text 'GND' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.0900 mm, 94.8700 mm): Segment on F.Silkscreen
+    @(106.3600 mm, 89.9450 mm): PCB Text 'LCD_RST' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.0900 mm, 94.8700 mm): Segment on F.Silkscreen
+    @(124.1400 mm, 89.9450 mm): PCB Text 'CAN_TX' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.0900 mm, 94.8700 mm): Segment on F.Silkscreen
+    @(126.6800 mm, 89.9450 mm): PCB Text 'CAN_RX' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.0900 mm, 86.6150 mm): Segment on F.Silkscreen
+    @(119.0600 mm, 81.6900 mm): PCB Text 'AMP_DIN' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.0900 mm, 86.6150 mm): Segment on F.Silkscreen
+    @(131.7600 mm, 81.6900 mm): PCB Text 'LCD_DC' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 24.4450 mm): PCB Text 'GND' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 42.2250 mm): PCB Text 'IO40 MODEM_RX' on F.Silkscreen
+    @(102.0000 mm, 41.0000 mm): Reference 'J14'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 42.2250 mm): PCB Text 'IO40 MODEM_RX' on F.Silkscreen
+    @(103.1850 mm, 42.8000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 44.7650 mm): PCB Text 'IO39 MODEM_PWRKEY' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 47.3050 mm): PCB Text 'IO38' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(103.1850 mm, 45.4600 mm): Segment on F.Silkscreen
+    @(96.2600 mm, 44.7650 mm): PCB Text 'IO39 MODEM_PWRKEY' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 49.8450 mm): PCB Text 'IO37' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 67.6250 mm): PCB Text 'IO21 GPS_RX' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 67.6250 mm): PCB Text 'IO21 GPS_RX' on F.Silkscreen
+    @(100.5850 mm, 68.2600 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 67.6250 mm): PCB Text 'IO21 GPS_RX' on F.Silkscreen
+    @(103.1850 mm, 69.5900 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 65.0850 mm): PCB Text 'IO47 GPS_TX' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 70.1650 mm): PCB Text 'IO20' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(102.0000 mm, 65.0000 mm): Reference 'J15'
+    @(96.2600 mm, 65.0850 mm): PCB Text 'IO47 GPS_TX' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 52.3850 mm): PCB Text 'IO36' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 54.9250 mm): PCB Text 'IO35' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 62.5450 mm): PCB Text 'IO48' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 60.0050 mm): PCB Text 'IO45' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 57.4650 mm): PCB Text 'IO0' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 42.2250 mm): PCB Text 'IO40 MODEM_RX' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 37.1450 mm): PCB Text 'IO42 CAN_RX' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 39.6850 mm): PCB Text 'IO41 MODEM_TX' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 39.6850 mm): PCB Text 'IO41 MODEM_TX' on F.Silkscreen
+    @(102.0000 mm, 41.0000 mm): Reference 'J14'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 32.0650 mm): PCB Text 'IO1 SD_CS' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 29.5250 mm): PCB Text 'RX' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(96.2600 mm, 34.6050 mm): PCB Text 'IO2 CAN_TX' on F.Silkscreen
+    @(98.0000 mm, 76.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(102.0000 mm, 23.0000 mm): Reference 'J16'
+    @(98.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(112.0750 mm, 58.1950 mm): PCB Text 'SCK' on F.Silkscreen
+    @(123.0000 mm, 59.2000 mm): PCB Text 'SD VCC: 3V3 | 5V' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(123.0000 mm, 59.2000 mm): PCB Text 'SD VCC: 3V3 | 5V' on F.Silkscreen
+    @(114.6150 mm, 58.1950 mm): PCB Text 'CS' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(126.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(126.1400 mm, 40.4200 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(126.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(125.4100 mm, 54.8650 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(126.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(125.4100 mm, 57.5250 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(126.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(122.0000 mm, 32.5000 mm): PCB Text 'CAN bus (H, L)' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(126.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(130.4900 mm, 21.9050 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(126.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(119.6000 mm, 40.4200 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(126.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(133.0000 mm, 42.2000 mm): PCB Text 'CAN 120R end: fit' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(126.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(120.3300 mm, 29.5250 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(126.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(130.4900 mm, 28.2550 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(126.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(126.1400 mm, 37.6800 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(126.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(126.9100 mm, 39.0500 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(98.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(120.3300 mm, 21.9050 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(98.0000 mm, 22.0000 mm): Segment on F.Silkscreen
+    @(130.4900 mm, 21.9050 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(123.0800 mm, 37.4000 mm): Reference 'R3'
+    @(126.1400 mm, 37.6800 mm): Segment on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(180.0000 mm, 89.2000 mm): PCB Text '3V3 in (remove JP1)' on F.Silkscreen
+    @(171.7500 mm, 88.5000 mm): Reference 'C2'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(139.0000 mm, 93.2000 mm): PCB Text 'Classic 5V (VIN) jumper' on F.Silkscreen
+    @(131.7600 mm, 89.9450 mm): PCB Text 'CANL' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(139.0000 mm, 93.2000 mm): PCB Text 'Classic 5V (VIN) jumper' on F.Silkscreen
+    @(126.6800 mm, 89.9450 mm): PCB Text 'CAN_RX' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(129.2200 mm, 89.9450 mm): PCB Text 'CANH' on F.Silkscreen
+    @(139.0000 mm, 93.2000 mm): PCB Text 'Classic 5V (VIN) jumper' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(131.7600 mm, 81.6900 mm): PCB Text 'LCD_DC' on F.Silkscreen
+    @(139.0000 mm, 85.2000 mm): PCB Text 'Classic 3V3 jumper' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(139.0000 mm, 85.2000 mm): PCB Text 'Classic 3V3 jumper' on F.Silkscreen
+    @(129.2200 mm, 81.6900 mm): PCB Text 'LCD_LED' on F.Silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
