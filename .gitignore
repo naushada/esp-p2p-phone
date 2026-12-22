@@ -6,3 +6,8 @@ managed_components/
 .cache/
 compile_commands.json
 dist/
+
+# Local machine files
+.DS_Store
+.clangd
+.claude/

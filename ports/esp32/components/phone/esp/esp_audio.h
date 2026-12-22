@@ -1,9 +1,11 @@
 // ---------------------------------------------------------------------------
 // File:        ports/esp32/components/phone/esp/esp_audio.h
 // Created:     2026-12-14
-// Description: hal::AudioIo on two I2S ports: I2S0 receives the INMP441 MEMS
-//              microphone (32-bit slots, 24-bit data, converted to 16-bit),
-//              I2S1 drives the MAX98357A amplifier (16-bit mono). 8 kHz mono.
+// Description: hal::AudioIo: the INMP441 MEMS microphone (32-bit slots, 24-bit
+//              data, converted to 16-bit) and the MAX98357A amplifier, 8 kHz
+//              mono. Separate clocks (breadboard): I2S0 receives, I2S1 sends
+//              16-bit. Shared clocks (carrier): I2S0 does both, full duplex, so
+//              the amplifier gets 32-bit slots too. See pins.h.
 //              read() and write() never wait for long: a short timeout, then
 //              the caller's 20 ms tick tries again.
 // ---------------------------------------------------------------------------

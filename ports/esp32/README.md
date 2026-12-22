@@ -15,7 +15,14 @@ of the HAL interfaces:
 | `DatagramSocket` | the POSIX sockets from `ports/linux` (lwIP supports them) |
 | `LineChannel` | `ThreadLinePair` between the core task and the UI task |
 
-Pins are in `components/phone/esp/pins.h` (see `docs/HARDWARE.md`).
+Pins are in `components/phone/esp/pins.h`, with two maps:
+
+- **Breadboard** (default, see `docs/HARDWARE.md`): `scripts/build-esp32.sh`.
+- **Carrier board rev C with a classic 30-pin DevKit** (`hardware/README-DUAL.md`):
+  `scripts/build-esp32.sh --carrier`, then `scripts/extract-esp32.sh --carrier` (files in `dist/esp32-carrier/`).
+  The microphone and amplifier share their clocks there, so audio is one full-duplex I2S port.
+  **Compiled only, not run on hardware.** The microphone data is on GPIO36, which the ESP32 errata (GPIO-3.11)
+  says can see short low pulses when the ADC powers up; listen for clicks while the battery is being read.
 
 Build (compiles and links in the container; nothing runs on the host): `scripts/build-esp32.sh`
 (`--secure` for the flash-encrypted flavor, overlay `sdkconfig.production`);
