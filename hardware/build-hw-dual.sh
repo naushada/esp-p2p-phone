@@ -19,4 +19,5 @@ podman run --rm --userns=keep-id -v "$PWD:/work:Z" -w /work "$JAVA" java -jar "/
   -de /work/out-dual/carrier-dual.dsn -do /work/out-dual/carrier-dual.ses -mp "${FR_PASSES:-40}" --gui.enabled=false
 podman run --rm --userns=keep-id -v "$PWD:/work:Z" -w /work/carrier-dual "$KICAD" bash -euo pipefail /work/carrier-dual/stage3.sh
 ( cd out-dual/gerbers && rm -f ../carrier-dual-gerbers.zip && zip -q ../carrier-dual-gerbers.zip ./* )
+python3 carrier-dual/gen_bom.py out-dual
 echo "built: $(ls out-dual | tr '\n' ' ')"
