@@ -1,0 +1,2 @@
+# Added after sdkconfig.defaults by scripts/build-esp32.sh --carrier.
+CONFIG_P2P_BOARD_CARRIER_C=y

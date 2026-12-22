@@ -1,0 +1,16 @@
+menu "P2P phone board"
+
+    choice P2P_BOARD
+        prompt "Wiring"
+        default P2P_BOARD_BREADBOARD
+        help
+            Which GPIO map to build (components/phone/esp/pins.h).
+
+        config P2P_BOARD_BREADBOARD
+            bool "Breadboard (docs/HARDWARE.md)"
+
+        config P2P_BOARD_CARRIER_C
+            bool "Dual carrier board rev C, classic 30-pin ESP32"
+    endchoice
+
+endmenu
