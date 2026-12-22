@@ -1,0 +1,1553 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>/work/out-dual/carrier-dual.kicad_sch</source>
+    <date>2026-12-22T05:13:06+0000</date>
+    <tool>Eeschema 8.0.9</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title>ESP32-S3 carrier: p2p phone + IoT node</title>
+        <company/>
+        <rev>A</rev>
+        <date>2026-12-21</date>
+        <source>carrier-dual.kicad_sch</source>
+        <comment number="1" value="ESP32-S3-DevKitC-1 + phone (ILI9341/XPT2046, INMP441, MAX98357A, buttons, battery) + IoT (CAN, modem, GPS, microSD)"/>
+        <comment number="2" value="Fit only the group you need: one board, two products"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C1">
+      <value>100nF</value>
+      <footprint>Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="C1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>13794d66-f5db-5d10-a627-f08d1868e5ba</tstamps>
+    </comp>
+    <comp ref="C2">
+      <value>470uF 10V (3V3)</value>
+      <footprint>Capacitor_THT:CP_Radial_D8.0mm_P3.50mm</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_THT:CP_Radial_D8.0mm_P3.50mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="C2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>490678b6-4cec-5e61-8e48-9aa55e4d45cd</tstamps>
+    </comp>
+    <comp ref="C3">
+      <value>100nF (3V3)</value>
+      <footprint>Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="C3" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>21ea3878-e75b-5e78-a54f-45bed3132ae9</tstamps>
+    </comp>
+    <comp ref="C4">
+      <value>470uF 10V (5V)</value>
+      <footprint>Capacitor_THT:CP_Radial_D8.0mm_P3.50mm</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_THT:CP_Radial_D8.0mm_P3.50mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="C4" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>80b16fe8-8b57-5ba9-bcfb-c7fc57b5ce3d</tstamps>
+    </comp>
+    <comp ref="C5">
+      <value>100nF (5V)</value>
+      <footprint>Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="C5" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>5120167e-7ffd-5aa8-97e9-a3ed57f6034b</tstamps>
+    </comp>
+    <comp ref="J1">
+      <value>ESP32-S3-DevKitC-1 left row (J1, 22-pin)</value>
+      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>2512484c-f1b5-5d65-bf01-7d2123eecd9f</tstamps>
+    </comp>
+    <comp ref="J2">
+      <value>ESP32-S3-DevKitC-1 right row (J3, 22-pin)</value>
+      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>c9cb5a73-b668-59c0-8e20-5f4666c45fa1</tstamps>
+    </comp>
+    <comp ref="J3">
+      <value>LCD 2.8in ILI9341 + XPT2046</value>
+      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J3" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b6028e03-cb1d-53f1-b158-6e1f864d890f</tstamps>
+    </comp>
+    <comp ref="J4">
+      <value>INMP441 microphone</value>
+      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J4" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a8c9a0ba-5dc8-5bdb-83e7-c4d041febeae</tstamps>
+    </comp>
+    <comp ref="J5">
+      <value>MAX98357A amplifier</value>
+      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J5" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d227272a-c2e0-595d-ba3a-0fa5d8c9a073</tstamps>
+    </comp>
+    <comp ref="J6">
+      <value>CALL (green)</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J6" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f7def547-bb5d-5d6c-8109-c0c674509b44</tstamps>
+    </comp>
+    <comp ref="J7">
+      <value>END (red)</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J7" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>dc805947-25ba-528e-b711-93eabd2fe6a7</tstamps>
+    </comp>
+    <comp ref="J8">
+      <value>Battery pack in</value>
+      <footprint>TerminalBlock:TerminalBlock_bornier-2_P5.08mm</footprint>
+      <fields>
+        <field name="Footprint">TerminalBlock:TerminalBlock_bornier-2_P5.08mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J8" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7e8eb9e0-d6c9-5974-847b-37209423a72f</tstamps>
+    </comp>
+    <comp ref="J9">
+      <value>3V3 in (remove JP1)</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J9" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>56ad3a1a-6ebe-5800-b474-d00d6519be7e</tstamps>
+    </comp>
+    <comp ref="J10">
+      <value>Breakout A</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J10" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>32414fbb-cdfc-534c-bf4c-d82a8b52f7e3</tstamps>
+    </comp>
+    <comp ref="J11">
+      <value>Breakout B</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J11" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>701cbbeb-d702-5454-b0bf-c988e032ff33</tstamps>
+    </comp>
+    <comp ref="J12">
+      <value>Breakout C</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J12" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a8b9a145-02b2-56a9-84d8-b44968a66902</tstamps>
+    </comp>
+    <comp ref="J13">
+      <value>5V in (remove JP2)</value>
+      <footprint>TerminalBlock:TerminalBlock_bornier-2_P5.08mm</footprint>
+      <fields>
+        <field name="Footprint">TerminalBlock:TerminalBlock_bornier-2_P5.08mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J13" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>e309d135-d621-551a-9666-1a2c13cd7973</tstamps>
+    </comp>
+    <comp ref="J14">
+      <value>Cellular modem module</value>
+      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J14" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>62b41ded-eecc-51da-adbe-e7dae8827e80</tstamps>
+    </comp>
+    <comp ref="J15">
+      <value>GPS module</value>
+      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J15" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>4b3d0e6e-fb44-5ab0-bbb7-bac3865d95e5</tstamps>
+    </comp>
+    <comp ref="J16">
+      <value>CAN transceiver module</value>
+      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J16" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>2144c52a-e6d3-50a0-b6b7-c9409eedc81e</tstamps>
+    </comp>
+    <comp ref="J17">
+      <value>CAN bus (H, L)</value>
+      <footprint>TerminalBlock:TerminalBlock_bornier-2_P5.08mm</footprint>
+      <fields>
+        <field name="Footprint">TerminalBlock:TerminalBlock_bornier-2_P5.08mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J17" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>891a5754-96b4-541f-b865-a6dbdb60f1c3</tstamps>
+    </comp>
+    <comp ref="J18">
+      <value>microSD SPI module</value>
+      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J18" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>1329a3a4-0add-5fbd-8e5d-ff5a1784364f</tstamps>
+    </comp>
+    <comp ref="J19">
+      <value>Classic ESP32 DevKit left row (30-pin)</value>
+      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x15_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x15_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J19" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f99d2c76-bfd5-5936-9ae9-e1a525f82e6a</tstamps>
+    </comp>
+    <comp ref="J20">
+      <value>Classic ESP32 DevKit right row (30-pin)</value>
+      <footprint>Connector_PinSocket_2.54mm:PinSocket_1x15_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinSocket_2.54mm:PinSocket_1x15_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="J20" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f29eaefa-c667-5b09-bfc5-f73b7f67d797</tstamps>
+    </comp>
+    <comp ref="JP1">
+      <value>3V3 jumper: devkit to rail</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="JP1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>943511cf-55d0-59bc-a1e7-f91dd016449e</tstamps>
+    </comp>
+    <comp ref="JP2">
+      <value>5V jumper: devkit to rail</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="JP2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>868c16e2-63ac-55c0-ba4d-7526bb1e4fbc</tstamps>
+    </comp>
+    <comp ref="JP3">
+      <value>CAN 120R end: fit</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="JP3" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>84be628b-11d9-5f5c-8cb1-9ce73ef8021d</tstamps>
+    </comp>
+    <comp ref="JP4">
+      <value>SD VCC: 3V3 | 5V</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="JP4" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>4afddfe7-6aa7-5c92-8a18-47d6a3553154</tstamps>
+    </comp>
+    <comp ref="JP5">
+      <value>Classic 3V3 jumper</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="JP5" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>9374a3ad-2d18-5091-9ac0-d48f85526cfa</tstamps>
+    </comp>
+    <comp ref="JP6">
+      <value>Classic 5V (VIN) jumper</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="JP6" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>4fd22f39-37c7-5707-a368-10d42763bad8</tstamps>
+    </comp>
+    <comp ref="R1">
+      <value>120k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <fields>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="R1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d652bf50-12e6-5a2b-bde5-f182ac9cd5f6</tstamps>
+    </comp>
+    <comp ref="R2">
+      <value>100k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <fields>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="R2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>eddd2881-9866-5fdd-b169-eaa5cddcb94f</tstamps>
+    </comp>
+    <comp ref="R3">
+      <value>120R CAN end</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <fields>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="R3" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>457f6147-b4fd-5a6d-8810-70fc293631c3</tstamps>
+    </comp>
+    <comp ref="TP1">
+      <value>TP 3V3</value>
+      <footprint>TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</footprint>
+      <fields>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="TP1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>39148f4e-546a-5264-964e-86303c87c33d</tstamps>
+    </comp>
+    <comp ref="TP2">
+      <value>TP GND</value>
+      <footprint>TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</footprint>
+      <fields>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="TP2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d2a62823-f2bb-56a2-bd42-0041df44553b</tstamps>
+    </comp>
+    <comp ref="TP3">
+      <value>TP 5V</value>
+      <footprint>TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</footprint>
+      <fields>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="TP3" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0dbabd01-a135-5a31-9736-f87008b877a5</tstamps>
+    </comp>
+    <comp ref="TP4">
+      <value>TP BAT_ADC</value>
+      <footprint>TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</footprint>
+      <fields>
+        <field name="Footprint">TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="carrier" part="TP4" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="carrier-dual.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>1b42f21e-2127-518c-8752-f0a40fb122ed</tstamps>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="carrier" part="C1">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">100nF</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="C2">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">470uF 10V (3V3)</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+" type="passive"/>
+        <pin num="2" name="-" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="C3">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">100nF (3V3)</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="C4">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">470uF 10V (5V)</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+" type="passive"/>
+        <pin num="2" name="-" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="C5">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">100nF (5V)</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J1">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">ESP32-S3-DevKitC-1 left row (J1, 22-pin)</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="3V3" type="passive"/>
+        <pin num="2" name="3V3" type="passive"/>
+        <pin num="3" name="RST" type="passive"/>
+        <pin num="4" name="IO4" type="passive"/>
+        <pin num="5" name="IO5" type="passive"/>
+        <pin num="6" name="IO6" type="passive"/>
+        <pin num="7" name="IO7" type="passive"/>
+        <pin num="8" name="IO15" type="passive"/>
+        <pin num="9" name="IO16" type="passive"/>
+        <pin num="10" name="IO17" type="passive"/>
+        <pin num="11" name="IO18" type="passive"/>
+        <pin num="12" name="IO8" type="passive"/>
+        <pin num="13" name="IO3" type="passive"/>
+        <pin num="14" name="IO46" type="passive"/>
+        <pin num="15" name="IO9" type="passive"/>
+        <pin num="16" name="IO10" type="passive"/>
+        <pin num="17" name="IO11" type="passive"/>
+        <pin num="18" name="IO12" type="passive"/>
+        <pin num="19" name="IO13" type="passive"/>
+        <pin num="20" name="IO14" type="passive"/>
+        <pin num="21" name="5V" type="passive"/>
+        <pin num="22" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J10">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Breakout A</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="passive"/>
+        <pin num="2" name="3V3" type="passive"/>
+        <pin num="3" name="5V" type="passive"/>
+        <pin num="4" name="BAT_ADC" type="passive"/>
+        <pin num="5" name="CALL" type="passive"/>
+        <pin num="6" name="END" type="passive"/>
+        <pin num="7" name="AMP_DIN" type="passive"/>
+        <pin num="8" name="MIC_SD" type="passive"/>
+        <pin num="9" name="BCLK" type="passive"/>
+        <pin num="10" name="WS" type="passive"/>
+        <pin num="11" name="LCD_LED" type="passive"/>
+        <pin num="12" name="LCD_DC" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J11">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Breakout B</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="passive"/>
+        <pin num="2" name="LCD_RST" type="passive"/>
+        <pin num="3" name="LCD_CS" type="passive"/>
+        <pin num="4" name="T_CS" type="passive"/>
+        <pin num="5" name="MOSI" type="passive"/>
+        <pin num="6" name="SCK" type="passive"/>
+        <pin num="7" name="MISO" type="passive"/>
+        <pin num="8" name="SD_CS" type="passive"/>
+        <pin num="9" name="CAN_TX" type="passive"/>
+        <pin num="10" name="CAN_RX" type="passive"/>
+        <pin num="11" name="CANH" type="passive"/>
+        <pin num="12" name="CANL" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J12">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Breakout C</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="passive"/>
+        <pin num="2" name="MDM_TX" type="passive"/>
+        <pin num="3" name="MDM_RX" type="passive"/>
+        <pin num="4" name="MDM_PWR" type="passive"/>
+        <pin num="5" name="GPS_TX" type="passive"/>
+        <pin num="6" name="GPS_RX" type="passive"/>
+        <pin num="7" name="IO38" type="passive"/>
+        <pin num="8" name="IO48" type="passive"/>
+        <pin num="9" name="BAT+" type="passive"/>
+        <pin num="10" name="3V3" type="passive"/>
+        <pin num="11" name="5V" type="passive"/>
+        <pin num="12" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J13">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">5V in (remove JP2)</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="5V" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J14">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Cellular modem module</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="5V" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="RXD" type="passive"/>
+        <pin num="4" name="TXD" type="passive"/>
+        <pin num="5" name="PWRKEY" type="passive"/>
+        <pin num="6" name="RST" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J15">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">GPS module</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VCC" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="RXD" type="passive"/>
+        <pin num="4" name="TXD" type="passive"/>
+        <pin num="5" name="PPS" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J16">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">CAN transceiver module</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="3V3" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="TXD" type="passive"/>
+        <pin num="4" name="RXD" type="passive"/>
+        <pin num="5" name="CANH" type="passive"/>
+        <pin num="6" name="CANL" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J17">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">CAN bus (H, L)</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="CANH" type="passive"/>
+        <pin num="2" name="CANL" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J18">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">microSD SPI module</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="passive"/>
+        <pin num="2" name="VCC" type="passive"/>
+        <pin num="3" name="MISO" type="passive"/>
+        <pin num="4" name="MOSI" type="passive"/>
+        <pin num="5" name="SCK" type="passive"/>
+        <pin num="6" name="CS" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J19">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Classic ESP32 DevKit left row (30-pin)</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="EN" type="passive"/>
+        <pin num="2" name="VP" type="passive"/>
+        <pin num="3" name="VN" type="passive"/>
+        <pin num="4" name="D34" type="passive"/>
+        <pin num="5" name="D35" type="passive"/>
+        <pin num="6" name="D32" type="passive"/>
+        <pin num="7" name="D33" type="passive"/>
+        <pin num="8" name="D25" type="passive"/>
+        <pin num="9" name="D26" type="passive"/>
+        <pin num="10" name="D27" type="passive"/>
+        <pin num="11" name="D14" type="passive"/>
+        <pin num="12" name="D12" type="passive"/>
+        <pin num="13" name="D13" type="passive"/>
+        <pin num="14" name="GND" type="passive"/>
+        <pin num="15" name="VIN" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J2">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">ESP32-S3-DevKitC-1 right row (J3, 22-pin)</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="passive"/>
+        <pin num="2" name="TX" type="passive"/>
+        <pin num="3" name="RX" type="passive"/>
+        <pin num="4" name="IO1" type="passive"/>
+        <pin num="5" name="IO2" type="passive"/>
+        <pin num="6" name="IO42" type="passive"/>
+        <pin num="7" name="IO41" type="passive"/>
+        <pin num="8" name="IO40" type="passive"/>
+        <pin num="9" name="IO39" type="passive"/>
+        <pin num="10" name="IO38" type="passive"/>
+        <pin num="11" name="IO37" type="passive"/>
+        <pin num="12" name="IO36" type="passive"/>
+        <pin num="13" name="IO35" type="passive"/>
+        <pin num="14" name="IO0" type="passive"/>
+        <pin num="15" name="IO45" type="passive"/>
+        <pin num="16" name="IO48" type="passive"/>
+        <pin num="17" name="IO47" type="passive"/>
+        <pin num="18" name="IO21" type="passive"/>
+        <pin num="19" name="IO20" type="passive"/>
+        <pin num="20" name="IO19" type="passive"/>
+        <pin num="21" name="GND" type="passive"/>
+        <pin num="22" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J20">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Classic ESP32 DevKit right row (30-pin)</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="D23" type="passive"/>
+        <pin num="2" name="D22" type="passive"/>
+        <pin num="3" name="TX0" type="passive"/>
+        <pin num="4" name="RX0" type="passive"/>
+        <pin num="5" name="D21" type="passive"/>
+        <pin num="6" name="D19" type="passive"/>
+        <pin num="7" name="D18" type="passive"/>
+        <pin num="8" name="D5" type="passive"/>
+        <pin num="9" name="TX2" type="passive"/>
+        <pin num="10" name="RX2" type="passive"/>
+        <pin num="11" name="D4" type="passive"/>
+        <pin num="12" name="D2" type="passive"/>
+        <pin num="13" name="D15" type="passive"/>
+        <pin num="14" name="GND" type="passive"/>
+        <pin num="15" name="3V3" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J3">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">LCD 2.8in ILI9341 + XPT2046</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VCC" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="CS" type="passive"/>
+        <pin num="4" name="RESET" type="passive"/>
+        <pin num="5" name="DC" type="passive"/>
+        <pin num="6" name="SDI" type="passive"/>
+        <pin num="7" name="SCK" type="passive"/>
+        <pin num="8" name="LED" type="passive"/>
+        <pin num="9" name="SDO" type="passive"/>
+        <pin num="10" name="T_CLK" type="passive"/>
+        <pin num="11" name="T_CS" type="passive"/>
+        <pin num="12" name="T_DIN" type="passive"/>
+        <pin num="13" name="T_DO" type="passive"/>
+        <pin num="14" name="T_IRQ" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J4">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">INMP441 microphone</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="L/R" type="passive"/>
+        <pin num="2" name="WS" type="passive"/>
+        <pin num="3" name="SCK" type="passive"/>
+        <pin num="4" name="SD" type="passive"/>
+        <pin num="5" name="VDD" type="passive"/>
+        <pin num="6" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J5">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">MAX98357A amplifier</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VIN" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="SD" type="passive"/>
+        <pin num="4" name="GAIN" type="passive"/>
+        <pin num="5" name="DIN" type="passive"/>
+        <pin num="6" name="BCLK" type="passive"/>
+        <pin num="7" name="LRC" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J6">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">CALL (green)</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="CALL" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J7">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">END (red)</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="END" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J8">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Battery pack in</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="BAT+" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="J9">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">3V3 in (remove JP1)</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="3V3" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="JP1">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">3V3 jumper: devkit to rail</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="DEV" type="passive"/>
+        <pin num="2" name="RAIL" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="JP2">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">5V jumper: devkit to rail</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="DEV" type="passive"/>
+        <pin num="2" name="RAIL" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="JP3">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">CAN 120R end: fit</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="A" type="passive"/>
+        <pin num="2" name="B" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="JP4">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">SD VCC: 3V3 | 5V</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="3V3" type="passive"/>
+        <pin num="2" name="SDVCC" type="passive"/>
+        <pin num="3" name="5V" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="JP5">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Classic 3V3 jumper</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="DEV" type="passive"/>
+        <pin num="2" name="RAIL" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="JP6">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Classic 5V (VIN) jumper</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="DEV" type="passive"/>
+        <pin num="2" name="RAIL" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="R1">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">120k</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="R2">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">100k</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="R3">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">120R CAN end</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="TP1">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">T</field>
+        <field name="Value">TP 3V3</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="TP2">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">T</field>
+        <field name="Value">TP GND</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="TP3">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">T</field>
+        <field name="Value">TP 5V</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="carrier" part="TP4">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">T</field>
+        <field name="Value">TP BAT_ADC</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">~</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries/>
+  <nets>
+    <net code="1" name="/3V3">
+      <node ref="C2" pin="1" pinfunction="+" pintype="passive"/>
+      <node ref="C3" pin="1" pintype="passive"/>
+      <node ref="J10" pin="2" pinfunction="3V3" pintype="passive"/>
+      <node ref="J12" pin="10" pinfunction="3V3" pintype="passive"/>
+      <node ref="J15" pin="1" pinfunction="VCC" pintype="passive"/>
+      <node ref="J16" pin="1" pinfunction="3V3" pintype="passive"/>
+      <node ref="J3" pin="1" pinfunction="VCC" pintype="passive"/>
+      <node ref="J4" pin="5" pinfunction="VDD" pintype="passive"/>
+      <node ref="J9" pin="1" pinfunction="3V3" pintype="passive"/>
+      <node ref="JP1" pin="2" pinfunction="RAIL" pintype="passive"/>
+      <node ref="JP4" pin="1" pinfunction="3V3" pintype="passive"/>
+      <node ref="JP5" pin="2" pinfunction="RAIL" pintype="passive"/>
+      <node ref="TP1" pin="1" pintype="passive"/>
+    </net>
+    <net code="2" name="/3V3_DEV">
+      <node ref="J1" pin="1" pinfunction="3V3" pintype="passive"/>
+      <node ref="J1" pin="2" pinfunction="3V3" pintype="passive"/>
+      <node ref="JP1" pin="1" pinfunction="DEV" pintype="passive"/>
+    </net>
+    <net code="3" name="/3V3_DEVC">
+      <node ref="J20" pin="15" pinfunction="3V3" pintype="passive"/>
+      <node ref="JP5" pin="1" pinfunction="DEV" pintype="passive"/>
+    </net>
+    <net code="4" name="/5V">
+      <node ref="C4" pin="1" pinfunction="+" pintype="passive"/>
+      <node ref="C5" pin="1" pintype="passive"/>
+      <node ref="J10" pin="3" pinfunction="5V" pintype="passive"/>
+      <node ref="J12" pin="11" pinfunction="5V" pintype="passive"/>
+      <node ref="J13" pin="1" pinfunction="5V" pintype="passive"/>
+      <node ref="J14" pin="1" pinfunction="5V" pintype="passive"/>
+      <node ref="J5" pin="1" pinfunction="VIN" pintype="passive"/>
+      <node ref="JP2" pin="2" pinfunction="RAIL" pintype="passive"/>
+      <node ref="JP4" pin="3" pinfunction="5V" pintype="passive"/>
+      <node ref="JP6" pin="2" pinfunction="RAIL" pintype="passive"/>
+      <node ref="TP3" pin="1" pintype="passive"/>
+    </net>
+    <net code="5" name="/5V_DEV">
+      <node ref="J1" pin="21" pinfunction="5V" pintype="passive"/>
+      <node ref="JP2" pin="1" pinfunction="DEV" pintype="passive"/>
+    </net>
+    <net code="6" name="/5V_DEVC">
+      <node ref="J19" pin="15" pinfunction="VIN" pintype="passive"/>
+      <node ref="JP6" pin="1" pinfunction="DEV" pintype="passive"/>
+    </net>
+    <net code="7" name="/AMP_DIN">
+      <node ref="J1" pin="7" pinfunction="IO7" pintype="passive"/>
+      <node ref="J10" pin="7" pinfunction="AMP_DIN" pintype="passive"/>
+      <node ref="J19" pin="10" pinfunction="D27" pintype="passive"/>
+      <node ref="J5" pin="5" pinfunction="DIN" pintype="passive"/>
+    </net>
+    <net code="8" name="/BAT+">
+      <node ref="J12" pin="9" pinfunction="BAT+" pintype="passive"/>
+      <node ref="J8" pin="1" pinfunction="BAT+" pintype="passive"/>
+      <node ref="R1" pin="1" pintype="passive"/>
+    </net>
+    <net code="9" name="/BAT_ADC">
+      <node ref="C1" pin="1" pintype="passive"/>
+      <node ref="J1" pin="4" pinfunction="IO4" pintype="passive"/>
+      <node ref="J10" pin="4" pinfunction="BAT_ADC" pintype="passive"/>
+      <node ref="J19" pin="4" pinfunction="D34" pintype="passive"/>
+      <node ref="R1" pin="2" pintype="passive"/>
+      <node ref="R2" pin="1" pintype="passive"/>
+      <node ref="TP4" pin="1" pintype="passive"/>
+    </net>
+    <net code="10" name="/BTN_CALL">
+      <node ref="J1" pin="5" pinfunction="IO5" pintype="passive"/>
+      <node ref="J10" pin="5" pinfunction="CALL" pintype="passive"/>
+      <node ref="J19" pin="6" pinfunction="D32" pintype="passive"/>
+      <node ref="J6" pin="1" pinfunction="CALL" pintype="passive"/>
+    </net>
+    <net code="11" name="/BTN_END">
+      <node ref="J1" pin="6" pinfunction="IO6" pintype="passive"/>
+      <node ref="J10" pin="6" pinfunction="END" pintype="passive"/>
+      <node ref="J19" pin="7" pinfunction="D33" pintype="passive"/>
+      <node ref="J7" pin="1" pinfunction="END" pintype="passive"/>
+    </net>
+    <net code="12" name="/CANH">
+      <node ref="J11" pin="11" pinfunction="CANH" pintype="passive"/>
+      <node ref="J16" pin="5" pinfunction="CANH" pintype="passive"/>
+      <node ref="J17" pin="1" pinfunction="CANH" pintype="passive"/>
+      <node ref="R3" pin="1" pintype="passive"/>
+    </net>
+    <net code="13" name="/CANL">
+      <node ref="J11" pin="12" pinfunction="CANL" pintype="passive"/>
+      <node ref="J16" pin="6" pinfunction="CANL" pintype="passive"/>
+      <node ref="J17" pin="2" pinfunction="CANL" pintype="passive"/>
+      <node ref="JP3" pin="2" pinfunction="B" pintype="passive"/>
+    </net>
+    <net code="14" name="/CAN_RX">
+      <node ref="J11" pin="10" pinfunction="CAN_RX" pintype="passive"/>
+      <node ref="J16" pin="4" pinfunction="RXD" pintype="passive"/>
+      <node ref="J2" pin="6" pinfunction="IO42" pintype="passive"/>
+      <node ref="J20" pin="10" pinfunction="RX2" pintype="passive"/>
+    </net>
+    <net code="15" name="/CAN_TERM">
+      <node ref="JP3" pin="1" pinfunction="A" pintype="passive"/>
+      <node ref="R3" pin="2" pintype="passive"/>
+    </net>
+    <net code="16" name="/CAN_TX">
+      <node ref="J11" pin="9" pinfunction="CAN_TX" pintype="passive"/>
+      <node ref="J16" pin="3" pinfunction="TXD" pintype="passive"/>
+      <node ref="J2" pin="5" pinfunction="IO2" pintype="passive"/>
+      <node ref="J20" pin="6" pinfunction="D19" pintype="passive"/>
+    </net>
+    <net code="17" name="/GND">
+      <node ref="C1" pin="2" pintype="passive"/>
+      <node ref="C2" pin="2" pinfunction="-" pintype="passive"/>
+      <node ref="C3" pin="2" pintype="passive"/>
+      <node ref="C4" pin="2" pinfunction="-" pintype="passive"/>
+      <node ref="C5" pin="2" pintype="passive"/>
+      <node ref="J1" pin="22" pinfunction="GND" pintype="passive"/>
+      <node ref="J10" pin="1" pinfunction="GND" pintype="passive"/>
+      <node ref="J11" pin="1" pinfunction="GND" pintype="passive"/>
+      <node ref="J12" pin="1" pinfunction="GND" pintype="passive"/>
+      <node ref="J12" pin="12" pinfunction="GND" pintype="passive"/>
+      <node ref="J13" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="J14" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="J15" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="J16" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="J18" pin="1" pinfunction="GND" pintype="passive"/>
+      <node ref="J19" pin="14" pinfunction="GND" pintype="passive"/>
+      <node ref="J2" pin="1" pinfunction="GND" pintype="passive"/>
+      <node ref="J2" pin="21" pinfunction="GND" pintype="passive"/>
+      <node ref="J2" pin="22" pinfunction="GND" pintype="passive"/>
+      <node ref="J20" pin="14" pinfunction="GND" pintype="passive"/>
+      <node ref="J3" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="J4" pin="1" pinfunction="L/R" pintype="passive"/>
+      <node ref="J4" pin="6" pinfunction="GND" pintype="passive"/>
+      <node ref="J5" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="J6" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="J7" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="J8" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="J9" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="R2" pin="2" pintype="passive"/>
+      <node ref="TP2" pin="1" pintype="passive"/>
+    </net>
+    <net code="18" name="/GPS_RX">
+      <node ref="J12" pin="6" pinfunction="GPS_RX" pintype="passive"/>
+      <node ref="J15" pin="4" pinfunction="TXD" pintype="passive"/>
+      <node ref="J2" pin="18" pinfunction="IO21" pintype="passive"/>
+    </net>
+    <net code="19" name="/GPS_TX">
+      <node ref="J12" pin="5" pinfunction="GPS_TX" pintype="passive"/>
+      <node ref="J15" pin="3" pinfunction="RXD" pintype="passive"/>
+      <node ref="J2" pin="17" pinfunction="IO47" pintype="passive"/>
+    </net>
+    <net code="20" name="/I2S_BCLK">
+      <node ref="J1" pin="9" pinfunction="IO16" pintype="passive"/>
+      <node ref="J10" pin="9" pinfunction="BCLK" pintype="passive"/>
+      <node ref="J19" pin="8" pinfunction="D25" pintype="passive"/>
+      <node ref="J4" pin="3" pinfunction="SCK" pintype="passive"/>
+      <node ref="J5" pin="6" pinfunction="BCLK" pintype="passive"/>
+    </net>
+    <net code="21" name="/I2S_WS">
+      <node ref="J1" pin="10" pinfunction="IO17" pintype="passive"/>
+      <node ref="J10" pin="10" pinfunction="WS" pintype="passive"/>
+      <node ref="J19" pin="9" pinfunction="D26" pintype="passive"/>
+      <node ref="J4" pin="2" pinfunction="WS" pintype="passive"/>
+      <node ref="J5" pin="7" pinfunction="LRC" pintype="passive"/>
+    </net>
+    <net code="22" name="/IO38">
+      <node ref="J12" pin="7" pinfunction="IO38" pintype="passive"/>
+      <node ref="J2" pin="10" pinfunction="IO38" pintype="passive"/>
+    </net>
+    <net code="23" name="/IO48">
+      <node ref="J12" pin="8" pinfunction="IO48" pintype="passive"/>
+      <node ref="J2" pin="16" pinfunction="IO48" pintype="passive"/>
+    </net>
+    <net code="24" name="/LCD_CS">
+      <node ref="J1" pin="16" pinfunction="IO10" pintype="passive"/>
+      <node ref="J11" pin="3" pinfunction="LCD_CS" pintype="passive"/>
+      <node ref="J20" pin="8" pinfunction="D5" pintype="passive"/>
+      <node ref="J3" pin="3" pinfunction="CS" pintype="passive"/>
+    </net>
+    <net code="25" name="/LCD_DC">
+      <node ref="J1" pin="12" pinfunction="IO8" pintype="passive"/>
+      <node ref="J10" pin="12" pinfunction="LCD_DC" pintype="passive"/>
+      <node ref="J20" pin="2" pinfunction="D22" pintype="passive"/>
+      <node ref="J3" pin="5" pinfunction="DC" pintype="passive"/>
+    </net>
+    <net code="26" name="/LCD_LED">
+      <node ref="J1" pin="11" pinfunction="IO18" pintype="passive"/>
+      <node ref="J10" pin="11" pinfunction="LCD_LED" pintype="passive"/>
+      <node ref="J19" pin="11" pinfunction="D14" pintype="passive"/>
+      <node ref="J3" pin="8" pinfunction="LED" pintype="passive"/>
+    </net>
+    <net code="27" name="/LCD_RST">
+      <node ref="J1" pin="15" pinfunction="IO9" pintype="passive"/>
+      <node ref="J11" pin="2" pinfunction="LCD_RST" pintype="passive"/>
+      <node ref="J20" pin="5" pinfunction="D21" pintype="passive"/>
+      <node ref="J3" pin="4" pinfunction="RESET" pintype="passive"/>
+    </net>
+    <net code="28" name="/MIC_SD">
+      <node ref="J1" pin="8" pinfunction="IO15" pintype="passive"/>
+      <node ref="J10" pin="8" pinfunction="MIC_SD" pintype="passive"/>
+      <node ref="J19" pin="2" pinfunction="VP" pintype="passive"/>
+      <node ref="J4" pin="4" pinfunction="SD" pintype="passive"/>
+    </net>
+    <net code="29" name="/MODEM_PWRKEY">
+      <node ref="J12" pin="4" pinfunction="MDM_PWR" pintype="passive"/>
+      <node ref="J14" pin="5" pinfunction="PWRKEY" pintype="passive"/>
+      <node ref="J2" pin="9" pinfunction="IO39" pintype="passive"/>
+      <node ref="J20" pin="11" pinfunction="D4" pintype="passive"/>
+    </net>
+    <net code="30" name="/MODEM_RX">
+      <node ref="J12" pin="3" pinfunction="MDM_RX" pintype="passive"/>
+      <node ref="J14" pin="4" pinfunction="TXD" pintype="passive"/>
+      <node ref="J19" pin="3" pinfunction="VN" pintype="passive"/>
+      <node ref="J2" pin="8" pinfunction="IO40" pintype="passive"/>
+    </net>
+    <net code="31" name="/MODEM_TX">
+      <node ref="J12" pin="2" pinfunction="MDM_TX" pintype="passive"/>
+      <node ref="J14" pin="3" pinfunction="RXD" pintype="passive"/>
+      <node ref="J2" pin="7" pinfunction="IO41" pintype="passive"/>
+      <node ref="J20" pin="9" pinfunction="TX2" pintype="passive"/>
+    </net>
+    <net code="32" name="/SD_CS">
+      <node ref="J11" pin="8" pinfunction="SD_CS" pintype="passive"/>
+      <node ref="J18" pin="6" pinfunction="CS" pintype="passive"/>
+      <node ref="J2" pin="4" pinfunction="IO1" pintype="passive"/>
+    </net>
+    <net code="33" name="/SD_VCC">
+      <node ref="J18" pin="2" pinfunction="VCC" pintype="passive"/>
+      <node ref="JP4" pin="2" pinfunction="SDVCC" pintype="passive"/>
+    </net>
+    <net code="34" name="/SPI_MISO">
+      <node ref="J1" pin="19" pinfunction="IO13" pintype="passive"/>
+      <node ref="J11" pin="7" pinfunction="MISO" pintype="passive"/>
+      <node ref="J18" pin="3" pinfunction="MISO" pintype="passive"/>
+      <node ref="J19" pin="5" pinfunction="D35" pintype="passive"/>
+      <node ref="J3" pin="13" pinfunction="T_DO" pintype="passive"/>
+    </net>
+    <net code="35" name="/SPI_MOSI">
+      <node ref="J1" pin="17" pinfunction="IO11" pintype="passive"/>
+      <node ref="J11" pin="5" pinfunction="MOSI" pintype="passive"/>
+      <node ref="J18" pin="4" pinfunction="MOSI" pintype="passive"/>
+      <node ref="J20" pin="1" pinfunction="D23" pintype="passive"/>
+      <node ref="J3" pin="12" pinfunction="T_DIN" pintype="passive"/>
+      <node ref="J3" pin="6" pinfunction="SDI" pintype="passive"/>
+    </net>
+    <net code="36" name="/SPI_SCK">
+      <node ref="J1" pin="18" pinfunction="IO12" pintype="passive"/>
+      <node ref="J11" pin="6" pinfunction="SCK" pintype="passive"/>
+      <node ref="J18" pin="5" pinfunction="SCK" pintype="passive"/>
+      <node ref="J20" pin="7" pinfunction="D18" pintype="passive"/>
+      <node ref="J3" pin="10" pinfunction="T_CLK" pintype="passive"/>
+      <node ref="J3" pin="7" pinfunction="SCK" pintype="passive"/>
+    </net>
+    <net code="37" name="/T_CS">
+      <node ref="J1" pin="20" pinfunction="IO14" pintype="passive"/>
+      <node ref="J11" pin="4" pinfunction="T_CS" pintype="passive"/>
+      <node ref="J19" pin="13" pinfunction="D13" pintype="passive"/>
+      <node ref="J3" pin="11" pinfunction="T_CS" pintype="passive"/>
+    </net>
+    <net code="38" name="unconnected-(J1-IO3-Pad13)">
+      <node ref="J1" pin="13" pinfunction="IO3" pintype="passive+no_connect"/>
+    </net>
+    <net code="39" name="unconnected-(J1-IO46-Pad14)">
+      <node ref="J1" pin="14" pinfunction="IO46" pintype="passive+no_connect"/>
+    </net>
+    <net code="40" name="unconnected-(J1-RST-Pad3)">
+      <node ref="J1" pin="3" pinfunction="RST" pintype="passive+no_connect"/>
+    </net>
+    <net code="41" name="unconnected-(J2-IO0-Pad14)">
+      <node ref="J2" pin="14" pinfunction="IO0" pintype="passive+no_connect"/>
+    </net>
+    <net code="42" name="unconnected-(J2-IO19-Pad20)">
+      <node ref="J2" pin="20" pinfunction="IO19" pintype="passive+no_connect"/>
+    </net>
+    <net code="43" name="unconnected-(J2-IO20-Pad19)">
+      <node ref="J2" pin="19" pinfunction="IO20" pintype="passive+no_connect"/>
+    </net>
+    <net code="44" name="unconnected-(J2-IO35-Pad13)">
+      <node ref="J2" pin="13" pinfunction="IO35" pintype="passive+no_connect"/>
+    </net>
+    <net code="45" name="unconnected-(J2-IO36-Pad12)">
+      <node ref="J2" pin="12" pinfunction="IO36" pintype="passive+no_connect"/>
+    </net>
+    <net code="46" name="unconnected-(J2-IO37-Pad11)">
+      <node ref="J2" pin="11" pinfunction="IO37" pintype="passive+no_connect"/>
+    </net>
+    <net code="47" name="unconnected-(J2-IO45-Pad15)">
+      <node ref="J2" pin="15" pinfunction="IO45" pintype="passive+no_connect"/>
+    </net>
+    <net code="48" name="unconnected-(J2-RX-Pad3)">
+      <node ref="J2" pin="3" pinfunction="RX" pintype="passive+no_connect"/>
+    </net>
+    <net code="49" name="unconnected-(J2-TX-Pad2)">
+      <node ref="J2" pin="2" pinfunction="TX" pintype="passive+no_connect"/>
+    </net>
+    <net code="50" name="unconnected-(J3-SDO-Pad9)">
+      <node ref="J3" pin="9" pinfunction="SDO" pintype="passive+no_connect"/>
+    </net>
+    <net code="51" name="unconnected-(J3-T_IRQ-Pad14)">
+      <node ref="J3" pin="14" pinfunction="T_IRQ" pintype="passive+no_connect"/>
+    </net>
+    <net code="52" name="unconnected-(J5-GAIN-Pad4)">
+      <node ref="J5" pin="4" pinfunction="GAIN" pintype="passive+no_connect"/>
+    </net>
+    <net code="53" name="unconnected-(J5-SD-Pad3)">
+      <node ref="J5" pin="3" pinfunction="SD" pintype="passive+no_connect"/>
+    </net>
+    <net code="54" name="unconnected-(J14-RST-Pad6)">
+      <node ref="J14" pin="6" pinfunction="RST" pintype="passive+no_connect"/>
+    </net>
+    <net code="55" name="unconnected-(J15-PPS-Pad5)">
+      <node ref="J15" pin="5" pinfunction="PPS" pintype="passive+no_connect"/>
+    </net>
+    <net code="56" name="unconnected-(J19-D12-Pad12)">
+      <node ref="J19" pin="12" pinfunction="D12" pintype="passive+no_connect"/>
+    </net>
+    <net code="57" name="unconnected-(J19-EN-Pad1)">
+      <node ref="J19" pin="1" pinfunction="EN" pintype="passive+no_connect"/>
+    </net>
+    <net code="58" name="unconnected-(J20-D2-Pad12)">
+      <node ref="J20" pin="12" pinfunction="D2" pintype="passive+no_connect"/>
+    </net>
+    <net code="59" name="unconnected-(J20-D15-Pad13)">
+      <node ref="J20" pin="13" pinfunction="D15" pintype="passive+no_connect"/>
+    </net>
+    <net code="60" name="unconnected-(J20-RX0-Pad4)">
+      <node ref="J20" pin="4" pinfunction="RX0" pintype="passive+no_connect"/>
+    </net>
+    <net code="61" name="unconnected-(J20-TX0-Pad3)">
+      <node ref="J20" pin="3" pinfunction="TX0" pintype="passive+no_connect"/>
+    </net>
+  </nets>
+</export>
