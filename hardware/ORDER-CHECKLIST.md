@@ -33,7 +33,7 @@ Use this before sending the Gerbers to any PCB maker. Tick each box. The board d
 | Copper | 35 micron (1 oz) |
 | Smallest track / gap | 0.3 mm / 0.2 mm (about 12 / 8 mil) |
 | Smallest hole | 0.6 mm drill vias with 1.1 mm pad (one maker's minimum) |
-| Surface finish | HAL (lead-free); gold/ENIG is not required |
+| Surface finish | Leaded HASL (Sn-Pb); the vendor cannot do lead-free. Not RoHS compliant |
 | Solder mask | both sides, any colour |
 | Silkscreen | white, top side; smallest text 0.9 mm tall |
 | Outline | plain rectangle on `Edge.Cuts` with four 3.2 mm mounting holes |
@@ -47,7 +47,7 @@ Use this before sending the Gerbers to any PCB maker. Tick each box. The board d
 - [ ] Is every board electrically tested?
 - [ ] What is the minimum order quantity?
 - [ ] Can you send a photo of a finished board of the same kind?
-- [ ] Is the surface finish lead-free, and does the quote name it?
+- [ ] Does the quote name the surface finish (leaded HASL)?
 
 ## 5. Files to attach
 

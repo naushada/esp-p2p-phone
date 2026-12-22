@@ -171,14 +171,18 @@ def apply(board):
     # What each header, jumper and terminal is for.
     for ref, part in design.PARTS.items():
         if part["side"] == "T" and ref.startswith("J"):
-            s.near(part["value"], part["x"] + 1.3, part["y"] + 4.0)
+            # JP1: the space under it belongs to J7, so a short note goes on its own line, to the left.
+            if ref == "JP1":
+                s.near("3V3 jumper", 34.0, 1.8)
+            else:
+                s.near(part["value"], part["x"] + 1.3, part["y"] + 4.0)
         elif part["side"] == "P":
             s.near(part["value"].replace("TP ", ""), part["x"], part["y"] + 2.6)
 
     mid = design.DX + design.DEVKIT_ROW_PITCH / 2
     for text, y in (("FIT ONE DEVKIT", 30.0), ("S3: J1+J2", 34.0), ("JP1+JP2", 36.0),
                     ("ESP32: J19+J20", 40.0), ("JP5+JP6", 42.0)):
-        s.near(text, mid, y, size=1.0)
+        s.near(text, mid + 1.0, y, size=0.9)
     s.near("PHONE", 20.0, 45.0, size=2.0)
     s.near("IOT", 118.0, 45.0, size=2.0)
     s.near("dual carrier rev C 2026-12-22", 30.0, design.BOARD_H - 2.0, size=1.0)
